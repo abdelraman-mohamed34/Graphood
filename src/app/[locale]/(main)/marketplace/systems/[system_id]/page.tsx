@@ -15,6 +15,7 @@ import { createClient } from '@/shared/lib/supabase/client'
 import { getSystemById } from '@/shared/lib/supabase/services/systems'
 
 import CheckoutButton from './_components/check-out-btn'
+import SystemFeedback from './_components/system-feedback'
 import { queryKeys } from '@/shared/lib/query'
 
 const MarkdownRenderer = dynamic(
@@ -195,6 +196,8 @@ export default function Page() {
                     </Card>
                 </aside>
             </div>
+
+            <SystemFeedback systemId={systemId} />
         </main>
     )
 }

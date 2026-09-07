@@ -183,6 +183,17 @@
             "inactive": "Inactive",
             "getNow": "Get now",
             "signInRequired": "Please sign in before continuing to checkout."
+            ,"feedback": {
+                "title": "Customer feedback",
+                "purchases": "purchases",
+                "likes": "likes",
+                "rating": "Rating",
+                "placeholder": "Share your experience after purchasing this system...",
+                "submit": "Post review",
+                "purchaseRequired": "A completed purchase is required to review.",
+                "empty": "No reviews yet.",
+                "errors": { "invalidReview": "Enter a rating and comment.", "signInRequired": "Please sign in first.", "purchaseRequired": "Only verified customers can review this system.", "invalidSystem": "The system could not be identified." }
+            }
         },
         "purchase": {
             "title": "Select a plan",
@@ -977,6 +988,7 @@
             "notifications": "Notifications",
             "logout": "Log out",
             "quickview": "Quick view",
+            "siteEditor": "Site editor",
             "subscription": "Subscription",
             "members": "Members",
             "settings": "Settings",
@@ -984,6 +996,12 @@
             "reports": "Reports",
             "wordAssistant": "Word Assistant",
             "getHelp": "Get Help"
+        },
+        "siteEditor": {
+            "title": "Site editor",
+            "tenantSite": "Tenant site",
+            "openSite": "Open site",
+            "publishError": "The site could not be published."
         },
         "subscription": {
             "intervals": {

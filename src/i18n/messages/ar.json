@@ -183,6 +183,17 @@
             "inactive": "غير نشط",
             "getNow": "احصل عليه الآن",
             "signInRequired": "يرجى تسجيل الدخول قبل المتابعة إلى إتمام الشراء."
+            ,"feedback": {
+                "title": "آراء العملاء",
+                "purchases": "عملية شراء",
+                "likes": "إعجاب",
+                "rating": "التقييم",
+                "placeholder": "شارك تجربتك بعد شراء هذا النظام...",
+                "submit": "نشر التقييم",
+                "purchaseRequired": "يجب إتمام عملية شراء لإضافة تقييم.",
+                "empty": "لا توجد تقييمات بعد.",
+                "errors": { "invalidReview": "أدخل تقييمًا وتعليقًا.", "signInRequired": "يرجى تسجيل الدخول أولًا.", "purchaseRequired": "العملاء الذين أتموا الشراء فقط يمكنهم التقييم.", "invalidSystem": "تعذر تحديد النظام." }
+            }
         },
         "purchase": {
             "title": "اختر خطة",
@@ -977,6 +988,7 @@
             "notifications": "الإشعارات",
             "logout": "تسجيل الخروج",
             "quickview": "نظرة سريعة",
+            "siteEditor": "محرر الموقع",
             "subscription": "الاشتراك",
             "members": "الأعضاء",
             "settings": "الإعدادات",
@@ -984,6 +996,12 @@
             "reports": "التقارير",
             "wordAssistant": "مساعد الكلمات",
             "getHelp": "الحصول على مساعدة"
+        },
+        "siteEditor": {
+            "title": "محرر الموقع",
+            "tenantSite": "موقع التينانت",
+            "openSite": "فتح الموقع",
+            "publishError": "تعذر نشر الموقع."
         },
         "subscription": {
             "intervals": {
