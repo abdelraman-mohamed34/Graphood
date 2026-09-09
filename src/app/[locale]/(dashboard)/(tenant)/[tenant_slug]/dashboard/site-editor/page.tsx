@@ -1,0 +1,37 @@
+import { redirect } from "next/navigation";
+import { requireUser } from "@/shared/lib/auth/requires/require-user";
+import { requireMembership } from "@/shared/lib/auth/requires/require-membership";
+import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
+import { getTenantSitePage } from "@/shared/lib/supabase/services/tenants/tenant-site-page.service";
+import { defaultTenantSiteDocument } from "@/shared/lib/tenant-site/config";
+import SiteEditor from "./_components/site-editor";
+
+type SiteEditorPageProps = {
+  params: Promise<{ locale: string; tenant_slug: string }>;
+};
+
+export default async function SiteEditorPage({ params }: SiteEditorPageProps) {
+  const { locale, tenant_slug } = await params;
+  const { user, supabase } = await requireUser(locale);
+
+  const membership = await requireMembership({
+    supabase,
+    tenantSlug: tenant_slug,
+    userId: user.id,
+    redirectTo: `/${locale}/workspaces?error=unauthorized`,
+  });
+
+  if (!hasPermission(membership, "tenant.manage")) {
+    redirect(`/${locale}/${tenant_slug}/dashboard/quickview?error=unauthorized`);
+  }
+
+  const page = await getTenantSitePage(supabase, membership.tenant_id);
+
+  return (
+    <SiteEditor
+      locale={locale as "ar" | "en"}
+      tenantSlug={tenant_slug}
+      initialData={page?.draft_data ?? page?.published_data ?? defaultTenantSiteDocument}
+    />
+  );
+}

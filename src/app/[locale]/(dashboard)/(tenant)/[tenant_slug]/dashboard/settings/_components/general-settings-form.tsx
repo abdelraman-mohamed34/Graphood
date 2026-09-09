@@ -15,6 +15,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 import { uploadTenantLogoAction } from "@/shared/lib/actions/tenants/upload-tenant-logo.action";
 import { useLocale, useTranslations } from "next-intl";
+import { checkTenantSlugAvailabilityAction } from "@/shared/lib/actions/tenants/update-tenant.action";
 
 type FormValues = {
     name: string;
@@ -33,6 +34,8 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
     const t = useTranslations("dashboard.settings");
     const locale = useLocale();
     const { updateTenant, isUpdating } = useTenant();
+    const [slugValue, setSlugValue] = useState(tenant.slug);
+    const [slugAvailability, setSlugAvailability] = useState<"available" | "taken" | "checking" | null>(null);
     const [preview, setPreview] = useState<string | null>(
         tenant.logo_url || null
     );
@@ -80,6 +83,20 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
             primary_color: tenant.primary_color ?? "#000000",
         });
     }, [tenant, reset]);
+
+    useEffect(() => {
+        const normalized = slugValue.trim().toLowerCase();
+        if (!normalized || normalized === tenant.slug) {
+            setSlugAvailability(null);
+            return;
+        }
+        setSlugAvailability("checking");
+        const timer = window.setTimeout(async () => {
+            const result = await checkTenantSlugAvailabilityAction({ slug: normalized, currentTenantSlug: tenant.slug, locale });
+            setSlugAvailability(result.available ? "available" : "taken");
+        }, 350);
+        return () => window.clearTimeout(timer);
+    }, [locale, slugValue, tenant.slug]);
 
     async function onSubmit(values: FormValues) {
         const file = values.logo?.[0];
@@ -157,8 +174,11 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
                             <Label htmlFor="slug">{t("fields.slug")}</Label>
                             <Input
                                 id="slug"
-                                {...register("slug")}
+                                {...register("slug", { onChange: (event) => setSlugValue(event.target.value) })}
+                                className={slugAvailability === "available" ? "border-green-500 focus-visible:ring-green-500" : slugAvailability === "taken" ? "border-red-500 focus-visible:ring-red-500" : undefined}
                             />
+                            {slugAvailability === "available" && <p className="text-sm text-green-600">Slug is available.</p>}
+                            {slugAvailability === "taken" && <p className="text-sm text-destructive">Slug is already in use.</p>}
                             {errors.slug && (
                                 <p className="text-sm text-destructive">
                                     {errors.slug.message}

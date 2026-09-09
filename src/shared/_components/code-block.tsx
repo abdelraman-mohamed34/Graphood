@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Prism from "prismjs";
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 // استيراد الثيم الفاتح
 import "prismjs/themes/prism.css";
@@ -23,6 +25,7 @@ export function CodeBlock({
     className,
 }: CodeBlockProps) {
     const [copied, setCopied] = useState(false);
+    const t = useTranslations("DeveloperDocsPage");
 
     useEffect(() => {
         Prism.highlightAll();
@@ -31,6 +34,7 @@ export function CodeBlock({
     const handleCopy = async () => {
         await navigator.clipboard.writeText(code);
         setCopied(true);
+        toast.success(t("copySuccess"));
         setTimeout(() => setCopied(false), 2000);
     };
 

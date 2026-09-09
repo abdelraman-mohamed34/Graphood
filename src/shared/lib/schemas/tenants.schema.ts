@@ -21,6 +21,7 @@ export const tenantSchema = z.object({
             /^[a-z0-9-]+$/,
             "Slug can only contain lowercase letters, numbers and hyphens"
         ),
+    slug_changed_at: z.coerce.date().nullable().optional(),
     subdomain: z
         .string()
         .min(3)

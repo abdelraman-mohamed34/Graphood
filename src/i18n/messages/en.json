@@ -1499,6 +1499,7 @@
     "DeveloperDocsPage": {
         "title": "Developer Docs",
         "description": "Everything you need to integrate your apps, manage tenants, and work with system memberships using the Graphood Developer API.",
+        "copySuccess": "Text copied successfully.",
         "welcomeBanner": {
             "badge": "Graphood v1 API",
             "title": "Welcome to Graphood for Developers",

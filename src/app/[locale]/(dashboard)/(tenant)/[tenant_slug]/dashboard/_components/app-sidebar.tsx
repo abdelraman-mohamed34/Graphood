@@ -6,6 +6,7 @@ import {
     IconInnerShadowTop,
     IconListDetails,
     IconPill,
+    IconPalette,
     IconSettings,
     IconUsers,
 } from "@tabler/icons-react"
@@ -35,6 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const { tenant_slug: tenantSlug } = useParams<{ tenant_slug: string }>()
     const navMain = [
         { title: t("quickview"), url: "quickview", icon: IconListDetails },
+        { title: t("siteEditor"), url: "site-editor", icon: IconPalette },
         { title: t("subscription"), url: "subscription", icon: IconPill },
         { title: t("members"), url: "members", icon: IconUsers },
         { title: t("settings"), url: "settings", icon: IconSettings },

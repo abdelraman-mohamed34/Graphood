@@ -866,6 +866,7 @@ export type Database = {
           phone: string | null
           primary_color: string | null
           slug: string
+          slug_changed_at: string | null
           status: Database["public"]["Enums"]["global_status"] | null
           subdomain: string | null
           subscription_id: string | null
@@ -906,6 +907,7 @@ export type Database = {
           phone?: string | null
           primary_color?: string | null
           slug?: string
+          slug_changed_at?: string | null
           status?: Database["public"]["Enums"]["global_status"] | null
           subdomain?: string | null
           subscription_id?: string | null

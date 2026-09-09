@@ -107,6 +107,22 @@ the current repository before changing it. Keep the core flow documented as `Cli
 
 ## Active Skills Guardrails
 
+## Live Preview Architecture
+
+The tenant site editor uses a two-pane live preview flow:
+
+- **Graphood Dashboard:** Hosts the `<Puck />` editor. Every editor `onChange` sends the raw Puck document to the embedded storefront with `postMessage` using `{ type: "PUCK_PREVIEW_UPDATE", data }`. The editor's publish handler invokes the `publishTenantSiteAction` server action, which persists the published site document through the tenant site service.
+- **Storefront Renderer:** Runs inside the dashboard's `<iframe>`, listens for `PUCK_PREVIEW_UPDATE`, sanitizes incoming documents with `normalizeTenantSiteDocument`, and re-renders its local preview state. Preview changes are local and do not write to Supabase.
+- **Supabase:** Stores the published tenant site document as the tenant's `site_data` (owned by the `tenants` record). It is updated only after the user explicitly selects **Publish**.
+
+The data flow is:
+
+`[Puck Editor onChange] --(postMessage: PUCK_PREVIEW_UPDATE)--> [Iframe Storefront] --> [Render State]`
+
+`[Puck Editor onPublish] --(Server Action)--> [Supabase DB]`
+
+PostMessage targets are validated before preview data is accepted. In local development, the expected target is the tenant localhost origin; in deployed environments, the target must use the tenant's `*.graphood.com` origin or the deployed `*.vercel.app` origin. Receivers must compare `event.origin` against these exact HTTPS/HTTP origin patterns and verify `event.source` is the expected iframe window. No other origin may update preview state.
+
 - **Database & Supabase (Postgres Best Practices):**
   - Always enforce explicit `tenant_id` scopes in multi-tenant contexts to satisfy RLS and isolate workspaces.
   - Rely on parameterized queries and Zod boundary validation; avoid raw string concatenation.

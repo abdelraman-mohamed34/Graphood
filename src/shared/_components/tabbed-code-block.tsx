@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,7 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
     const [hasMounted, setHasMounted] = useState(false);
     const [activeTab, setActiveTab] = useState(0);
     const [copied, setCopied] = useState(false);
+    const t = useTranslations("DeveloperDocsPage");
     const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const selectedTab = tabs[activeTab] ?? tabs[0];
 
@@ -36,6 +39,7 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
     const handleCopy = async () => {
         await navigator.clipboard.writeText(selectedTab.command);
         setCopied(true);
+        toast.success(t("copySuccess"));
         window.setTimeout(() => setCopied(false), 2000);
     };
 

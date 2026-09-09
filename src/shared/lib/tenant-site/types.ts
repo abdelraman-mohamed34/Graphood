@@ -1,0 +1,41 @@
+import type { Json } from "@/shared/types/database.types";
+
+export type TenantSiteProps = Record<string, Json>;
+
+export type TenantSiteDocument = {
+  root: {
+    props?: TenantSiteProps;
+  };
+  content: Array<{
+    type: string;
+    props: TenantSiteProps;
+    id?: string;
+  }>;
+  zones?: Record<string, Array<Record<string, Json>>>;
+};
+
+export const emptyTenantSiteDocument: TenantSiteDocument = {
+  root: { props: {} },
+  content: [],
+};
+
+export function normalizeTenantSiteDocument(document: TenantSiteDocument): TenantSiteDocument {
+  const usedIds = new Set<string>();
+
+  return {
+    ...document,
+    content: document.content.map((item, index) => {
+      const baseId = item.id?.trim() || `${item.type.toLowerCase()}-${index}`;
+      let id = baseId;
+      let suffix = 1;
+
+      while (usedIds.has(id)) {
+        id = `${baseId}-${suffix}`;
+        suffix += 1;
+      }
+
+      usedIds.add(id);
+      return { ...item, id };
+    }),
+  };
+}

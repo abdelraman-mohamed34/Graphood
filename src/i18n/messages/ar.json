@@ -1499,6 +1499,7 @@
     "DeveloperDocsPage": {
         "title": "توثيق المطورين",
         "description": "كل ما تحتاجه لدمج تطبيقاتك، إدارة المستأجرين، والتعامل مع عضويات النظام باستخدام Graphood Developer API.",
+        "copySuccess": "تم نسخ النص بنجاح.",
         "welcomeBanner": {
             "badge": "Graphood v1 API",
             "title": "مرحباً بك في Graphood للمطورين",
