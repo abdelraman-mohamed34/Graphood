@@ -14,6 +14,7 @@ const payloadSchema = z.object({
     orderId: z.union([z.string(), z.number()]).optional(),
     order: z.union([z.string(), z.number()]).optional(),
     sessionId: z.union([z.string(), z.number()]).optional(),
+    kashierOrderId: z.union([z.string(), z.number()]).optional(),
     transactionId: z.union([z.string(), z.number()]).optional(),
     transactionRef: z.union([z.string(), z.number()]).optional(),
     transactionReference: z.union([z.string(), z.number()]).optional(),
@@ -41,6 +42,7 @@ async function resolveInternalOrderId(payload: z.infer<typeof payloadSchema>) {
         payload.orderId,
         payload.order,
         payload.sessionId,
+        payload.kashierOrderId,
         metadata && typeof metadata.orderId === "string" ? metadata.orderId : undefined,
     ].map(stringValue).filter((value): value is string => Boolean(value));
 
@@ -289,7 +291,10 @@ export async function POST(request: Request) {
         console.error("Kashier webhook order lookup failed:", error);
         return new Response("OK", { status: 200 });
     }
-    const sessionId = stringValue(payload.sessionId);
+    // Kashier's `pay` webhook uses `kashierOrderId` instead of `sessionId`.
+    // Both identify the provider payment session used for authoritative
+    // verification.
+    const sessionId = stringValue(payload.sessionId ?? payload.kashierOrderId);
     let authorityVerification: Awaited<ReturnType<typeof verifyKashierSession>> = null;
     if (orderId && sessionId) {
         authorityVerification = await verifyKashierSession(sessionId);
