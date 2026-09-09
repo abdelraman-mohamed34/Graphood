@@ -73,6 +73,13 @@ export async function createKashierCheckoutUrl({
 
     const cleanOrigin = siteUrl.origin.replace(/\/+$/, "");
 
+    // Always provide a server-to-server webhook endpoint. Without this,
+    // Kashier can redirect the browser successfully while the order remains
+    // PENDING because no trusted payment notification reaches Graphood.
+    if (!webhookUrl) {
+        webhookUrl = `${cleanOrigin}/api/webhooks/kashier`;
+    }
+
     if (webhookUrl) {
         let webhook: URL;
         try { webhook = new URL(webhookUrl); } catch { throw new KashierError("Kashier webhook URL is invalid."); }
