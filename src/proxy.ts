@@ -39,7 +39,9 @@ function normalizeTenantSlug(value: string | null) {
 }
 
 function hostnameFromRequest(req: NextRequest) {
-  return (req.headers.get("host") ?? "")
+  const hostHeader = req.headers.get("host");
+  const host = hostHeader || req.nextUrl.hostname;
+  return host
     .split(":")[0]
     .toLowerCase()
     .replace(/\.$/, "");
@@ -111,6 +113,12 @@ function addDeveloperCorsHeaders(
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
+  // Kashier must always reach Graphood's webhook handler, even if a provider
+  // callback arrives through a tenant/custom host. Never proxy it downstream.
+  if (pathname === "/api/webhooks/kashier") {
+    return NextResponse.next();
+  }
+
   const tenantSlug = tenantSlugFromHost(req);
   if (tenantSlug) {
     const rewriteUrl = req.nextUrl.clone();
@@ -122,10 +130,6 @@ export async function proxy(req: NextRequest) {
   // The matcher includes dotted tenant asset paths; platform assets still pass
   // through untouched when no tenant routing hint was resolved.
   if (!tenantSlug && (pathname.startsWith("/_next/") || pathname.includes("."))) {
-    return NextResponse.next();
-  }
-
-  if (pathname === "/api/webhooks/kashier") {
     return NextResponse.next();
   }
 

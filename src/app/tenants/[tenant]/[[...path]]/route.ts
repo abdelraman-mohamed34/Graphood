@@ -75,10 +75,6 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
     return new NextResponse("Tenant website is not configured", { status: 502 });
   }
 
-  if (record.launchType === "SUBDOMAIN") {
-    target.hostname = `${tenant}.${target.hostname}`;
-  }
-
   target.pathname = `/${path.map((segment) => encodeURIComponent(segment)).join("/")}`;
   const incoming = new URL(request.url);
   target.search = incoming.search;
