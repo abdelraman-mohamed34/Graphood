@@ -115,7 +115,7 @@ export async function proxy(req: NextRequest) {
 
   // Kashier must always reach Graphood's webhook handler, even if a provider
   // callback arrives through a tenant/custom host. Never proxy it downstream.
-  if (pathname === "/api/webhooks/kashier") {
+  if (pathname.replace(/\/+$/, "") === "/api/webhooks/kashier") {
     return NextResponse.next();
   }
 
