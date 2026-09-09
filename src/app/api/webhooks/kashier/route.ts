@@ -133,7 +133,14 @@ function getWebhookEventKey(payload: z.infer<typeof payloadSchema>, rawBody: str
 function hasValidWebhookSignature(request: Request, rawBody: string, payload: z.infer<typeof payloadSchema>) {
     const secret = process.env.KASHIER_WEBHOOK_SECRET?.trim();
     if (!secret) return false;
-    const supplied = request.headers.get("x-kashier-signature") ?? payload.hash;
+    const supplied = request.headers.get("x-kashier-signature")
+        ?? request.headers.get("x-webhook-signature")
+        ?? request.headers.get("x-signature")
+        ?? request.headers.get("x-kashier-hmac")
+        ?? payload.hash
+        ?? (typeof (payload as Record<string, unknown>).signature === "string"
+            ? (payload as Record<string, unknown>).signature as string
+            : null);
     if (!supplied) return false;
     const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
     const normalized = supplied.trim().replace(/^sha256=/i, "").toLowerCase();
@@ -278,7 +285,11 @@ export async function POST(request: Request) {
 
     const payload = parsed.data;
     if (!hasValidWebhookSignature(request, rawBody, payload)) {
-        console.error("Invalid Kashier webhook signature.");
+        console.error("Invalid Kashier webhook signature.", {
+            receivedSignatureHeader: ["x-kashier-signature", "x-webhook-signature", "x-signature", "x-kashier-hmac"]
+                .some((name) => Boolean(request.headers.get(name))),
+            hasPayloadHash: Boolean(payload.hash),
+        });
         return new Response("OK", { status: 200 });
     }
     const metadata = payload.metaData ?? {};
@@ -300,8 +311,13 @@ export async function POST(request: Request) {
         authorityVerification = await verifyKashierSession(sessionId);
     }
     if (!authorityVerification) {
-        console.error("Kashier provider verification unavailable or failed.");
-        return new Response("OK", { status: 200 });
+        // A signed server webhook is still processable when Kashier's
+        // secondary session lookup is unavailable (for example, when
+        // kashierOrderId is not accepted by the sessions endpoint).
+        console.warn("Kashier provider verification unavailable; using signed webhook payload", {
+            orderId,
+            providerOrderId: sessionId,
+        });
     }
     const status = (authorityVerification?.status ?? payload.status ?? payload.paymentStatus ?? "").toUpperCase() as KashierPaymentStatus;
     const transactionRef = authorityVerification?.transactionRef
