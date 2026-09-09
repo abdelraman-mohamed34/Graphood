@@ -1,152 +1,32 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { processKashierPayment, provisionOrder, refreshSubscriptionPeriodForOrder, type KashierPaymentStatus } from "@/shared/lib/supabase/services/billing";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
+import { getKashierWebhookOrder } from "@/shared/lib/supabase/services/billing/get-kashier-webhook-order.service";
+import { verifyKashierWebhookSignature } from "@/shared/lib/kashier/verify-webhook-signature";
 import type { Json } from "@/shared/types/database.types";
 import { sendSystemEmail } from "@/shared/lib/email/send-system-email";
 
 export const runtime = "nodejs";
 
-const payloadSchema = z.object({
-    id: z.union([z.string(), z.number()]).optional(),
-    eventId: z.union([z.string(), z.number()]).optional(),
-    merchantOrderId: z.union([z.string(), z.number()]).optional(),
-    orderId: z.union([z.string(), z.number()]).optional(),
-    order: z.union([z.string(), z.number()]).optional(),
-    sessionId: z.union([z.string(), z.number()]).optional(),
-    kashierOrderId: z.union([z.string(), z.number()]).optional(),
-    transactionId: z.union([z.string(), z.number()]).optional(),
-    transactionRef: z.union([z.string(), z.number()]).optional(),
-    transactionReference: z.union([z.string(), z.number()]).optional(),
-    reference: z.union([z.string(), z.number()]).optional(),
-    status: z.string().optional(),
-    paymentStatus: z.string().optional(),
-    amount: z.coerce.number().positive().optional(),
-    currency: z.string().trim().length(3).optional(),
-    hash: z.string().optional(),
-    metaData: z.record(z.string(), z.any()).optional(),
-}).passthrough();
+const envelopeSchema = z.object({
+    event: z.string(),
+    data: z.record(z.string(), z.unknown()),
+});
 
-const acceptedStatuses = new Set<KashierPaymentStatus>(["SUCCESS", "PAID", "COMPLETED", "FAILED", "CANCELED", "CANCELLED"]);
-const uuidSchema = z.string().uuid();
+const paymentSchema = z.object({
+    merchantOrderId: z.string().uuid(),
+    kashierOrderId: z.string().min(1).max(200),
+    transactionId: z.string().min(1).max(200),
+    status: z.enum(["SUCCESS", "FAILURE", "FAILED", "PENDING", "CANCELED", "CANCELLED"]),
+    amount: z.union([z.number(), z.string().regex(/^\d+(?:\.\d{1,2})?$/)])
+        .transform(Number).pipe(z.number().finite().positive()),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    transactionResponseCode: z.string(),
+});
 
-function stringValue(value: unknown) {
-    const result = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
-    return result && result !== "NA" ? result : null;
-}
-
-async function resolveInternalOrderId(payload: z.infer<typeof payloadSchema>) {
-    const metadata = payload.metaData;
-    const candidates = [
-        payload.merchantOrderId,
-        payload.orderId,
-        payload.order,
-        payload.sessionId,
-        payload.kashierOrderId,
-        metadata && typeof metadata.orderId === "string" ? metadata.orderId : undefined,
-    ].map(stringValue).filter((value): value is string => Boolean(value));
-
-    const admin = createAdminClient();
-    for (const candidate of candidates) {
-        if (uuidSchema.safeParse(candidate).success) {
-            const { data, error } = await admin.from("orders").select("id").eq("id", candidate).maybeSingle();
-            if (error) throw error;
-            if (data?.id) return data.id;
-        }
-
-        const { data, error } = await admin
-            .from("payments")
-            .select("order_id")
-            .eq("provider", "KASHIER")
-            .eq("provider_reference", candidate)
-            .maybeSingle();
-        if (error) throw error;
-        if (data?.order_id) return data.order_id;
-    }
-
-    return null;
-}
-
-async function verifyKashierSession(sessionId: string) {
-    const mode = process.env.KASHIER_MODE?.trim().toLowerCase() || "test";
-    const baseUrl = process.env.KASHIER_API_URL?.trim() || (mode === "live"
-        ? "https://api.kashier.io/v3/payment/sessions"
-        : "https://test-api.kashier.io/v3/payment/sessions");
-    const secretKey = process.env.KASHIER_SECRET_KEY?.trim();
-    const apiKey = process.env.KASHIER_API_KEY?.trim();
-
-    if (!secretKey || !apiKey) return null;
-
-    try {
-        const response = await fetch(`${baseUrl}/${encodeURIComponent(sessionId)}`, {
-            method: "GET",
-            headers: {
-                Accept: "application/json",
-                Authorization: secretKey,
-                "api-key": apiKey,
-            },
-            cache: "no-store",
-        });
-        const responseText = await response.text();
-        const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
-        if (!response.ok) {
-            console.error("Kashier session verification HTTP error:", { status: response.status, statusText: response.statusText, contentType, body: responseText.slice(0, 500) });
-            return null;
-        }
-        let body: Record<string, unknown>;
-        try {
-            body = JSON.parse(responseText) as Record<string, unknown>;
-        } catch (error) {
-            console.error("Kashier session verification non-JSON response:", { status: response.status, contentType, body: responseText.slice(0, 500), error });
-            return null;
-        }
-        const data = typeof body.data === "object" && body.data !== null
-            ? body.data as Record<string, unknown>
-            : body;
-        return {
-            status: stringValue(data.status ?? data.paymentStatus),
-            amount: typeof data.amount === "number" || typeof data.amount === "string" ? Number(data.amount) : undefined,
-            currency: stringValue(data.currency)?.toUpperCase(),
-            transactionRef: stringValue(data.transactionId ?? data.transactionRef ?? data.transactionReference),
-        };
-    } catch (error) {
-        console.error("Kashier session verification failed:", error);
-        return null;
-    }
-}
-
-function getWebhookEventKey(payload: z.infer<typeof payloadSchema>, rawBody: string) {
-    const gatewayEventId = payload.eventId ?? payload.id;
-    const transactionRef = payload.transactionId ?? payload.transactionRef ?? payload.transactionReference ?? payload.reference;
-
-    if (gatewayEventId != null && String(gatewayEventId).trim()) {
-        return String(gatewayEventId).trim();
-    }
-
-    if (transactionRef != null && String(transactionRef).trim()) {
-        return `transaction:${String(transactionRef).trim()}`;
-    }
-
-    return `payload:${createHash("sha256").update(rawBody, "utf8").digest("hex")}`;
-}
-
-function hasValidWebhookSignature(request: Request, rawBody: string, payload: z.infer<typeof payloadSchema>) {
-    const secret = process.env.KASHIER_WEBHOOK_SECRET?.trim();
-    if (!secret) return false;
-    const supplied = request.headers.get("x-kashier-signature")
-        ?? request.headers.get("x-webhook-signature")
-        ?? request.headers.get("x-signature")
-        ?? request.headers.get("x-kashier-hmac")
-        ?? payload.hash
-        ?? (typeof (payload as Record<string, unknown>).signature === "string"
-            ? (payload as Record<string, unknown>).signature as string
-            : null);
-    if (!supplied) return false;
-    const expected = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
-    const normalized = supplied.trim().replace(/^sha256=/i, "").toLowerCase();
-    const a = Buffer.from(expected, "hex");
-    const b = Buffer.from(normalized, "hex");
-    return a.length === b.length && timingSafeEqual(a, b);
+function rejected(status: number, code: string) {
+    console.error("Kashier webhook rejected", { stage: code });
+    return Response.json({ error: code }, { status });
 }
 
 async function recordWebhookEvent(input: {
@@ -252,148 +132,113 @@ async function sendPurchaseConfirmationEmail(orderId: string, tenantId: string, 
 }
 
 export async function POST(request: Request) {
-    // Read the untouched request bytes before any JSON parsing. Kashier signs
-    // this exact body representation.
-    const rawBody = await request.text();
-
     let json: unknown;
     try {
-        json = JSON.parse(rawBody);
+        json = await request.json();
     } catch {
-        console.error("Invalid Kashier webhook JSON.");
-        return new Response("OK", { status: 200 });
+        return rejected(400, "INVALID_JSON");
     }
 
-    const root = typeof json === "object" && json !== null ? json as Record<string, unknown> : {};
-    const payloadRoot = typeof root.payload === "object" && root.payload !== null
-        ? root.payload as Record<string, unknown>
-        : {};
-    const data = typeof root.data === "object" && root.data !== null
-        ? root.data as Record<string, unknown>
-        : typeof payloadRoot.data === "object" && payloadRoot.data !== null
-            ? payloadRoot.data as Record<string, unknown>
-            : {};
-    const paymentParams = typeof root.paymentParams === "object" && root.paymentParams !== null
-        ? root.paymentParams as Record<string, unknown>
-        : {};
-    const candidate = { ...root, ...payloadRoot, ...data, ...paymentParams };
-    const parsed = payloadSchema.safeParse(candidate);
-    if (!parsed.success) {
-        console.error("Invalid Kashier webhook payload:", parsed.error);
-        return new Response("OK", { status: 200 });
-    }
+    // Process the actual HTTP event body, not the portal's delivery-log wrapper.
+    const envelope = envelopeSchema.safeParse(json);
+    if (!envelope.success) return rejected(400, "INVALID_EVENT");
 
-    const payload = parsed.data;
-    if (!hasValidWebhookSignature(request, rawBody, payload)) {
-        console.error("Invalid Kashier webhook signature.", {
-            receivedSignatureHeader: ["x-kashier-signature", "x-webhook-signature", "x-signature", "x-kashier-hmac"]
-                .some((name) => Boolean(request.headers.get(name))),
-            hasPayloadHash: Boolean(payload.hash),
-        });
-        return new Response("OK", { status: 200 });
-    }
-    const metadata = payload.metaData ?? {};
-    const extractedProfileId = stringValue(metadata.profileId ?? payloadRoot.profileId ?? data.profileId ?? paymentParams.profileId);
-    const extractedSystemId = stringValue(metadata.systemId ?? payloadRoot.systemId ?? data.systemId ?? paymentParams.systemId);
-    let orderId: string | null = null;
-    try {
-        orderId = await resolveInternalOrderId(payload);
-    } catch (error) {
-        console.error("Kashier webhook order lookup failed:", error);
-        return new Response("OK", { status: 200 });
-    }
-    // Kashier's `pay` webhook uses `kashierOrderId` instead of `sessionId`.
-    // Both identify the provider payment session used for authoritative
-    // verification.
-    const sessionId = stringValue(payload.sessionId ?? payload.kashierOrderId);
-    let authorityVerification: Awaited<ReturnType<typeof verifyKashierSession>> = null;
-    if (orderId && sessionId) {
-        authorityVerification = await verifyKashierSession(sessionId);
-    }
-    if (!authorityVerification) {
-        // A signed server webhook is still processable when Kashier's
-        // secondary session lookup is unavailable (for example, when
-        // kashierOrderId is not accepted by the sessions endpoint).
-        console.warn("Kashier provider verification unavailable; using signed webhook payload", {
-            orderId,
-            providerOrderId: sessionId,
-        });
-    }
-    const status = (authorityVerification?.status ?? payload.status ?? payload.paymentStatus ?? "").toUpperCase() as KashierPaymentStatus;
-    const transactionRef = authorityVerification?.transactionRef
-        ?? stringValue(payload.transactionId ?? payload.transactionRef ?? payload.transactionReference ?? payload.reference)
-        ?? "";
-    const eventKey = getWebhookEventKey(payload, rawBody);
+    // Refund/authorization events must never provision a new purchase.
+    if (envelope.data.event !== "pay") return new Response("OK", { status: 200 });
 
-    if (!orderId || !acceptedStatuses.has(status)) {
-        console.error("Kashier webhook order could not be matched to an internal order.", {
-            merchantOrderId: payload.merchantOrderId,
-            orderId: payload.orderId,
-            order: payload.order,
-            sessionId: payload.sessionId,
-        });
-        return new Response("OK", { status: 200 });
-    }
+    const apiKey = process.env.KASHIER_API_KEY?.trim();
+    if (!apiKey) return rejected(503, "PAYMENT_API_KEY_MISSING");
 
-    const isSuccess = ["SUCCESS", "PAID", "COMPLETED"].includes(status);
+    if (!verifyKashierWebhookSignature(
+        envelope.data.data,
+        request.headers.get("x-kashier-signature"),
+        apiKey,
+    )) return rejected(401, "INVALID_SIGNATURE");
 
-    if (isSuccess && !transactionRef) {
-        return new Response("OK", { status: 200 });
-    }
+    // Parse only after verification so coercion cannot change the signed bytes.
+    const parsed = paymentSchema.safeParse(envelope.data.data);
+    if (!parsed.success) return rejected(400, "INVALID_PAYMENT_DATA");
+    const payment = parsed.data;
+    if (payment.status === "PENDING") return new Response("OK", { status: 200 });
 
+    const orderId = payment.merchantOrderId;
+    const status: KashierPaymentStatus = payment.status === "FAILURE" ? "FAILED" : payment.status;
+    const isSuccess = status === "SUCCESS";
+    // Stable across serverWebhook/configured-webhook deliveries and portal resends.
+    const eventKey = `transaction:${payment.transactionId}:${status}`;
     let webhookEventId: string | null = null;
+    let stage = "order-lookup";
 
     try {
+        const order = await getKashierWebhookOrder(orderId);
+        if (!order) return rejected(404, "ORDER_NOT_FOUND");
+        if (Number(order.amount) !== payment.amount || order.currency !== payment.currency) {
+            return rejected(422, "PAYMENT_AMOUNT_OR_CURRENCY_MISMATCH");
+        }
+        // An old failed attempt must not downgrade an already paid order.
+        if (order.status === "PAID" && !isSuccess) return new Response("OK", { status: 200 });
+
+        stage = "record-event";
         const webhookEvent = await recordWebhookEvent({
             eventKey,
             orderId,
-            transactionRef: transactionRef || null,
+            transactionRef: payment.transactionId,
             status,
-            payload: json as Json,
+            // Store a minimal payment receipt. Never persist card/CCV tokens,
+            // sourceOfFunds, or customer metadata from the original body.
+            payload: {
+                event: "pay",
+                merchantOrderId: orderId,
+                kashierOrderId: payment.kashierOrderId,
+                transactionId: payment.transactionId,
+                status,
+                amount: payment.amount,
+                currency: payment.currency,
+            },
         });
-
         webhookEventId = webhookEvent.eventId;
+        if (webhookEvent.processedAt) return new Response("OK", { status: 200 });
 
-        if (webhookEvent.isDuplicate && webhookEvent.processedAt) {
-            return new Response("OK", { status: 200 });
-        }
-
+        stage = "process-payment";
         await processKashierPayment({
             orderId,
-            transactionRef,
-            amount: authorityVerification?.amount ?? payload.amount ?? 0,
-            currency: (authorityVerification?.currency ?? payload.currency ?? "").toUpperCase(),
-            status
+            transactionRef: payment.transactionId,
+            amount: payment.amount,
+            currency: payment.currency,
+            status,
         });
 
+        let tenantId: string | null = null;
         if (isSuccess) {
-            console.info("Kashier provisioning identifiers", {
-                orderId,
-                profileId: extractedProfileId,
-                systemId: extractedSystemId,
-            });
-            const provisioned = await provisionOrder({ orderId, webhookEventId });
+            stage = "provision-order";
+            // Acknowledge the event only after all required steps complete.
+            const provisioned = await provisionOrder({ orderId });
+            tenantId = provisioned.tenant.id;
+            stage = "refresh-subscription";
             await refreshSubscriptionPeriodForOrder(orderId);
-            await sendPurchaseConfirmationEmail(orderId, provisioned.tenant.id, request.url);
         }
 
-        if (!isSuccess) {
-            const { error } = await createAdminClient().rpc("mark_payment_webhook_event_processed", {
-                p_event_id: webhookEventId,
-            });
-            if (error) throw error;
-        }
-
+        stage = "mark-processed";
+        const { error } = await createAdminClient().rpc("mark_payment_webhook_event_processed", {
+            p_event_id: webhookEventId,
+        });
+        if (error) throw error;
+        console.info("Kashier webhook processed", { orderId, eventKey, tenantId, status });
+        if (tenantId) await sendPurchaseConfirmationEmail(orderId, tenantId, request.url);
         return new Response("OK", { status: 200 });
     } catch (error) {
-        console.error(`Kashier webhook processing failed for order ${orderId}:`, error);
-        const details = error instanceof Error
-            ? { name: error.name, message: error.message, stack: error.stack }
-            : error;
-        console.error("CRITICAL_PROVISION_ERROR:", JSON.stringify(details, null, 2));
+        const details = error instanceof Error ? error.message
+            : typeof error === "object" && error !== null && "message" in error ? String(error.message)
+                : "Unknown processing error";
+        console.error("Kashier webhook processing failed", { orderId, eventKey, stage, message: details });
         if (webhookEventId) {
-            await markWebhookEventFailed(webhookEventId, error);
+            try {
+                await markWebhookEventFailed(webhookEventId, new Error(`${stage}: ${details}`));
+            } catch {
+                console.error("Kashier webhook failure could not be recorded", { orderId, stage });
+            }
         }
-        return new Response("OK", { status: 200 });
+        // Kashier retries non-2xx (except 409); never acknowledge failed fulfillment.
+        return Response.json({ error: "WEBHOOK_PROCESSING_FAILED", stage }, { status: 500 });
     }
 }
