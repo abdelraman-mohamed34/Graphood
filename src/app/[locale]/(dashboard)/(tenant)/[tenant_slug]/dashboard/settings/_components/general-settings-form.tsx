@@ -32,7 +32,7 @@ type FormValues = {
 
 export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
     const t = useTranslations("dashboard.settings");
-    const locale = useLocale();
+    const locale = useLocale() as "ar" | "en";
     const { updateTenant, isUpdating } = useTenant();
     const [slugValue, setSlugValue] = useState(tenant.slug);
     const [slugAvailability, setSlugAvailability] = useState<"available" | "taken" | "checking" | null>(null);
@@ -92,7 +92,12 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
         }
         setSlugAvailability("checking");
         const timer = window.setTimeout(async () => {
-            const result = await checkTenantSlugAvailabilityAction({ slug: normalized, currentTenantSlug: tenant.slug, locale });
+            const result = await checkTenantSlugAvailabilityAction({
+                tenantSlug: tenant.slug,
+                slug: normalized,
+                currentTenantSlug: tenant.slug,
+                locale,
+            });
             setSlugAvailability(result.available ? "available" : "taken");
         }, 350);
         return () => window.clearTimeout(timer);
