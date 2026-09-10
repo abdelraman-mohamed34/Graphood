@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { publishTenantSiteAction } from "@/shared/lib/actions/tenants/publish-tenant-site.action";
-import { tenantSiteConfig } from "@/shared/lib/tenant-site/config";
+import { buildPuckConfigFromSchema } from "@/shared/lib/tenant-site/schema-translator";
+import type { GraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-types";
 import {
   normalizeTenantSiteDocument,
   type TenantSiteDocument,
@@ -18,6 +19,39 @@ type SiteEditorProps = {
   tenantSlug: string;
   initialData: TenantSiteDocument;
 };
+
+const mockGraphoodSchema: GraphoodSiteSchema = [
+  {
+    type: "HeroSection",
+    label: "Hero section",
+    permissions: { allowDrag: true, allowDelete: true },
+    fields: {
+      title: { type: "text", label: "Title", defaultValue: "Welcome to our storefront" },
+      subtitle: { type: "text", label: "Subtitle", defaultValue: "A flexible Graphood block" },
+      backgroundColor: { type: "color", label: "Background color", defaultValue: "#e5e7eb" },
+    },
+  },
+  {
+    type: "FixedBanner",
+    label: "Fixed banner",
+    permissions: { allowDrag: false, allowDelete: false },
+    fields: {
+      message: { type: "text", label: "Message", defaultValue: "This banner stays in place" },
+      tone: {
+        type: "select",
+        label: "Tone",
+        defaultValue: "info",
+        options: [
+          { label: "Info", value: "info" },
+          { label: "Success", value: "success" },
+          { label: "Warning", value: "warning" },
+        ],
+      },
+    },
+  },
+];
+
+const puckConfig = buildPuckConfigFromSchema(mockGraphoodSchema);
 
 function getTenantSiteUrl(tenantSlug: string) {
   if (process.env.NODE_ENV === "development") {
@@ -92,7 +126,7 @@ export default function SiteEditor({ locale, tenantSlug, initialData }: SiteEdit
       <div className="min-h-0 flex-1 overflow-hidden">
         <Puck<Config>
           key={tenantSlug}
-          config={tenantSiteConfig as unknown as Config}
+          config={puckConfig}
           data={data as Data}
           iframe={{ enabled: false }}
           onChange={(nextData) => {
