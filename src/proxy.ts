@@ -63,13 +63,15 @@ function removeLeadingLocale(pathname: string) {
 function tenantSlugFromHost(req: NextRequest) {
   const host = hostnameFromRequest(req);
 
-  // Platform hosts must never honor a client-supplied tenant header.
-  if (!host || PLATFORM_HOSTS.has(host)) return null;
+  const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
+  if (querySlug) return querySlug;
 
   // This header is a routing hint only. Tenant layouts still enforce auth,
   // membership, permissions, and database row-level security.
   const headerSlug = normalizeTenantSlug(req.headers.get("x-tenant-slug"));
   if (headerSlug) return headerSlug;
+
+  if (!host || PLATFORM_HOSTS.has(host)) return null;
 
   if (host.endsWith(".localhost") || host.endsWith(".graphood.com")) {
     const suffix = host.endsWith(".localhost") ? ".localhost" : ".graphood.com";
@@ -124,7 +126,9 @@ export async function proxy(req: NextRequest) {
     const rewriteUrl = req.nextUrl.clone();
     const tenantPath = removeLeadingLocale(pathname);
     rewriteUrl.pathname = `/tenants/${encodeURIComponent(tenantSlug)}${tenantPath === "/" ? "" : tenantPath}`;
-    return NextResponse.rewrite(rewriteUrl);
+    const requestHeaders = new Headers(req.headers);
+    requestHeaders.set("x-tenant-slug", tenantSlug);
+    return NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
   }
 
   // The matcher includes dotted tenant asset paths; platform assets still pass
