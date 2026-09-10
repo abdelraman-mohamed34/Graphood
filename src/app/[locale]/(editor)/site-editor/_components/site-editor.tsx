@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { Puck, type Config, type Data } from "@puckeditor/core";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import { publishTenantSiteAction } from "@/shared/lib/actions/tenants/publish-tenant-site.action";
+import { publishSiteAction } from "@/shared/lib/actions/tenants/publish-site.action";
+import { saveSiteDraftAction } from "@/shared/lib/actions/tenants/save-site-draft.action";
 import { buildPuckConfigFromSchema } from "@/shared/lib/tenant-site/schema-translator";
 import type { GraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-types";
 import {
@@ -37,21 +38,58 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
     normalizeTenantSiteDocument(initialData),
   );
   const [isPublishing, setIsPublishing] = useState(false);
+  const draftTimerRef = useRef<number | null>(null);
+  const latestDataRef = useRef<TenantSiteDocument>(normalizeTenantSiteDocument(initialData));
   const t = useTranslations("dashboard.siteEditor");
   const siteUrl = getTenantSiteUrl(tenantSlug);
   const puckConfig = buildPuckConfigFromSchema(schema);
 
+  const saveDraft = useCallback(async (draft: TenantSiteDocument) => {
+    try {
+      const result = await saveSiteDraftAction({ tenantSlug, locale, data: draft });
+      if (!result.success) {
+        console.error("Tenant site draft save failed", { tenantSlug, message: result.message });
+      }
+      return result;
+    } catch (error) {
+      console.error("Tenant site draft save request failed", { tenantSlug, error });
+      return { success: false as const, message: "The site draft could not be saved." };
+    }
+  }, [locale, tenantSlug]);
+
+  const clearDraftTimer = useCallback(() => {
+    if (draftTimerRef.current) {
+      window.clearTimeout(draftTimerRef.current);
+      draftTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearDraftTimer(), [clearDraftTimer]);
+
+  const queueDraftSave = useCallback((draft: TenantSiteDocument) => {
+    latestDataRef.current = draft;
+    clearDraftTimer();
+    draftTimerRef.current = window.setTimeout(() => {
+      draftTimerRef.current = null;
+      void saveDraft(latestDataRef.current);
+    }, 1000);
+  }, [clearDraftTimer, saveDraft]);
+
   const publish = async (nextData: Data) => {
     const normalizedData = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
     setData(normalizedData);
+    latestDataRef.current = normalizedData;
+    clearDraftTimer();
     setIsPublishing(true);
 
     try {
-      const result = await publishTenantSiteAction({
-        tenantSlug,
-        locale,
-        data: normalizedData,
-      });
+      const saved = await saveDraft(normalizedData);
+      if (!saved.success) {
+        toast.error(saved.message);
+        return;
+      }
+
+      const result = await publishSiteAction({ tenantSlug, locale });
 
       if (!result.success) {
         toast.error(result.message);
@@ -101,6 +139,7 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
           onChange={(nextData) => {
             const normalized = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
             setData(normalized);
+            queueDraftSave(normalized);
           }}
           onPublish={publish}
           metadata={{ tenantSlug, siteUrl }}

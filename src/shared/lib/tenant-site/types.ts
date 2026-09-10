@@ -19,6 +19,13 @@ export const emptyTenantSiteDocument: TenantSiteDocument = {
   content: [],
 };
 
+export function isTenantSiteDocument(value: unknown): value is TenantSiteDocument {
+  if (!value || typeof value !== "object") return false;
+
+  const document = value as Partial<TenantSiteDocument>;
+  return !!document.root && typeof document.root === "object" && Array.isArray(document.content);
+}
+
 export function normalizeTenantSiteDocument(document: TenantSiteDocument): TenantSiteDocument {
   const usedIds = new Set<string>();
 

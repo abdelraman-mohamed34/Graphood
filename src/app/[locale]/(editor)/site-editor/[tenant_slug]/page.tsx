@@ -3,7 +3,10 @@ import { requireUser } from "@/shared/lib/auth/requires/require-user";
 import { requireMembership } from "@/shared/lib/auth/requires/require-membership";
 import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
 import { getTenantSitePage } from "@/shared/lib/supabase/services/tenants/tenant-site-page.service";
-import { defaultTenantSiteDocument } from "@/shared/lib/tenant-site/config";
+import {
+  emptyTenantSiteDocument,
+  isTenantSiteDocument,
+} from "@/shared/lib/tenant-site/types";
 import { getTenantBlockSchemaAction } from "@/shared/lib/actions/tenants/get-tenant-block-schema.action";
 import SiteEditor from "../_components/site-editor";
 
@@ -28,12 +31,17 @@ export default async function SiteEditorPage({ params }: SiteEditorPageProps) {
 
   const page = await getTenantSitePage(supabase, membership.tenant_id);
   const schema = await getTenantBlockSchemaAction(tenant_slug);
+  const initialData = isTenantSiteDocument(page?.draft_data)
+    ? page.draft_data
+    : isTenantSiteDocument(page?.published_data)
+      ? page.published_data
+      : emptyTenantSiteDocument;
 
   return (
     <SiteEditor
       locale={locale as "ar" | "en"}
       tenantSlug={tenant_slug}
-      initialData={page?.draft_data ?? page?.published_data ?? defaultTenantSiteDocument}
+      initialData={initialData}
       schema={schema}
     />
   );
