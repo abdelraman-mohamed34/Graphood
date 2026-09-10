@@ -121,7 +121,10 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const tenantSlug = tenantSlugFromHost(req);
+  const isPlatformEditorRoute =
+    PLATFORM_HOSTS.has(hostnameFromRequest(req)) &&
+    removeLeadingLocale(pathname).startsWith("/site-editor/");
+  const tenantSlug = isPlatformEditorRoute ? null : tenantSlugFromHost(req);
   if (tenantSlug) {
     const rewriteUrl = req.nextUrl.clone();
     const tenantPath = removeLeadingLocale(pathname);

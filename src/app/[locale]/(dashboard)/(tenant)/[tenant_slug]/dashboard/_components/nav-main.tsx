@@ -1,6 +1,6 @@
 "use client"
 
-import { IconCirclePlusFilled, IconMail, type Icon } from "@tabler/icons-react"
+import { IconCirclePlusFilled, IconMail, IconPalette, type Icon } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -30,15 +30,15 @@ export function NavMain({
   const tenantSlug = params?.tenant_slug as string
   const lastDir = path.split('/').pop()
 
+  const isSiteEditorActive = path.includes("/site-editor/")
+
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
 
         {/* hidden static btn */}
         <SidebarMenu className="hidden">
-
           <SidebarMenuItem className="flex items-center gap-2">
-
             <SidebarMenuButton
               tooltip={t("quickCreate")}
               className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
@@ -71,6 +71,18 @@ export function NavMain({
               </Link>
             </SidebarMenuItem>
           ))}
+
+          {/* Site Editor Link */}
+          <SidebarMenuItem>
+            <Link className="flex" href={`/site-editor/${tenantSlug}`}>
+              <SidebarMenuButton
+                className={`${isSiteEditorActive && 'bg-primary text-white hover:bg-primary hover:text-white'}`}
+                tooltip={t("siteEditor")}>
+                <IconPalette />
+                <span>{t("siteEditor")}</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup >
