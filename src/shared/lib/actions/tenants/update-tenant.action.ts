@@ -130,13 +130,6 @@ export async function updateTenantAction({
                 return { success: false, message: "This workspace slug is already in use." };
             }
 
-            const lastChangedAt = tenant.slug_changed_at
-                ? new Date(tenant.slug_changed_at).getTime()
-                : null;
-            const fourteenDays = 14 * 24 * 60 * 60 * 1000;
-            if (lastChangedAt !== null && Date.now() - lastChangedAt < fourteenDays) {
-                return { success: false, message: "Workspace slug can only be changed every 14 days." };
-            }
         }
 
         const updatedTenant = await updateTenantService({

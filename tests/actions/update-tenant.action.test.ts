@@ -14,7 +14,7 @@ import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
 import { updateTenantAction } from "@/shared/lib/actions/tenants/update-tenant.action";
 
 const data = { name: "Acme Workspace", slug: "acme", email: "owner@example.com", phone: null, country: null, city: null, address: null, timezone: "Africa/Cairo", logo_url: null, primary_color: "#112233" };
-const tenant = { id: "tenant-1" };
+const tenant = { id: "tenant-1", slug: "acme" };
 const membership = { tenant_id: "tenant-1", role: "ADMIN", permissions: [] };
 
 describe("updateTenantAction", () => {
