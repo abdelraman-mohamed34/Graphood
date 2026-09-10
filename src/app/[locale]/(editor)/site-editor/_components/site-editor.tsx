@@ -18,40 +18,8 @@ type SiteEditorProps = {
   locale: "ar" | "en";
   tenantSlug: string;
   initialData: TenantSiteDocument;
+  schema: GraphoodSiteSchema;
 };
-
-const mockGraphoodSchema: GraphoodSiteSchema = [
-  {
-    type: "HeroSection",
-    label: "Hero section",
-    permissions: { allowDrag: true, allowDelete: true },
-    fields: {
-      title: { type: "text", label: "Title", defaultValue: "Welcome to our storefront" },
-      subtitle: { type: "text", label: "Subtitle", defaultValue: "A flexible Graphood block" },
-      backgroundColor: { type: "color", label: "Background color", defaultValue: "#e5e7eb" },
-    },
-  },
-  {
-    type: "FixedBanner",
-    label: "Fixed banner",
-    permissions: { allowDrag: false, allowDelete: false },
-    fields: {
-      message: { type: "text", label: "Message", defaultValue: "This banner stays in place" },
-      tone: {
-        type: "select",
-        label: "Tone",
-        defaultValue: "info",
-        options: [
-          { label: "Info", value: "info" },
-          { label: "Success", value: "success" },
-          { label: "Warning", value: "warning" },
-        ],
-      },
-    },
-  },
-];
-
-const puckConfig = buildPuckConfigFromSchema(mockGraphoodSchema);
 
 function getTenantSiteUrl(tenantSlug: string) {
   if (process.env.NODE_ENV === "development") {
@@ -64,13 +32,14 @@ function getTenantSiteUrl(tenantSlug: string) {
   return `https://${tenantSlug}.${configuredDomain}`;
 }
 
-export default function SiteEditor({ locale, tenantSlug, initialData }: SiteEditorProps) {
+export default function SiteEditor({ locale, tenantSlug, initialData, schema }: SiteEditorProps) {
   const [data, setData] = useState<TenantSiteDocument>(() =>
     normalizeTenantSiteDocument(initialData),
   );
   const [isPublishing, setIsPublishing] = useState(false);
   const t = useTranslations("dashboard.siteEditor");
   const siteUrl = getTenantSiteUrl(tenantSlug);
+  const puckConfig = buildPuckConfigFromSchema(schema);
 
   const publish = async (nextData: Data) => {
     const normalizedData = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
