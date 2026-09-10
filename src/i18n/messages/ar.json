@@ -1,11 +1,30 @@
 {
     "seo": {
-        "site": { "name": "جرافهود", "title": "جرافهود", "description": "سوق معياري ومنصة برمجيات متعددة الأنظمة للفرق والمطورين." },
-        "home": { "title": "أنظمة أعمال معيارية للفرق الطموحة", "description": "اكتشف برمجيات الأعمال المعيارية ورخّصها وشغّلها داخل مساحات عمل جرافهود الآمنة." },
-        "about": { "title": "عن جرافهود", "description": "تعرّف على كيفية ربط جرافهود بين البرمجيات المعيارية والمطورين وفرق الأعمال في منظومة قابلة للتوسع." },
-        "faq": { "title": "الأسئلة الشائعة", "description": "إجابات عن أنظمة جرافهود ومساحات العمل والتراخيص والنطاقات وتكاملات المطورين." },
-        "marketplace": { "title": "سوق البرمجيات", "description": "استكشف أنظمة أعمال جاهزة للإنتاج واختر ترخيص جرافهود المناسب لفريقك." },
-        "system": { "fallbackTitle": "تفاصيل النظام", "fallbackDescription": "اطّلع على تفاصيل النظام وتوثيقه وميزاته وأسعاره على جرافهود." }
+        "site": {
+            "name": "جرافهود",
+            "title": "جرافهود",
+            "description": "سوق معياري ومنصة برمجيات متعددة الأنظمة للفرق والمطورين."
+        },
+        "home": {
+            "title": "أنظمة أعمال معيارية للفرق الطموحة",
+            "description": "اكتشف برمجيات الأعمال المعيارية ورخّصها وشغّلها داخل مساحات عمل جرافهود الآمنة."
+        },
+        "about": {
+            "title": "عن جرافهود",
+            "description": "تعرّف على كيفية ربط جرافهود بين البرمجيات المعيارية والمطورين وفرق الأعمال في منظومة قابلة للتوسع."
+        },
+        "faq": {
+            "title": "الأسئلة الشائعة",
+            "description": "إجابات عن أنظمة جرافهود ومساحات العمل والتراخيص والنطاقات وتكاملات المطورين."
+        },
+        "marketplace": {
+            "title": "سوق البرمجيات",
+            "description": "استكشف أنظمة أعمال جاهزة للإنتاج واختر ترخيص جرافهود المناسب لفريقك."
+        },
+        "system": {
+            "fallbackTitle": "تفاصيل النظام",
+            "fallbackDescription": "اطّلع على تفاصيل النظام وتوثيقه وميزاته وأسعاره على جرافهود."
+        }
     },
     "global": {
         "name_error": "يجب أن يتكون الاسم من 3 أحرف على الأقل",
@@ -45,43 +64,49 @@
                         "label": "اسم النظام",
                         "placeholder": "نظام إدارة العملاء"
                     },
-                "description": {
-                    "label": "الوصف المختصر",
-                    "placeholder": "صِف إمكانات نظامك وميزاته..."
-                },
-                "launchUrlTemplate": {
-                    "label": "قالب رابط الإطلاق",
-                    "placeholder": "https://{tenantSlug}.yourdomain.com أو https://app.vercel.app?tenantSlug={tenantSlug}",
-                    "description": "يتم استبدال {tenantSlug} تلقائيًا برابط مساحة عمل العميل عند الإطلاق."
-                },
-                "baseLaunchUrl": {
-                    "label": "رابط النظام الرئيسي",
-                    "placeholder": "https://my-system.com أو https://my-system.vercel.app",
-                    "description": "الرابط الذي يستضيف النظام."
-                },
-                "launchType": {
-                    "label": "نوع التوجيه",
-                    "options": {
-                        "QUERY_PARAM": { "label": "رابط استضافة", "description": "إضافة ?tenantSlug=xxx إلى الرابط الرئيسي." },
-                        "SUBDOMAIN": { "label": "نطاق خاص", "description": "استخدام xxx.domain.com لمساحة العمل." }
-                    }
-                },
-                "image": {
-                    "label": "صورة الغلاف",
-                    "description": "ارفع صورة بنسبة 16:9 بصيغة JPG أو PNG أو WEBP أو AVIF وبحجم لا يتجاوز 5 ميجابايت لمعاينات السوق.",
-                    "choose": "اختيار صورة",
-                    "replace": "استبدال الصورة",
-                    "remove": "إزالة الصورة",
-                    "uploading": "جارٍ الرفع...",
-                    "previewAlt": "معاينة غلاف النظام",
-                    "fallback": "لم يتم اختيار صورة غلاف",
-                    "errors": {
-                        "invalidType": "اختر صورة بصيغة JPG أو PNG أو WEBP أو AVIF.",
-                        "tooLarge": "يجب ألا يتجاوز حجم الصورة 5 ميجابايت.",
-                        "unauthenticated": "سجّل الدخول قبل رفع الصورة.",
-                        "uploadFailed": "تعذر رفع الصورة. حاول مرة أخرى."
-                    }
-                },
+                    "description": {
+                        "label": "الوصف المختصر",
+                        "placeholder": "صِف إمكانات نظامك وميزاته..."
+                    },
+                    "launchUrlTemplate": {
+                        "label": "قالب رابط الإطلاق",
+                        "placeholder": "https://{tenantSlug}.yourdomain.com أو https://app.vercel.app?tenantSlug={tenantSlug}",
+                        "description": "يتم استبدال {tenantSlug} تلقائيًا برابط مساحة عمل العميل عند الإطلاق."
+                    },
+                    "baseLaunchUrl": {
+                        "label": "رابط النظام الرئيسي",
+                        "placeholder": "https://my-system.com أو https://my-system.vercel.app",
+                        "description": "الرابط الذي يستضيف النظام."
+                    },
+                    "launchType": {
+                        "label": "نوع التوجيه",
+                        "options": {
+                            "QUERY_PARAM": {
+                                "label": "رابط استضافة",
+                                "description": "إضافة ?tenantSlug=xxx إلى الرابط الرئيسي."
+                            },
+                            "SUBDOMAIN": {
+                                "label": "نطاق خاص",
+                                "description": "استخدام xxx.domain.com لمساحة العمل."
+                            }
+                        }
+                    },
+                    "image": {
+                        "label": "صورة الغلاف",
+                        "description": "ارفع صورة بنسبة 16:9 بصيغة JPG أو PNG أو WEBP أو AVIF وبحجم لا يتجاوز 5 ميجابايت لمعاينات السوق.",
+                        "choose": "اختيار صورة",
+                        "replace": "استبدال الصورة",
+                        "remove": "إزالة الصورة",
+                        "uploading": "جارٍ الرفع...",
+                        "previewAlt": "معاينة غلاف النظام",
+                        "fallback": "لم يتم اختيار صورة غلاف",
+                        "errors": {
+                            "invalidType": "اختر صورة بصيغة JPG أو PNG أو WEBP أو AVIF.",
+                            "tooLarge": "يجب ألا يتجاوز حجم الصورة 5 ميجابايت.",
+                            "unauthenticated": "سجّل الدخول قبل رفع الصورة.",
+                            "uploadFailed": "تعذر رفع الصورة. حاول مرة أخرى."
+                        }
+                    },
                     "readme": {
                         "label": "توثيق README",
                         "description": "توثيق Markdown المعروض في صفحة السوق العامة.",
@@ -182,8 +207,8 @@
             "active": "نشط",
             "inactive": "غير نشط",
             "getNow": "احصل عليه الآن",
-            "signInRequired": "يرجى تسجيل الدخول قبل المتابعة إلى إتمام الشراء."
-            ,"feedback": {
+            "signInRequired": "يرجى تسجيل الدخول قبل المتابعة إلى إتمام الشراء.",
+            "feedback": {
                 "title": "آراء العملاء",
                 "purchases": "عملية شراء",
                 "likes": "إعجاب",
@@ -192,7 +217,12 @@
                 "submit": "نشر التقييم",
                 "purchaseRequired": "يجب إتمام عملية شراء لإضافة تقييم.",
                 "empty": "لا توجد تقييمات بعد.",
-                "errors": { "invalidReview": "أدخل تقييمًا وتعليقًا.", "signInRequired": "يرجى تسجيل الدخول أولًا.", "purchaseRequired": "العملاء الذين أتموا الشراء فقط يمكنهم التقييم.", "invalidSystem": "تعذر تحديد النظام." }
+                "errors": {
+                    "invalidReview": "أدخل تقييمًا وتعليقًا.",
+                    "signInRequired": "يرجى تسجيل الدخول أولًا.",
+                    "purchaseRequired": "العملاء الذين أتموا الشراء فقط يمكنهم التقييم.",
+                    "invalidSystem": "تعذر تحديد النظام."
+                }
             }
         },
         "purchase": {
@@ -266,7 +296,7 @@
                 "orderCreated": "تم إنشاء الطلب بنجاح.",
                 "genericError": "حدث خطأ ما.",
                 "invalidCoupon": "الكوبون غير صالح.",
-            "couponApplied": "تم تطبيق الكوبون."
+                "couponApplied": "تم تطبيق الكوبون."
             },
             "pendingOrder": {
                 "title": "طلب غير مكتمل",
@@ -327,8 +357,14 @@
         "launchType": {
             "label": "نوع التوجيه",
             "options": {
-                "QUERY_PARAM": { "label": "رابط استضافة", "description": "إضافة ?tenantSlug=xxx إلى الرابط الرئيسي." },
-                "SUBDOMAIN": { "label": "نطاق خاص", "description": "استخدام xxx.domain.com لمساحة العمل." }
+                "QUERY_PARAM": {
+                    "label": "رابط استضافة",
+                    "description": "إضافة ?tenantSlug=xxx إلى الرابط الرئيسي."
+                },
+                "SUBDOMAIN": {
+                    "label": "نطاق خاص",
+                    "description": "استخدام xxx.domain.com لمساحة العمل."
+                }
             }
         },
         "image": {
@@ -908,7 +944,12 @@
         "placeholderSubject": "كيف يمكننا مساعدتك؟",
         "placeholderMessage": "اكتب رسالتك...",
         "selectCategory": "اختر نوع الاستفسار",
-        "categories": { "sales": "المبيعات", "techSupport": "الدعم الفني", "partnerships": "الشراكات", "general": "عام" },
+        "categories": {
+            "sales": "المبيعات",
+            "techSupport": "الدعم الفني",
+            "partnerships": "الشراكات",
+            "general": "عام"
+        },
         "success": "شكرًا. تم إرسال رسالتك.",
         "error": "تعذر إرسال رسالتك. يرجى المحاولة مرة أخرى.",
         "validation": "يرجى إكمال جميع الحقول ببيانات صحيحة.",

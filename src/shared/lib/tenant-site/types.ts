@@ -25,7 +25,9 @@ export function normalizeTenantSiteDocument(document: TenantSiteDocument): Tenan
   return {
     ...document,
     content: document.content.map((item, index) => {
-      const baseId = item.id?.trim() || `${item.type.toLowerCase()}-${index}`;
+      const propsId =
+        typeof item.props?.id === "string" ? item.props.id.trim() : undefined;
+      const baseId = propsId || item.id?.trim() || `${item.type.toLowerCase()}-${index}`;
       let id = baseId;
       let suffix = 1;
 
@@ -35,7 +37,14 @@ export function normalizeTenantSiteDocument(document: TenantSiteDocument): Tenan
       }
 
       usedIds.add(id);
-      return { ...item, id };
+      return {
+        ...item,
+        id,
+        props: {
+          ...item.props,
+          id,
+        },
+      };
     }),
   };
 }

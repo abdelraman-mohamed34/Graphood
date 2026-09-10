@@ -4,7 +4,7 @@ import { requireMembership } from "@/shared/lib/auth/requires/require-membership
 import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
 import { getTenantSitePage } from "@/shared/lib/supabase/services/tenants/tenant-site-page.service";
 import { defaultTenantSiteDocument } from "@/shared/lib/tenant-site/config";
-import SiteEditor from "./_components/site-editor";
+import SiteEditor from "../_components/site-editor";
 
 type SiteEditorPageProps = {
   params: Promise<{ locale: string; tenant_slug: string }>;
