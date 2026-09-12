@@ -12,7 +12,11 @@ import { getMembershipBySlug } from "@/shared/lib/supabase/services/memberships/
 import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
 import { resolveDeveloperContextAction } from "@/shared/lib/actions/developer/context/resolve-developer-context.action";
 import { requireApiAccess } from "@/shared/lib/api/developer/guards/require-api-access";
-import { blockSchemaRequestSchema, defaultGraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-validation";
+import {
+  blockSchemaRequestSchema,
+  defaultGraphoodSiteSchema,
+  parseGraphoodSiteSchema,
+} from "@/shared/lib/tenant-site/schema-validation";
 
 const tenantSlugSchema = z
   .string()
@@ -156,9 +160,17 @@ export async function POST(request: Request, context: RouteContext) {
       );
     }
 
+    // The recursive Zod field schema intentionally uses ZodTypeAny. Re-parse
+    // through the typed domain parser before crossing into the Supabase service
+    // so the persisted value is a GraphoodSiteSchema, not an unknown record.
+    const schema = parseGraphoodSiteSchema(parsedBody.data.schema);
+    if (!schema) {
+      return NextResponse.json({ error: "Invalid block schema." }, { status: 400 });
+    }
+
     const record = await upsertTenantBlockSchemaService(createAdminClient(), {
       tenantId: resolved.tenant.id,
-      schema: parsedBody.data.schema,
+      schema,
       updatedBy: authorization.kind === "user" ? authorization.userId : null,
     });
 

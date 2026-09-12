@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { GraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-types";
 import {
-  graphoodSiteSchema,
   parseGraphoodSiteSchema,
 } from "@/shared/lib/tenant-site/schema-validation";
 
@@ -57,7 +56,10 @@ export async function upsertTenantBlockSchemaService(
     updatedBy?: string | null;
   },
 ): Promise<TenantBlockSchemaRecord> {
-  const parsed = graphoodSiteSchema.parse(input.schema);
+  const parsed = parseGraphoodSiteSchema(input.schema);
+  if (!parsed) {
+    throw new Error("Invalid tenant block schema.");
+  }
   const { data, error } = await supabase
     .from("tenant_block_schemas")
     .upsert(

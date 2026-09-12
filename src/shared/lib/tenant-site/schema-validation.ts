@@ -148,7 +148,7 @@ export const defaultGraphoodSiteSchema: GraphoodSiteSchema = [
 
 export function parseGraphoodSiteSchema(value: unknown): GraphoodSiteSchema | null {
   const parsed = graphoodSiteSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  return parsed.success ? (parsed.data as GraphoodSiteSchema) : null;
 }
 
 export type ValidatedGraphoodBlockSchema = z.infer<typeof graphoodBlockSchema>;
