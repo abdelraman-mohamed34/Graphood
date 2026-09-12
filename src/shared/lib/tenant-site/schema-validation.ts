@@ -19,31 +19,56 @@ const optionSchema = z
   })
   .strict();
 
-const fieldSchema = z
-  .object({
-    type: z.enum(["text", "number", "color", "select"]),
-    label: z.string().trim().min(1).max(120),
-    options: z.array(optionSchema).max(100).optional(),
-    defaultValue: z.union([z.string().max(10_000), z.number().finite()]).optional(),
-  })
-  .strict()
-  .superRefine((field, context) => {
-    if (field.type === "select" && field.options?.length === 0) {
-      context.addIssue({
-        code: "custom",
-        path: ["options"],
-        message: "Select fields must define at least one option.",
-      });
-    }
+const fieldSchema: z.ZodTypeAny = z.lazy(() =>
+  z
+    .object({
+      type: z.enum(["text", "textarea", "number", "color", "select", "array"]),
+      label: z.string().trim().min(1).max(120),
+      options: z.array(optionSchema).max(100).optional(),
+      arrayFields: z.record(identifierSchema, fieldSchema).optional(),
+      defaultValue: z
+        .union([
+          z.string().max(10_000),
+          z.number().finite(),
+          z.array(z.record(z.string(), z.unknown())).max(100),
+        ])
+        .optional(),
+    })
+    .strict()
+    .superRefine((field, context) => {
+      if (field.type === "select" && field.options?.length === 0) {
+        context.addIssue({
+          code: "custom",
+          path: ["options"],
+          message: "Select fields must define at least one option.",
+        });
+      }
 
-    if (field.type !== "select" && field.options) {
-      context.addIssue({
-        code: "custom",
-        path: ["options"],
-        message: "Only select fields may define options.",
-      });
-    }
-  });
+      if (field.type !== "select" && field.options) {
+        context.addIssue({
+          code: "custom",
+          path: ["options"],
+          message: "Only select fields may define options.",
+        });
+      }
+
+      if (field.type === "array" && (!field.arrayFields || Object.keys(field.arrayFields).length === 0)) {
+        context.addIssue({
+          code: "custom",
+          path: ["arrayFields"],
+          message: "Array fields must define at least one nested field.",
+        });
+      }
+
+      if (field.type !== "array" && field.arrayFields) {
+        context.addIssue({
+          code: "custom",
+          path: ["arrayFields"],
+          message: "Only array fields may define nested fields.",
+        });
+      }
+    }),
+);
 
 const blockSchema = z
   .object({

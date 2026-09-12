@@ -1,4 +1,4 @@
-export type GraphoodFieldType = "text" | "number" | "color" | "select";
+export type GraphoodFieldType = "text" | "textarea" | "number" | "color" | "select" | "array";
 
 export type GraphoodSelectOption = {
   label: string;
@@ -9,7 +9,8 @@ export type GraphoodFieldSchema = {
   type: GraphoodFieldType;
   label: string;
   options?: GraphoodSelectOption[];
-  defaultValue?: string | number;
+  arrayFields?: Record<string, GraphoodFieldSchema>;
+  defaultValue?: string | number | Array<Record<string, unknown>>;
 };
 
 export type GraphoodBlockSchema = {

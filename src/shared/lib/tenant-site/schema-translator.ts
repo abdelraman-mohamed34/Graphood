@@ -8,6 +8,16 @@ import type {
 type DynamicProps = Record<string, unknown>;
 
 function buildField(field: GraphoodFieldSchema): Field {
+  if (field.type === "array") {
+    return {
+      type: "array",
+      label: field.label,
+      arrayFields: Object.fromEntries(
+        Object.entries(field.arrayFields ?? {}).map(([name, nestedField]) => [name, buildField(nestedField)]),
+      ),
+    } as Field;
+  }
+
   if (field.type === "select") {
     return {
       type: "select",
@@ -42,7 +52,14 @@ function getDefaultProps(fields: GraphoodSiteSchema[number]["fields"]): DynamicP
   return Object.fromEntries(
     Object.entries(fields).map(([name, field]) => [
       name,
-      field.defaultValue ?? (field.type === "number" ? 0 : field.type === "color" ? "#000000" : ""),
+      field.defaultValue ??
+        (field.type === "number"
+          ? 0
+          : field.type === "color"
+            ? "#000000"
+            : field.type === "array"
+              ? []
+              : ""),
     ]),
   );
 }

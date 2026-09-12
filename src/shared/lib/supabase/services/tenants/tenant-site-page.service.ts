@@ -52,7 +52,7 @@ export async function getTenantSitePage(
 
 export async function upsertTenantSitePage(
   supabase: SupabaseClient,
-  params: { tenantId: string; userId: string; data: TenantSiteDocument },
+  params: { tenantId: string; userId?: string | null; data: TenantSiteDocument },
 ): Promise<TenantSitePage> {
   const client = supabase as unknown as SitePageClient;
   const { data, error } = await client
@@ -63,7 +63,7 @@ export async function upsertTenantSitePage(
         draft_data: params.data,
         published_data: params.data,
         published_at: new Date().toISOString(),
-        updated_by: params.userId,
+        updated_by: params.userId ?? null,
       },
       { onConflict: "tenant_id" },
     )
@@ -78,14 +78,14 @@ export async function upsertTenantSitePage(
 
 export async function saveTenantSiteDraft(
   supabase: SupabaseClient,
-  params: { tenantId: string; userId: string; data: TenantSiteDocument },
+  params: { tenantId: string; userId?: string | null; data: TenantSiteDocument },
 ): Promise<TenantSitePage> {
   const client = supabase as unknown as SitePageClient;
   const { data, error } = await client
     .from("tenant_site_pages")
     .update({
       draft_data: params.data,
-      updated_by: params.userId,
+      updated_by: params.userId ?? null,
     })
     .eq("tenant_id", params.tenantId)
     .select("id, tenant_id, draft_data, published_data, published_at, updated_at")
@@ -104,7 +104,7 @@ export async function saveTenantSiteDraft(
       tenant_id: params.tenantId,
       draft_data: params.data,
       published_data: emptyTenantSiteDocument,
-      updated_by: params.userId,
+      updated_by: params.userId ?? null,
     })
     .select("id, tenant_id, draft_data, published_data, published_at, updated_at")
     .single();
@@ -123,7 +123,7 @@ export async function saveTenantSiteDraft(
 
 export async function publishTenantSiteDraft(
   supabase: SupabaseClient,
-  params: { tenantId: string; userId: string },
+  params: { tenantId: string; userId?: string | null },
 ): Promise<TenantSitePage | null> {
   const client = supabase as unknown as SitePageClient;
   const current = await getTenantSitePage(supabase, params.tenantId);
@@ -134,7 +134,7 @@ export async function publishTenantSiteDraft(
     .update({
       published_data: current.draft_data,
       published_at: new Date().toISOString(),
-      updated_by: params.userId,
+      updated_by: params.userId ?? null,
     })
     .eq("tenant_id", params.tenantId)
     .select("id, tenant_id, draft_data, published_data, published_at, updated_at")
