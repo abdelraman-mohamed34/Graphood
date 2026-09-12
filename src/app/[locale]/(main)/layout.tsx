@@ -2,7 +2,7 @@ import React from "react";
 import { getMessages } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
-import { locales } from "../../../../public/data";
+import { locales } from "@/shared/config/site-data";
 import { Footer } from "./_components/footer/Footer";
 import Navbar from "./_components/navbar";
 

@@ -1,0 +1,5 @@
+### Test Graphood Sandbox API
+
+GET https://graphood.com/api/developer/v1/health
+Authorization: Bearer gh_test_sandbox
+x-tenant-slug: sandbox

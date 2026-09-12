@@ -23,7 +23,7 @@ function upstreamHeaders(request: Request, tenantSlug: string) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set("x-tenant-slug", tenantSlug);
+  headers.set("X-tenant-slug", tenantSlug);
   return headers;
 }
 

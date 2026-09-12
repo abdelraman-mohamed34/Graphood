@@ -17,6 +17,7 @@ node_modules/
 out/
 build/
 dist/
+
 # =========================
 # Testing
 # =========================
@@ -27,7 +28,6 @@ coverage/
 # =========================
 .env
 .env.*
-!.env.example
 
 # =========================
 # Vercel
@@ -69,12 +69,8 @@ temp/
 .cache/
 
 # =========================
-# Generated Files
+# Project Files & Specs
 # =========================
-*.pem
-
-# =========================
-# Project Files (Optional)
-# =========================
+docs/graphood-vercel-dns.zone
 repomix-output.xml
 dumb.txt

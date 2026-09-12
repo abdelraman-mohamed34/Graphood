@@ -25,7 +25,7 @@ import {
 import { useAuth } from "@/shared/lib/auth/auth-context"
 import { NavMain } from "./nav-main"
 import { Link } from "@/i18n/navigation"
-import brandConfig from "../../../../../../../../public/data.json"
+import { brandConfig } from "@/shared/config/brand-config"
 import { useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
 

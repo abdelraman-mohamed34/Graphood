@@ -8,7 +8,7 @@ import { AppProvider } from "@/shared/lib/providers/app-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthToastListener } from "@/shared/_components/auth-toast-listener";
 
-import { locales } from "../../../public/data";
+import { locales } from "@/shared/config/site-data";
 
 import { getMembershipsByProfileId } from "@/shared/lib/supabase/services/auth/membership/get-memberships-by-profile-id.service";
 import { fetchUser } from "@/shared/lib/supabase/services/auth/user/fetch-user.service";

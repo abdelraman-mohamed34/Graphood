@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { locales, sex } from "../../../../public/data";
+import { locales, sex } from "@/shared/config/site-data";
 
 export const profileSchema = z.object({
 

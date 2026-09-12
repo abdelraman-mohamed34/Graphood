@@ -12,7 +12,7 @@ export default function NavbarLogo() {
             aria-label="Graphood"
         >
             <Image
-                src="/logo-oklch-0.25-0.05.png"
+                src="/images/branding/logo.png"
                 alt="Graphood Logo"
                 width={30}
                 height={30}
