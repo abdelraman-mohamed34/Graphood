@@ -7,7 +7,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 const DEVELOPER_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Tenant-Slug",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type, x-tenant-slug",
 } as const;
 
 const PUBLIC_ROUTES = [
