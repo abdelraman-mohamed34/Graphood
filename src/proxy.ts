@@ -7,7 +7,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 const DEVELOPER_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type, x-tenant-slug",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Tenant-Slug",
 } as const;
 
 const PUBLIC_ROUTES = [
@@ -68,7 +68,7 @@ function tenantSlugFromHost(req: NextRequest) {
 
   // This header is a routing hint only. Tenant layouts still enforce auth,
   // membership, permissions, and database row-level security.
-  const headerSlug = normalizeTenantSlug(req.headers.get("x-tenant-slug"));
+  const headerSlug = normalizeTenantSlug(req.headers.get("X-tenant-slug"));
   if (headerSlug) return headerSlug;
 
   if (!host || PLATFORM_HOSTS.has(host)) return null;
@@ -130,7 +130,7 @@ export async function proxy(req: NextRequest) {
     const tenantPath = removeLeadingLocale(pathname);
     rewriteUrl.pathname = `/tenants/${encodeURIComponent(tenantSlug)}${tenantPath === "/" ? "" : tenantPath}`;
     const requestHeaders = new Headers(req.headers);
-    requestHeaders.set("x-tenant-slug", tenantSlug);
+    requestHeaders.set("X-tenant-slug", tenantSlug);
     return NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
   }
 
