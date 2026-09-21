@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantProxyTargetBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-proxy-target-by-slug.service";
 
 const SAFE_REQUEST_HEADERS = ["accept", "accept-encoding", "accept-language", "cache-control", "content-type", "user-agent"];
@@ -17,13 +17,30 @@ function validateTargetUrl(value: string | null) {
   }
 }
 
+function requestHostname(request: Request) {
+  const value = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
+    ?? request.headers.get("host");
+
+  return value?.toLowerCase().replace(/\.$/, "") ?? null;
+}
+
 function upstreamHeaders(request: Request, tenantSlug: string) {
   const headers = new Headers();
   for (const name of SAFE_REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set("X-tenant-slug", tenantSlug);
+  headers.set("x-tenant-slug", tenantSlug);
+
+  // Do not forward Host: fetch must use the approved Vercel host to make the
+  // upstream connection. Preserve the original public host as forwarding
+  // context instead, alongside the server-generated tenant slug.
+  const originalHost = requestHostname(request);
+  if (originalHost) {
+    headers.set("x-forwarded-host", originalHost);
+    headers.set("x-graphood-original-host", originalHost);
+  }
+
   return headers;
 }
 
@@ -41,11 +58,13 @@ function rewriteLocation(value: string | null, target: URL, request: Request) {
 
 async function proxyTenantRequest(request: Request, context: { params: Promise<{ tenant: string; path?: string[] }> }) {
   const { tenant, path = [] } = await context.params;
-  const supabase = await createSupabaseServerClient();
   let record: Awaited<ReturnType<typeof getTenantProxyTargetBySlug>>;
 
   try {
-    record = await getTenantProxyTargetBySlug(supabase, tenant);
+    // Public storefront resolution must not depend on a production RLS policy
+    // being present on an anonymous SSR client. This server-only route keeps
+    // the result constrained to an ACTIVE tenant and approved target URL.
+    record = await getTenantProxyTargetBySlug(createAdminClient(), tenant);
   } catch (error) {
     console.error("Tenant proxy resolution failed", {
       tenant,
@@ -78,12 +97,18 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
   target.pathname = `/${path.map((segment) => encodeURIComponent(segment)).join("/")}`;
   const incoming = new URL(request.url);
   target.search = incoming.search;
-  if (record.launchType !== "SUBDOMAIN") {
-    target.searchParams.set("tenantSlug", tenant);
-  }
+  // Vercel may not preserve custom request headers between independent
+  // deployments. This is a server-generated fallback, not client authority.
+  target.searchParams.set("tenantSlug", record.slug);
   const body = BODY_METHODS.has(request.method) ? await request.arrayBuffer() : undefined;
   let upstream: Response;
   try {
+    console.info("Tenant upstream request", {
+      tenant: record.slug,
+      path: incoming.pathname,
+      originalHost: requestHostname(request),
+      upstreamHost: target.hostname,
+    });
     upstream = await fetch(target, { method: request.method, headers: upstreamHeaders(request, tenant), body, redirect: "manual", cache: "no-store" });
   } catch (error) {
     console.error("Tenant upstream request failed", { tenant, target: target.origin, error });

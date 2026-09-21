@@ -63,13 +63,18 @@ function removeLeadingLocale(pathname: string) {
 function tenantSlugFromHost(req: NextRequest) {
   const host = hostnameFromRequest(req);
 
+  // A browser can send either of these values. Only accept the internal
+  // forwarding hints after establishing that this is not a platform host.
+  // Tenant requests that are rewritten to the in-app proxy retain their
+  // original host, while the independent Vercel application receives the
+  // same slug again from the route handler below.
+  if (!host || PLATFORM_HOSTS.has(host)) return null;
+
   const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
   if (querySlug) return querySlug;
 
   const headerSlug = normalizeTenantSlug(req.headers.get("x-tenant-slug") || req.headers.get("X-tenant-slug"));
   if (headerSlug) return headerSlug;
-
-  if (!host || PLATFORM_HOSTS.has(host)) return null;
 
   if (host.endsWith(".localhost") || host.endsWith(".graphood.com")) {
     const suffix = host.endsWith(".localhost") ? ".localhost" : ".graphood.com";
@@ -129,7 +134,6 @@ export async function proxy(req: NextRequest) {
 
   if (tenantSlug) {
     requestHeaders.set("x-tenant-slug", tenantSlug);
-    requestHeaders.set("X-tenant-slug", tenantSlug);
   }
 
   if (tenantSlug && !pathname.startsWith("/api/")) {

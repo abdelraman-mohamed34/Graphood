@@ -18,10 +18,12 @@ export async function getTenantProxyTargetBySlug(
   supabase: SupabaseClient,
   slug: string,
 ): Promise<TenantProxyTargetResult> {
+  const normalizedSlug = slug.trim().toLowerCase();
+
   const { data: tenant, error: tenantError } = await supabase
     .from("tenants")
     .select("id, slug, status, system_id")
-    .eq("slug", slug)
+    .eq("slug", normalizedSlug)
     .maybeSingle();
 
   if (tenantError) throw tenantError;

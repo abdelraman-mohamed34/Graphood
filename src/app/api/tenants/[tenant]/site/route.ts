@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
 import { getTenantSitePage } from "@/shared/lib/supabase/services/tenants/tenant-site-page.service";
@@ -9,20 +8,24 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ tenant: string }> },
 ) {
-  const { tenant } = await context.params;
+  const { tenant: rawTenant } = await context.params;
+  const tenant = rawTenant.trim().toLowerCase();
   if (!/^[a-z0-9-]{3,100}$/.test(tenant)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
   try {
-    const supabase = await createSupabaseServerClient();
-    const record = await getTenantBySlug(supabase, tenant);
+    // This public read is constrained to an active tenant and only returns
+    // published content. Resolve it with the server-only client so a missing
+    // anonymous RLS policy cannot turn a valid storefront into a false 404.
+    const admin = createAdminClient();
+    const record = await getTenantBySlug(admin, tenant);
     if (!record || record.status !== "ACTIVE") {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
     // The public API exposes only published_data; drafts remain behind RLS.
-    const page = await getTenantSitePage(createAdminClient(), record.id);
+    const page = await getTenantSitePage(admin, record.id);
     return NextResponse.json(
       {
         tenant: record.slug,
