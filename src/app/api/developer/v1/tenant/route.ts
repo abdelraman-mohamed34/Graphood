@@ -9,7 +9,14 @@ import { MOCK_TENANT } from "@/shared/lib/api/developer/sandbox";
 export const GET = withDeveloperContext(
     async (context) => {
         if (context.mode === "sandbox") {
-            return developerJson({ tenant: MOCK_TENANT });
+            return developerJson({
+                tenant: {
+                    id: MOCK_TENANT.id,
+                    slug: MOCK_TENANT.slug,
+                    status: MOCK_TENANT.status,
+                    name: MOCK_TENANT.name,
+                },
+            });
         }
 
         const supabase = await createAdminClient();
@@ -27,25 +34,20 @@ export const GET = withDeveloperContext(
             );
         }
 
+        if (tenant.status !== "ACTIVE") {
+            return developerJsonError(
+                DeveloperApiErrorCodes.TENANT_NOT_FOUND,
+                "Tenant not found",
+                404
+            );
+        }
+
         return developerJson({
             tenant: {
                 id: tenant.id,
-                name: tenant.name,
                 slug: tenant.slug,
                 status: tenant.status,
-
-                email: tenant.email,
-                phone: tenant.phone,
-
-                country: tenant.country,
-                city: tenant.city,
-
-                timezone: tenant.timezone,
-
-                branding: {
-                    logoUrl: tenant.logo_url,
-                    primaryColor: tenant.primary_color,
-                },
+                name: tenant.name,
             },
         });
     }
