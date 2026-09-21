@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <Hero />
       <section className="w-full flex justify-center">
         <HatchedContainer
-          direction="diagonal"
+          direction="reverse-diagonal"
           sides="x"
           className="max-w-6xl w-full"
         >

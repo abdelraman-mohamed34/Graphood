@@ -87,8 +87,8 @@ export default function EcosystemSuite() {
                     </div>
 
                     {/* Dynamic Content Panel */}
-                    <HatchedContainer sides="y" padding="p-2 sm:p-4">
-                        <div className="relative w-full overflow-hidden border border-neutral-300 bg-[#f7f6f4] p-4 sm:p-6 md:p-8">
+                    <HatchedContainer sides="x">
+                        <div className="relative w-full overflow-hidden border-y border-neutral-300 bg-[#f7f6f4] p-4 sm:p-6 md:p-8">
                             <AnimatePresence mode="wait">
                                 <motion.div
                                     key={currentTab.id}

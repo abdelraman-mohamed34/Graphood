@@ -78,7 +78,7 @@ export default function Hero() {
 
     return (
         <section className="h-svh w-full overflow-hidden border-b border-maroon bg-maroon text-white" aria-labelledby="home-hero-title">
-            <div className="mx-auto grid h-full max-w-[1600px] lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="mx-auto grid h-full  lg:grid-cols-[1.2fr_0.8fr]">
                 <motion.div
                     initial={reduceMotion ? false : { opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}

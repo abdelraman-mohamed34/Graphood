@@ -5,18 +5,83 @@ import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantById } from "@/shared/lib/supabase/services/tenants/get-tenant-by-id.service";
 import { MOCK_TENANT } from "@/shared/lib/api/developer/sandbox";
 
+function toTenantPayload(tenant: {
+    id: string;
+    system_id: string | null;
+    owner_id: string | null;
+    subscription_id: string | null;
+    name: string;
+    slug: string;
+    subdomain: string | null;
+    status: string | null;
+    logo_url: string | null;
+    primary_color: string | null;
+    email: string | null;
+    phone: string | null;
+    country: string | null;
+    city: string | null;
+    address: string | null;
+    timezone: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+}) {
+    const logoUrl = tenant.logo_url ?? null;
+    const primaryColor = tenant.primary_color ?? null;
+
+    return {
+        id: tenant.id,
+        name: tenant.name,
+        slug: tenant.slug,
+        status: tenant.status,
+        systemId: tenant.system_id ?? null,
+        ownerId: tenant.owner_id ?? null,
+        subscriptionId: tenant.subscription_id ?? null,
+        subdomain: tenant.subdomain ?? null,
+        email: tenant.email ?? null,
+        phone: tenant.phone ?? null,
+        country: tenant.country ?? null,
+        city: tenant.city ?? null,
+        address: tenant.address ?? null,
+        timezone: tenant.timezone ?? "UTC",
+        logo_url: logoUrl,
+        primary_color: primaryColor,
+        brand_color: primaryColor,
+        theme: {},
+        settings: {},
+        branding: {
+            logoUrl,
+            primaryColor,
+            brandColor: primaryColor,
+        },
+        created_at: tenant.created_at ?? null,
+        updated_at: tenant.updated_at ?? null,
+    };
+}
+
 
 export const GET = withDeveloperContext(
     async (context) => {
         if (context.mode === "sandbox") {
-            return developerJson({
-                tenant: {
-                    id: MOCK_TENANT.id,
-                    slug: MOCK_TENANT.slug,
-                    status: MOCK_TENANT.status,
-                    name: MOCK_TENANT.name,
-                },
-            });
+            return developerJson({ tenant: toTenantPayload({
+                id: MOCK_TENANT.id,
+                system_id: null,
+                owner_id: null,
+                subscription_id: null,
+                name: MOCK_TENANT.name,
+                slug: MOCK_TENANT.slug,
+                subdomain: null,
+                status: MOCK_TENANT.status,
+                logo_url: MOCK_TENANT.branding.logoUrl,
+                primary_color: MOCK_TENANT.branding.primaryColor,
+                email: MOCK_TENANT.email ?? null,
+                phone: MOCK_TENANT.phone ?? null,
+                country: MOCK_TENANT.country ?? null,
+                city: MOCK_TENANT.city ?? null,
+                address: null,
+                timezone: MOCK_TENANT.timezone ?? "UTC",
+                created_at: null,
+                updated_at: null,
+            }) });
         }
 
         const supabase = await createAdminClient();
@@ -42,13 +107,6 @@ export const GET = withDeveloperContext(
             );
         }
 
-        return developerJson({
-            tenant: {
-                id: tenant.id,
-                slug: tenant.slug,
-                status: tenant.status,
-                name: tenant.name,
-            },
-        });
+        return developerJson({ tenant: toTenantPayload(tenant) });
     }
 );
