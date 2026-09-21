@@ -7,7 +7,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 const DEVELOPER_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Authorization, Content-Type, X-tenant-slug",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type, x-tenant-slug, X-tenant-slug",
 } as const;
 
 const PUBLIC_ROUTES = [
@@ -39,7 +39,7 @@ function normalizeTenantSlug(value: string | null) {
 }
 
 function hostnameFromRequest(req: NextRequest) {
-  const hostHeader = req.headers.get("host");
+  const hostHeader = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || req.headers.get("host");
   const host = hostHeader || req.nextUrl.hostname;
   return host
     .split(":")[0]
@@ -66,7 +66,7 @@ function tenantSlugFromHost(req: NextRequest) {
   const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
   if (querySlug) return querySlug;
 
-  const headerSlug = normalizeTenantSlug(req.headers.get("X-tenant-slug"));
+  const headerSlug = normalizeTenantSlug(req.headers.get("x-tenant-slug") || req.headers.get("X-tenant-slug"));
   if (headerSlug) return headerSlug;
 
   if (!host || PLATFORM_HOSTS.has(host)) return null;
@@ -80,6 +80,7 @@ function tenantSlugFromHost(req: NextRequest) {
   // Fallback for Custom Domains (e.g., custom-client-store.com)
   return normalizeTenantSlug(host);
 }
+
 function isAllowedLocalhostOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);
@@ -113,31 +114,37 @@ function addDeveloperCorsHeaders(
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
-  // Kashier must always reach Graphood's webhook handler, even if a provider
-  // callback arrives through a tenant/custom host. Never proxy it downstream.
+  // 1. Kashier Webhook Exception
   if (pathname.replace(/\/+$/, "") === "/api/webhooks/kashier") {
     return NextResponse.next();
   }
 
+  const requestHeaders = new Headers(req.headers);
+
   const isPlatformEditorRoute =
     PLATFORM_HOSTS.has(hostnameFromRequest(req)) &&
     removeLeadingLocale(pathname).startsWith("/site-editor/");
+
   const tenantSlug = isPlatformEditorRoute ? null : tenantSlugFromHost(req);
+
   if (tenantSlug) {
+    requestHeaders.set("x-tenant-slug", tenantSlug);
+    requestHeaders.set("X-tenant-slug", tenantSlug);
+  }
+
+  if (tenantSlug && !pathname.startsWith("/api/")) {
     const rewriteUrl = req.nextUrl.clone();
     const tenantPath = removeLeadingLocale(pathname);
     rewriteUrl.pathname = `/tenants/${encodeURIComponent(tenantSlug)}${tenantPath === "/" ? "" : tenantPath}`;
-    const requestHeaders = new Headers(req.headers);
-    requestHeaders.set("X-tenant-slug", tenantSlug);
+
     return NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
   }
 
-  // The matcher includes dotted tenant asset paths; platform assets still pass
-  // through untouched when no tenant routing hint was resolved.
   if (!tenantSlug && (pathname.startsWith("/_next/") || pathname.includes("."))) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
+  // Developer APIs Handling
   if (pathname.startsWith("/api/developer")) {
     const origin = req.headers.get("origin") ?? "";
 
@@ -148,30 +155,27 @@ export async function proxy(req: NextRequest) {
       );
     }
 
-    return addDeveloperCorsHeaders(NextResponse.next(), origin);
+    return addDeveloperCorsHeaders(
+      NextResponse.next({ request: { headers: requestHeaders } }),
+      origin
+    );
   }
 
-  // The matcher must include /api for tenant hosts, but platform APIs remain
-  // owned by their route handlers and must not enter locale/auth routing.
   if (pathname.startsWith("/api/")) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
+  // 5. i18n & Authentication Pipeline
   const locales = routing.locales;
   type Locale = (typeof locales)[number];
 
   const pathLocale = pathname.split("/")[1] as Locale;
-
   const isLocaleInPath = locales.includes(pathLocale);
-
   const cleanPath = isLocaleInPath ? removeLeadingLocale(pathname) : pathname;
+  const locale = isLocaleInPath ? pathLocale : routing.defaultLocale;
 
-  const locale = isLocaleInPath
-    ? pathLocale
-    : routing.defaultLocale;
-
-  const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-graphood-locale", locale);
+
   const response = handleI18nRouting(new NextRequest(req, { headers: requestHeaders }));
 
   if (cleanPath === "/home") {
@@ -222,8 +226,7 @@ export async function proxy(req: NextRequest) {
 
   if (
     user &&
-    (cleanPath.startsWith("/login") ||
-      cleanPath.startsWith("/register"))
+    (cleanPath.startsWith("/login") || cleanPath.startsWith("/register"))
   ) {
     return createRedirect(
       new URL(`/${locale}/workspaces`, req.url),
@@ -257,8 +260,7 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  const systemMatch =
-    cleanPath.match(/^\/marketplace\/systems\/([^/]+)$/);
+  const systemMatch = cleanPath.match(/^\/marketplace\/systems\/([^/]+)$/);
 
   if (systemMatch && user) {
     try {
@@ -305,7 +307,7 @@ export const config = {
   matcher: [
     "/",
     "/(ar|en)/:path*",
-    "/api/developer/:path*",
+    "/api/:path*",
     "/((?!_vercel).*)",
   ],
 };
