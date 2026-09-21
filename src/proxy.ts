@@ -39,7 +39,7 @@ function normalizeTenantSlug(value: string | null) {
 }
 
 function hostnameFromRequest(req: NextRequest) {
-  const hostHeader = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || req.headers.get("host");
+  const hostHeader = req.headers.get("host") || req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const host = hostHeader || req.nextUrl.hostname;
   return host
     .split(":")[0]
