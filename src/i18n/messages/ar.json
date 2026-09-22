@@ -163,6 +163,7 @@
     "marketplace": {
         "error": "تعذر تحميل الأنظمة.",
         "loading": "جارٍ تحميل الأنظمة...",
+        "explore": "أحصل عليه الان!",
         "hero": {
             "titleLineOne": "اكتشف أنظمة قوية",
             "titleLineTwo": "لمساحة عملك",

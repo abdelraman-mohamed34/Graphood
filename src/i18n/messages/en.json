@@ -1,11 +1,30 @@
 {
     "seo": {
-        "site": { "name": "Graphood", "title": "Graphood", "description": "A modular marketplace and multi-system SaaS platform for teams and developers." },
-        "home": { "title": "Modular business systems for ambitious teams", "description": "Discover, license, and operate modular business software in secure Graphood workspaces." },
-        "about": { "title": "About Graphood", "description": "Learn how Graphood connects modular software, developers, and business teams in one scalable ecosystem." },
-        "faq": { "title": "Frequently Asked Questions", "description": "Answers about Graphood systems, workspaces, licensing, domains, and developer integrations." },
-        "marketplace": { "title": "Software Marketplace", "description": "Explore production-ready business systems and choose a Graphood license that fits your team." },
-        "system": { "fallbackTitle": "System details", "fallbackDescription": "View system details, documentation, features, and pricing on Graphood." }
+        "site": {
+            "name": "Graphood",
+            "title": "Graphood",
+            "description": "A modular marketplace and multi-system SaaS platform for teams and developers."
+        },
+        "home": {
+            "title": "Modular business systems for ambitious teams",
+            "description": "Discover, license, and operate modular business software in secure Graphood workspaces."
+        },
+        "about": {
+            "title": "About Graphood",
+            "description": "Learn how Graphood connects modular software, developers, and business teams in one scalable ecosystem."
+        },
+        "faq": {
+            "title": "Frequently Asked Questions",
+            "description": "Answers about Graphood systems, workspaces, licensing, domains, and developer integrations."
+        },
+        "marketplace": {
+            "title": "Software Marketplace",
+            "description": "Explore production-ready business systems and choose a Graphood license that fits your team."
+        },
+        "system": {
+            "fallbackTitle": "System details",
+            "fallbackDescription": "View system details, documentation, features, and pricing on Graphood."
+        }
     },
     "global": {
         "name_error": "Name must be at least 3 characters",
@@ -62,26 +81,32 @@
                     "launchType": {
                         "label": "Launch Routing Type",
                         "options": {
-                            "QUERY_PARAM": { "label": "Query Param", "description": "Append ?tenantSlug=xxx to the base URL." },
-                            "SUBDOMAIN": { "label": "Custom Subdomain", "description": "Use xxx.domain.com for the workspace." }
+                            "QUERY_PARAM": {
+                                "label": "Query Param",
+                                "description": "Append ?tenantSlug=xxx to the base URL."
+                            },
+                            "SUBDOMAIN": {
+                                "label": "Custom Subdomain",
+                                "description": "Use xxx.domain.com for the workspace."
+                            }
                         }
                     },
-                "image": {
-                    "label": "Cover image",
-                    "description": "Upload a 16:9 JPG, PNG, WEBP, or AVIF image up to 5 MB for Marketplace previews.",
-                    "choose": "Choose image",
-                    "replace": "Replace image",
-                    "remove": "Remove image",
-                    "uploading": "Uploading...",
-                    "previewAlt": "System cover preview",
-                    "fallback": "No cover image selected",
-                    "errors": {
-                        "invalidType": "Choose a JPG, PNG, WEBP, or AVIF image.",
-                        "tooLarge": "The image must not exceed 5 MB.",
-                        "unauthenticated": "Sign in before uploading an image.",
-                        "uploadFailed": "The image could not be uploaded. Please try again."
-                    }
-                },
+                    "image": {
+                        "label": "Cover image",
+                        "description": "Upload a 16:9 JPG, PNG, WEBP, or AVIF image up to 5 MB for Marketplace previews.",
+                        "choose": "Choose image",
+                        "replace": "Replace image",
+                        "remove": "Remove image",
+                        "uploading": "Uploading...",
+                        "previewAlt": "System cover preview",
+                        "fallback": "No cover image selected",
+                        "errors": {
+                            "invalidType": "Choose a JPG, PNG, WEBP, or AVIF image.",
+                            "tooLarge": "The image must not exceed 5 MB.",
+                            "unauthenticated": "Sign in before uploading an image.",
+                            "uploadFailed": "The image could not be uploaded. Please try again."
+                        }
+                    },
                     "readme": {
                         "label": "README Documentation",
                         "description": "Markdown documentation displayed on the public Marketplace page.",
@@ -138,6 +163,7 @@
     "marketplace": {
         "error": "Failed to load systems.",
         "loading": "Loading systems...",
+        "explore": "Get now!",
         "hero": {
             "titleLineOne": "Discover powerful systems",
             "titleLineTwo": "for your workspace",
@@ -182,8 +208,8 @@
             "active": "Active",
             "inactive": "Inactive",
             "getNow": "Get now",
-            "signInRequired": "Please sign in before continuing to checkout."
-            ,"feedback": {
+            "signInRequired": "Please sign in before continuing to checkout.",
+            "feedback": {
                 "title": "Customer feedback",
                 "purchases": "purchases",
                 "likes": "likes",
@@ -192,7 +218,12 @@
                 "submit": "Post review",
                 "purchaseRequired": "A completed purchase is required to review.",
                 "empty": "No reviews yet.",
-                "errors": { "invalidReview": "Enter a rating and comment.", "signInRequired": "Please sign in first.", "purchaseRequired": "Only verified customers can review this system.", "invalidSystem": "The system could not be identified." }
+                "errors": {
+                    "invalidReview": "Enter a rating and comment.",
+                    "signInRequired": "Please sign in first.",
+                    "purchaseRequired": "Only verified customers can review this system.",
+                    "invalidSystem": "The system could not be identified."
+                }
             }
         },
         "purchase": {
@@ -266,7 +297,7 @@
                 "orderCreated": "Order created successfully.",
                 "genericError": "Something went wrong.",
                 "invalidCoupon": "Invalid coupon.",
-            "couponApplied": "Coupon applied."
+                "couponApplied": "Coupon applied."
             },
             "pendingOrder": {
                 "title": "Incomplete order",
@@ -327,8 +358,14 @@
         "launchType": {
             "label": "Launch Routing Type",
             "options": {
-                "QUERY_PARAM": { "label": "Query Param", "description": "Append ?tenantSlug=xxx to the base URL." },
-                "SUBDOMAIN": { "label": "Custom Subdomain", "description": "Use xxx.domain.com for the workspace." }
+                "QUERY_PARAM": {
+                    "label": "Query Param",
+                    "description": "Append ?tenantSlug=xxx to the base URL."
+                },
+                "SUBDOMAIN": {
+                    "label": "Custom Subdomain",
+                    "description": "Use xxx.domain.com for the workspace."
+                }
             }
         },
         "image": {
@@ -908,7 +945,12 @@
         "placeholderSubject": "How can we help?",
         "placeholderMessage": "Write your message...",
         "selectCategory": "Select a category",
-        "categories": { "sales": "Sales", "techSupport": "Tech Support", "partnerships": "Partnerships", "general": "General" },
+        "categories": {
+            "sales": "Sales",
+            "techSupport": "Tech Support",
+            "partnerships": "Partnerships",
+            "general": "General"
+        },
         "success": "Thanks. Your message has been sent.",
         "error": "We couldn't send your message. Please try again.",
         "validation": "Please complete all fields with valid details.",

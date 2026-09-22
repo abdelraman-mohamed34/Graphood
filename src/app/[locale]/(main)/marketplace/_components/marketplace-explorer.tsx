@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { memo, useDeferredValue, useMemo, useState } from "react";
-import { ExternalLink, Layers, Search } from "lucide-react";
-import { useLocale } from "next-intl";
+import { Check, Layers, Search, Share2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
 import { useTags } from "@/shared/lib/hooks/tags/use-tag";
 import { useSystems } from "@/shared/lib/hooks/systems/use-systems";
 import type { MarketplaceSystem } from "@/shared/lib/supabase/services/systems/get-marketplace-systems.service";
+import { toast } from "sonner";
 
 interface MarketplaceLabels {
     heroTitleLineOne: string;
@@ -40,14 +41,45 @@ const SystemCard = memo(function SystemCard({
     system: MarketplaceSystem;
     labels: Pick<MarketplaceLabels, "cardBadge" | "cardViewDetails" | "cardImageAlt" | "cardImageFallback">;
 }) {
+    const t = useTranslations("marketplace");
+    const c = useTranslations("DeveloperDocsPage");
+
+    const [copied, setCopied] = useState(false);
+
+    const handleShare = async (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const shareUrl = `${window.location.origin}/marketplace/systems/${system.id}`;
+
+        try {
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(shareUrl);
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = shareUrl;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+            }
+
+            setCopied(true);
+            toast.success(c("copySuccess"))
+            setTimeout(() => setCopied(false), 2200);
+        } catch (err) {
+            console.error("Failed to copy link:", err);
+        }
+    };
+
     return (
         <Link
             href={`/marketplace/systems/${system.id}`}
-            className="group min-w-0 rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group relative min-w-0 rounded-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-            <article className="h-full min-w-0 rounded-none bg-card transition-all duration-200 group-hover:border-primary/50 ">
-                {/* 1. حاوية الصورة فقط */}
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-muted group-hover:shadow-lg">
+            <article className="relative h-full min-w-0 transition-all duration-200 group-hover:border-primary/50 bg-gray-200/20 shadow-lg rounded-md">
+                {/* image */}
+                <div className="relative aspect-[16/9] rounded-t-md w-full overflow-hidden bg-muted">
                     {system.image_url ? (
                         <Image
                             src={system.image_url}
@@ -63,15 +95,49 @@ const SystemCard = memo(function SystemCard({
                     )}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 py-3 transition-transform duration-200 group-hover:-translate-y-0.5">
-                    <h2 className="min-w-0 truncate text-base font-bold text-foreground sm:text-lg">
-                        {system.name}
-                    </h2>
+                {/* content */}
+                <div className="gap-3 py-3 transition-transform duration-200 group-hover:-translate-y-0.5 px-3 space-y-3">
+                    <div className="flex items-center justify-between ">
+                        <h2 className="min-w-0 truncate text-base font-bold text-foreground sm:text-lg">
+                            {system.name}
+                        </h2>
 
-                    <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-                        <span className="truncate max-w-[120px]">
-                            {system.profiles?.display_name || "Graphood"}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+                            <span className="truncate max-w-[120px]">
+                                {system.profiles?.display_name || "Graphood"}
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* CTA */}
+                    <div className="flex justify-between space-x-2">
+                        <button className="px-3 py-2 flex w-full flex-1 bg-teal text-white rounded justify-center items-center font-medium transition-colors hover:bg-teal/90">
+                            {t("explore")}
+                        </button>
+
+                        <button
+                            type="button"
+                            className={`relative p-2 rounded flex justify-center items-center transition-all duration-300 active:scale-90 ${copied
+                                ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/30"
+                                : "bg-gray-200 hover:bg-gray-300 text-gray-700"
+                                }`}
+                            onClick={handleShare}
+                        >
+                            <div className="relative flex items-center justify-center size-5">
+                                <Share2
+                                    className={`size-5 absolute transition-all duration-300 ${copied
+                                        ? "scale-0 rotate-90 opacity-0"
+                                        : "scale-100 rotate-0 opacity-100"
+                                        }`}
+                                />
+                                <Check
+                                    className={`size-5 absolute transition-all duration-300 ${copied
+                                        ? "scale-110 rotate-0 opacity-100"
+                                        : "scale-0 -rotate-90 opacity-0"
+                                        }`}
+                                />
+                            </div>
+                        </button>
                     </div>
                 </div>
             </article>
@@ -99,7 +165,8 @@ export default function MarketplaceExplorer({ labels }: MarketplaceExplorerProps
                 .join(" ")
                 .toLocaleLowerCase();
             const matchesQuery = !query || searchableText.includes(query);
-            const matchesCategory = selectedCategory === "all" ||
+            const matchesCategory =
+                selectedCategory === "all" ||
                 system.tags.some((tag) => tag.id === selectedCategory);
 
             return matchesQuery && matchesCategory;
@@ -163,55 +230,48 @@ export default function MarketplaceExplorer({ labels }: MarketplaceExplorerProps
                 </div>
             </section>
 
-            <section className="min-h-screen bg-white py-12 sm:py-16 lg:py-20" aria-labelledby="marketplace-heading">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="space-y-10">
-                        <header className="space-y-3 text-center">
-                            <p className="break-words text-xs font-bold uppercase tracking-widest text-primary">
-                                {labels.contentEyebrow}
-                            </p>
-                            <h2 id="marketplace-heading" className="break-words text-2xl font-bold text-foreground sm:text-4xl lg:text-5xl">
-                                {labels.contentTitle}
-                            </h2>
-                            <div
-                                className="no-scrollbar flex max-w-full items-center justify-start gap-2 overflow-x-auto overflow-y-hidden px-1 pb-2 pt-4 sm:flex-wrap sm:justify-center"
-                                role="group"
-                                aria-label={labels.contentEyebrow}
-                            >
+            <section className="min-h-screen bg-white pb-12 sm:pb-16 lg:pb-20 space-y-10" aria-labelledby="marketplace-heading">
+                <header className="space-y-3 text-center shadow-md sticky top-0 z-10 bg-white py-3">
+                    <div
+                        className="no-scrollbar flex max-w-full items-center justify-start gap-2 overflow-x-auto overflow-y-hidden px-1 sm:flex-wrap sm:justify-center"
+                        role="group"
+                        aria-label={labels.contentEyebrow}
+                    >
+                        <button
+                            type="button"
+                            aria-pressed={selectedCategory === "all"}
+                            onClick={() => setSelectedCategory("all")}
+                            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${selectedCategory === "all"
+                                ? "bg-primary text-primary-foreground shadow-md shadow-primary/25 scale-105"
+                                : "border border-border/60 bg-background/80 text-muted-foreground hover:bg-accent hover:text-accent-foreground hover:border-border"
+                                }`}
+                        >
+                            {labels.categories["all"] ?? "All"}
+                        </button>
+
+                        {tagsList.map((tag) => {
+                            const categoryKey = tag.id;
+                            const categoryLabel = locale === "ar" ? tag.name_ar : tag.name_en;
+
+                            return (
                                 <button
+                                    key={tag.id}
                                     type="button"
-                                    aria-pressed={selectedCategory === "all"}
-                                    onClick={() => setSelectedCategory("all")}
-                                    className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${selectedCategory === "all"
+                                    aria-pressed={selectedCategory === categoryKey}
+                                    onClick={() => setSelectedCategory(categoryKey)}
+                                    className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${selectedCategory === categoryKey
                                         ? "bg-primary text-primary-foreground shadow-md shadow-primary/25 scale-105"
                                         : "border border-border/60 bg-background/80 text-muted-foreground hover:bg-accent hover:text-accent-foreground hover:border-border"
                                         }`}
                                 >
-                                    {labels.categories["all"] ?? "All"}
+                                    {categoryLabel}
                                 </button>
-
-                                {tagsList.map((tag) => {
-                                    const categoryKey = tag.id;
-                                    const categoryLabel = locale === "ar" ? tag.name_ar : tag.name_en;
-
-                                    return (
-                                        <button
-                                            key={tag.id}
-                                            type="button"
-                                            aria-pressed={selectedCategory === categoryKey}
-                                            onClick={() => setSelectedCategory(categoryKey)}
-                                            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm ${selectedCategory === categoryKey
-                                                ? "bg-primary text-primary-foreground shadow-md shadow-primary/25 scale-105"
-                                                : "border border-border/60 bg-background/80 text-muted-foreground hover:bg-accent hover:text-accent-foreground hover:border-border"
-                                                }`}
-                                        >
-                                            {categoryLabel}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </header>
-
+                            );
+                        })}
+                    </div>
+                </header>
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="space-y-10">
                         <p className="sr-only" aria-live="polite">
                             {filteredSystems.length} {labels.contentEyebrow}
                         </p>
