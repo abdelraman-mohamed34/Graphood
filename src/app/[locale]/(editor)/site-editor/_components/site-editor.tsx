@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { Puck, type Config, type Data } from "@puckeditor/core";
 import { toast } from "sonner";
@@ -11,6 +11,12 @@ import { saveSiteDraftAction } from "@/shared/lib/actions/tenants/save-site-draf
 import { buildPuckConfigFromSchema } from "@/shared/lib/tenant-site/schema-translator";
 import type { GraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-types";
 import {
+  isPreviewMessageV1,
+  PREVIEW_PROTOCOL_VERSION,
+  type PreviewMessageV1,
+} from "@/shared/lib/site-contract/protocol";
+import type { SiteDocumentV1 } from "@/shared/lib/site-contract/document";
+import {
   normalizeTenantSiteDocument,
   type TenantSiteDocument,
 } from "@/shared/lib/tenant-site/types";
@@ -20,6 +26,8 @@ type SiteEditorProps = {
   tenantSlug: string;
   initialData: TenantSiteDocument;
   schema: GraphoodSiteSchema;
+  initialRevision: number;
+  previewUrl: string | null;
 };
 
 function getTenantSiteUrl(tenantSlug: string) {
@@ -33,20 +41,61 @@ function getTenantSiteUrl(tenantSlug: string) {
   return `https://${tenantSlug}.${configuredDomain}`;
 }
 
-export default function SiteEditor({ locale, tenantSlug, initialData, schema }: SiteEditorProps) {
+function createToken(prefix: string) {
+  const cryptoApi = globalThis.crypto;
+  if (cryptoApi?.randomUUID) return `${prefix}-${cryptoApi.randomUUID()}`;
+  const bytes = new Uint8Array(16);
+  cryptoApi?.getRandomValues(bytes);
+  return `${prefix}-${Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function getOrigin(value: string | null) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function SiteEditor({
+  locale,
+  tenantSlug,
+  initialData,
+  schema,
+  initialRevision,
+  previewUrl,
+}: SiteEditorProps) {
   const [data, setData] = useState<TenantSiteDocument>(() =>
     normalizeTenantSiteDocument(initialData),
   );
   const [isPublishing, setIsPublishing] = useState(false);
+  const [revision, setRevision] = useState(initialRevision);
+  const [previewState, setPreviewState] = useState<"waiting" | "ready" | "error">("waiting");
   const draftTimerRef = useRef<number | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const revisionRef = useRef(initialRevision);
+  const sessionIdRef = useRef(createToken("graphood-preview-session"));
+  const nonceRef = useRef(createToken("graphood-preview-nonce"));
   const latestDataRef = useRef<TenantSiteDocument>(normalizeTenantSiteDocument(initialData));
   const t = useTranslations("dashboard.siteEditor");
   const siteUrl = getTenantSiteUrl(tenantSlug);
+  const expectedPreviewOrigin = useMemo(() => getOrigin(previewUrl), [previewUrl]);
   const puckConfig = buildPuckConfigFromSchema(schema);
 
   const saveDraft = useCallback(async (draft: TenantSiteDocument) => {
     try {
-      const result = await saveSiteDraftAction({ tenantSlug, locale, data: draft });
+      const result = await saveSiteDraftAction({
+        tenantSlug,
+        locale,
+        data: draft,
+        revision: revisionRef.current,
+      });
+      if (result.success) {
+        revisionRef.current = result.page.revision;
+        setRevision(result.page.revision);
+      }
       if (!result.success) {
         console.error("Tenant site draft save failed", { tenantSlug, message: result.message });
       }
@@ -56,6 +105,30 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
       return { success: false as const, message: "The site draft could not be saved." };
     }
   }, [locale, tenantSlug]);
+
+  const postPreviewMessage = useCallback((message: PreviewMessageV1) => {
+    const frame = iframeRef.current;
+    if (!frame?.contentWindow || !expectedPreviewOrigin) return false;
+    frame.contentWindow.postMessage(message, expectedPreviewOrigin);
+    return true;
+  }, [expectedPreviewOrigin]);
+
+  const buildPreviewContext = useCallback((document: TenantSiteDocument) => ({
+    tenantSlug,
+    pagePath: "/",
+    sessionId: sessionIdRef.current,
+    nonce: nonceRef.current,
+    revision: revisionRef.current,
+    document: document as SiteDocumentV1,
+  }), [tenantSlug]);
+
+  const sendPreviewUpdate = useCallback((document: TenantSiteDocument) => {
+    postPreviewMessage({
+      version: PREVIEW_PROTOCOL_VERSION,
+      type: "DOCUMENT_UPDATE",
+      payload: buildPreviewContext(document),
+    });
+  }, [buildPreviewContext, postPreviewMessage]);
 
   const clearDraftTimer = useCallback(() => {
     if (draftTimerRef.current) {
@@ -89,7 +162,7 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
         return;
       }
 
-      const result = await publishSiteAction({ tenantSlug, locale });
+      const result = await publishSiteAction({ tenantSlug, locale, revision: saved.page.revision });
 
       if (!result.success) {
         toast.error(result.message);
@@ -103,6 +176,41 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
       setIsPublishing(false);
     }
   };
+
+  const handlePreviewLoad = useCallback(() => {
+    setPreviewState("waiting");
+    postPreviewMessage({
+      version: PREVIEW_PROTOCOL_VERSION,
+      type: "PREVIEW_INIT",
+      payload: buildPreviewContext(latestDataRef.current),
+    });
+  }, [buildPreviewContext, postPreviewMessage]);
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent<unknown>) => {
+      if (!expectedPreviewOrigin || event.origin !== expectedPreviewOrigin) return;
+      if (event.source !== iframeRef.current?.contentWindow || !isPreviewMessageV1(event.data)) return;
+
+      const message = event.data;
+      if (
+        message.payload.tenantSlug !== tenantSlug ||
+        message.payload.sessionId !== sessionIdRef.current ||
+        message.payload.nonce !== nonceRef.current
+      ) return;
+
+      if (message.payload.revision < revisionRef.current) return;
+
+      if (message.type === "ACK") {
+        setPreviewState("ready");
+      } else if (message.type === "ERROR") {
+        console.error("Tenant preview reported an error", message.payload);
+        setPreviewState("error");
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [expectedPreviewOrigin, tenantSlug]);
 
   return (
     <main className="flex h-screen w-full flex-col overflow-hidden bg-background">
@@ -130,7 +238,7 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
         <Puck<Config>
           key={tenantSlug}
           config={puckConfig}
@@ -139,6 +247,7 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
           onChange={(nextData) => {
             const normalized = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
             setData(normalized);
+            sendPreviewUpdate(normalized);
             queueDraftSave(normalized);
           }}
           onPublish={publish}
@@ -155,6 +264,28 @@ export default function SiteEditor({ locale, tenantSlug, initialData, schema }: 
             } as never
           }
         />
+        <aside className="flex min-h-0 flex-col border-s bg-muted/20">
+          <div className="flex h-10 shrink-0 items-center justify-between border-b px-3 text-xs">
+            <span className="font-medium">Live preview</span>
+            <span className={previewState === "error" ? "text-destructive" : "text-muted-foreground"}>
+              {previewState === "ready" ? "Connected" : previewState === "error" ? "Preview error" : "Connecting"} · v{revision}
+            </span>
+          </div>
+          {previewUrl && expectedPreviewOrigin ? (
+            <iframe
+              ref={iframeRef}
+              title={`${tenantSlug} live preview`}
+              src={previewUrl}
+              onLoad={handlePreviewLoad}
+              className="min-h-0 flex-1 border-0 bg-white"
+              sandbox="allow-same-origin allow-scripts"
+            />
+          ) : (
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
+              No approved preview target is configured for this tenant.
+            </div>
+          )}
+        </aside>
       </div>
     </main>
   );

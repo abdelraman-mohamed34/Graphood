@@ -3,6 +3,7 @@ import type { Json } from "@/shared/types/database.types";
 export type TenantSiteProps = Record<string, Json>;
 
 export type TenantSiteDocument = {
+  version: 1;
   root: {
     props?: TenantSiteProps;
   };
@@ -15,8 +16,10 @@ export type TenantSiteDocument = {
 };
 
 export const emptyTenantSiteDocument: TenantSiteDocument = {
+  version: 1,
   root: { props: {} },
   content: [],
+  zones: {},
 };
 
 export function isTenantSiteDocument(value: unknown): value is TenantSiteDocument {
@@ -31,6 +34,7 @@ export function normalizeTenantSiteDocument(document: TenantSiteDocument): Tenan
 
   return {
     ...document,
+    zones: document.zones ?? {},
     content: document.content.map((item, index) => {
       const propsId =
         typeof item.props?.id === "string" ? item.props.id.trim() : undefined;

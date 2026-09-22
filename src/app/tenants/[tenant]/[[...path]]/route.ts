@@ -119,6 +119,7 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
     const value = upstream.headers.get(name);
     if (value) responseHeaders.set(name, value);
   }
+  responseHeaders.set("content-security-policy", "frame-ancestors https://app.graphood.com https://graphood.com https://www.graphood.com http://localhost:3000 http://127.0.0.1:3000;");
   const location = rewriteLocation(upstream.headers.get("location"), target, request);
   if (location) responseHeaders.set("location", location);
   return new NextResponse(request.method === "HEAD" ? null : upstream.body, { status: upstream.status, headers: responseHeaders });

@@ -192,6 +192,7 @@ export const tenantSiteConfig = {
 } satisfies Config<TenantSiteComponents>;
 
 export const defaultTenantSiteDocument: TenantSiteDocument = {
+  version: 1,
   root: { props: {} },
   content: [
     {

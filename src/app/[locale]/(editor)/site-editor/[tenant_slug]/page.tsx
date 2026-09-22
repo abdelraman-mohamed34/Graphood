@@ -8,6 +8,7 @@ import {
   isTenantSiteDocument,
 } from "@/shared/lib/tenant-site/types";
 import { getTenantBlockSchemaAction } from "@/shared/lib/actions/tenants/get-tenant-block-schema.action";
+import { getTenantProxyTargetBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-proxy-target-by-slug.service";
 import SiteEditor from "../_components/site-editor";
 
 type SiteEditorPageProps = {
@@ -31,6 +32,7 @@ export default async function SiteEditorPage({ params }: SiteEditorPageProps) {
 
   const page = await getTenantSitePage(supabase, membership.tenant_id);
   const schema = await getTenantBlockSchemaAction(tenant_slug);
+  const proxyTarget = await getTenantProxyTargetBySlug(supabase, tenant_slug);
   const initialData = isTenantSiteDocument(page?.draft_data)
     ? page.draft_data
     : isTenantSiteDocument(page?.published_data)
@@ -43,6 +45,8 @@ export default async function SiteEditorPage({ params }: SiteEditorPageProps) {
       tenantSlug={tenant_slug}
       initialData={initialData}
       schema={schema}
+      initialRevision={page?.revision ?? 0}
+      previewUrl={proxyTarget.kind === "ready" ? proxyTarget.targetUrl : null}
     />
   );
 }

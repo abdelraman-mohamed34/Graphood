@@ -4,6 +4,9 @@ import type { NextConfig } from "next";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+    async headers() {
+        return [{ source: "/tenants/:tenant/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors https://app.graphood.com https://graphood.com https://www.graphood.com http://localhost:3000 http://127.0.0.1:3000;" }] }];
+    },
     images: {
         formats: ["image/avif", "image/webp"],
         remotePatterns: [
