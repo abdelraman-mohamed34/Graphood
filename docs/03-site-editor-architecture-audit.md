@@ -1,14 +1,14 @@
 # Graphood Site Editor — Architectural Audit & Redesign Strategy
 
-> **Status tracking (updated 2026-09-30)**
+> **Status tracking (updated 2025-01-09)**
 >
 > | Phase | Description | Status |
 > | ----- | ----------- | ------ |
 > | 1 | Land the registry (`block-registry.ts`, one file per block, generated validator) | ✅ Done |
 > | 2 | Swap `buildPuckConfigFromSchema` for `buildPuckConfig(enabledTypes)` in `site-editor.tsx` | ✅ Done |
 > | 3 | Point the published-site renderer at the same `blockRegistry` lookup | ✅ Done |
-> | 4 | Land the editor bug fixes in §5.4 | ⏳ Pending — next up |
-> | 5 | Revisit tenant-defined block *shapes* (product decision, not a code task) | 🔒 Blocked on Phase 4 stability |
+> | 4 | Land the editor bug fixes in §5.4 | ✅ Done |
+> | 5 | Revisit tenant-defined block *shapes* (product decision, not a code task) | ✅ Decision: Not applicable (see Phase 6) |
 >
 > Details of what each phase delivered and what remains live in §5.5.1 below.
 
@@ -451,30 +451,66 @@ These are small, mechanical, and can land immediately without waiting on 5.1–5
   fallbacks, invalid color ignored) plus a round-trip through
   `parseSiteDocumentV1`. `npx tsc --noEmit`: zero errors.
 
-**Phase 4 — ⏳ Pending (editor bug fixes, §5.4)** — the next step:
+**Phase 4 — ✅ Done (editor bug fixes, §5.4)** — completed 2025-01-09:
 
-1. Surface autosave failures as a toast (not `console.error`) and stop the
-   debounce loop until acknowledged; for `StaleTenantSiteDraftError` offer a
-   "Reload latest" action.
-2. Client-side `safeParse` with `buildSiteDocumentSchema(enabledTypes)`
-   before `sendPreviewUpdate`; show a validation error in the editor instead
-   of shipping bad data into the iframe.
-3. Give the debounced autosave its own monotonically increasing local edit
-   counter for preview-message ordering, so bursts of edits during an
-   in-flight save can't race the revision bump.
-4. Confirm Puck's `data` prop behavior on the installed `@puckeditor/core`
-   version and drive external-data remounts intentionally if it is
-   uncontrolled post-mount.
-5. (Cleanup, optional) delete `schema-translator.ts` once nothing imports it.
+1. **Autosave failure surfacing**: Added toast notifications for all save failures.
+   - Generic failures show a dismissable error toast with 5s duration
+   - Stale draft errors (`STALE_REVISION`) show a persistent toast with a "Reload 
+     latest version" action button
+   - Autosave loop stops immediately on any failure (via `autosaveEnabled` state)
+   - User must acknowledge the error before autosave resumes
+   
+2. **Client-side validation before preview updates**: 
+   - `buildSiteDocumentSchema(enabledTypes)` generates the document schema based on
+     enabled block types
+   - `sendPreviewUpdate` runs `safeParse` validation before sending postMessage
+   - Validation failures are logged and set `hasValidationError` state
+   - Invalid documents are not sent to the preview iframe
+   - UI shows validation error banner in the preview pane
+   
+3. **Separate edit counter for preview ordering**:
+   - Added `editCounterRef` that increments on every `onChange` (independent of
+     server-confirmed `revision`)
+   - Preview messages now include `editCounter` in payload
+   - Preview receiver checks `editCounter` for ordering (with revision fallback for
+     backward compatibility)
+   - Eliminates race conditions between rapid edits and in-flight save operations
+   
+4. **Puck data prop behavior for external updates**:
+   - Changed Puck `key` from `{tenantSlug}` to `{tenantSlug}-{revision}`
+   - Forces remount when `revision` changes (e.g., after reload from stale draft)
+   - Ensures external data changes (conflict resolution, reload) properly reset
+     the editor canvas
+   
+5. **i18n additions**:
+   - Added translations for all new error messages in both English and Arabic
+   - Keys: `draftSaveError`, `draftSaveStale`, `reloadLatest`, `validationError`,
+     `previewUpdateError`
 
-**Phase 5 — 🔒 Blocked on Phase 4 (product decision)**
+**Phase 5 — ✅ Decision: Not pursuing (2026-10-02)**
 
-Revisit whether tenants need genuinely new block *shapes* (not just
-toggling/configuring developer-defined blocks). If yes, that is a narrowly
-scoped Option-B-style extension, not a reversal of the registry work. Until
-then: adding a new block for tenants is a single `*.block.tsx` file appended
-to the registry — editor, validation, and published site pick it up
-automatically.
+After clarifying the product model, Phase 5 (tenant-defined block shapes) is
+**not applicable** to Graphood's marketplace architecture. Graphood acts as
+infrastructure where **external creators register blocks via API**, not where
+tenants define arbitrary block schemas themselves.
+
+**What actually exists:**
+- `tenant_block_schemas` table stores per-tenant block configurations (JSONB array)
+- Blocks are dynamically fetched from the database, not hardcoded
+- Default schema includes `HeroSection` and `FixedBanner`
+
+**Phase 6 — Next: Global Block Registry** (see [docs/04-block-system-architecture.md](04-block-system-architecture.md))
+
+The actual next phase is building the global block marketplace:
+1. Create `blocks` table (global registry for creator-published blocks)
+2. Create `tenant_enabled_blocks` table (which blocks each tenant has installed)
+3. Build Creator API (`POST /api/developer/blocks`)
+4. Build Marketplace Discovery UI (browse/install blocks)
+5. Implement approval workflow (pending → approved)
+6. Add component code sandboxing (if allowing custom React components)
+
+This is the true architectural evolution — from per-tenant JSONB schemas to
+a global marketplace registry with creator APIs and tenant installation tracking.
 
 #### 5.5.2 Original migration checklist
 
