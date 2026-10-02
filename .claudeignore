@@ -1,6 +1,7 @@
 .next/
 node_modules/
 .git/
+out/
 dist/
 build/
 package-lock.json
@@ -11,3 +12,4 @@ pnpm-lock.yaml
 coverage/
 *.tsbuildinfo
 skills-lock.json
+docs/graphood-vercel-dns.zone
