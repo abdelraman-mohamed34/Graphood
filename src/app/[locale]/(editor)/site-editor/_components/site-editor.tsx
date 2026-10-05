@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { publishSiteAction } from "@/shared/lib/actions/tenants/publish-site.action";
 import { saveSiteDraftAction } from "@/shared/lib/actions/tenants/save-site-draft.action";
-import { buildPuckConfigFromSchema } from "@/shared/lib/tenant-site/schema-translator";
+import { buildPuckConfig, blockRegistry } from "@/shared/lib/tenant-site/block-registry";
+import { buildSiteDocumentSchema } from "@/shared/lib/site-contract/schema";
 import type { GraphoodSiteSchema } from "@/shared/lib/tenant-site/schema-types";
 import {
   isPreviewMessageV1,
@@ -73,16 +74,55 @@ export default function SiteEditor({
   const [isPublishing, setIsPublishing] = useState(false);
   const [revision, setRevision] = useState(initialRevision);
   const [previewState, setPreviewState] = useState<"waiting" | "ready" | "error">("waiting");
+  const [autosaveEnabled, setAutosaveEnabled] = useState(true);
+  const [hasValidationError, setHasValidationError] = useState(false);
   const draftTimerRef = useRef<number | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const revisionRef = useRef(initialRevision);
   const sessionIdRef = useRef(createToken("graphood-preview-session"));
   const nonceRef = useRef(createToken("graphood-preview-nonce"));
   const latestDataRef = useRef<TenantSiteDocument>(normalizeTenantSiteDocument(initialData));
+  const editCounterRef = useRef(0);
   const t = useTranslations("dashboard.siteEditor");
   const siteUrl = getTenantSiteUrl(tenantSlug);
   const expectedPreviewOrigin = useMemo(() => getOrigin(previewUrl), [previewUrl]);
-  const puckConfig = buildPuckConfigFromSchema(schema);
+  const previewIframeUrl = useMemo(() => {
+    if (!previewUrl) return null;
+    try {
+      const url = new URL(previewUrl);
+      url.searchParams.set("x-tenant-slug", tenantSlug);
+      return url.toString();
+    } catch {
+      return null;
+    }
+  }, [previewUrl, tenantSlug]);
+  // The Puck config is derived from the block registry (single source of
+  // truth): real components, real defaults, Zod-backed field definitions.
+  // `enabledTypes` narrows it to the block types this tenant has enabled;
+  // if the tenant schema references no registered types (e.g. the legacy
+  // default schema uses "HeroSection"/"FixedBanner"), fall back to the full
+  // registry so the editor never renders an empty block palette.
+  const puckConfig = useMemo(() => {
+    const registered = new Set(blockRegistry.map((block) => block.type));
+    const enabledTypes = schema.map((block) => block.type).filter((type) => registered.has(type));
+    return buildPuckConfig(enabledTypes.length > 0 ? enabledTypes : undefined);
+  }, [schema]);
+
+  // Build the document schema for client-side validation before preview updates
+  const documentSchema = useMemo(() => {
+    const registered = new Set(blockRegistry.map((block) => block.type));
+    const enabledTypes = schema.map((block) => block.type).filter((type) => registered.has(type));
+    return buildSiteDocumentSchema(enabledTypes.length > 0 ? enabledTypes : undefined);
+  }, [schema]);
+
+  const reloadLatestVersion = useCallback(async () => {
+    try {
+      // Reload the page to fetch the latest draft from the server
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to reload latest version", error);
+    }
+  }, []);
 
   const saveDraft = useCallback(async (draft: TenantSiteDocument) => {
     try {
@@ -95,16 +135,41 @@ export default function SiteEditor({
       if (result.success) {
         revisionRef.current = result.page.revision;
         setRevision(result.page.revision);
+        setAutosaveEnabled(true);
+        setHasValidationError(false);
       }
       if (!result.success) {
         console.error("Tenant site draft save failed", { tenantSlug, message: result.message });
+
+        // Surface autosave failures with toast and stop autosave loop
+        if ("code" in result && result.code === "STALE_REVISION") {
+          // Handle stale draft error - another session made changes
+          setAutosaveEnabled(false);
+          toast.error(t("draftSaveStale"), {
+            action: {
+              label: t("reloadLatest"),
+              onClick: reloadLatestVersion,
+            },
+            duration: Infinity, // Keep it visible until user acts
+          });
+        } else {
+          // Generic save error
+          setAutosaveEnabled(false);
+          toast.error(result.message || t("draftSaveError"), {
+            duration: 5000,
+          });
+        }
       }
       return result;
     } catch (error) {
       console.error("Tenant site draft save request failed", { tenantSlug, error });
+      setAutosaveEnabled(false);
+      toast.error(t("draftSaveError"), {
+        duration: 5000,
+      });
       return { success: false as const, message: "The site draft could not be saved." };
     }
-  }, [locale, tenantSlug]);
+  }, [locale, tenantSlug, t, reloadLatestVersion]);
 
   const postPreviewMessage = useCallback((message: PreviewMessageV1) => {
     const frame = iframeRef.current;
@@ -113,22 +178,34 @@ export default function SiteEditor({
     return true;
   }, [expectedPreviewOrigin]);
 
-  const buildPreviewContext = useCallback((document: TenantSiteDocument) => ({
+  const buildPreviewContext = useCallback((document: TenantSiteDocument, editCounter: number) => ({
     tenantSlug,
     pagePath: "/",
     sessionId: sessionIdRef.current,
     nonce: nonceRef.current,
     revision: revisionRef.current,
+    editCounter, // Use separate counter for preview ordering
     document: document as SiteDocumentV1,
   }), [tenantSlug]);
 
-  const sendPreviewUpdate = useCallback((document: TenantSiteDocument) => {
+  const sendPreviewUpdate = useCallback((document: TenantSiteDocument, editCounter: number) => {
+    // Validate document client-side before sending to preview iframe
+    const validationResult = documentSchema.safeParse(document);
+
+    if (!validationResult.success) {
+      console.error("Preview update validation failed", validationResult.error);
+      setHasValidationError(true);
+      // Don't send invalid data to the iframe
+      return;
+    }
+
+    setHasValidationError(false);
     postPreviewMessage({
       version: PREVIEW_PROTOCOL_VERSION,
       type: "DOCUMENT_UPDATE",
-      payload: buildPreviewContext(document),
+      payload: buildPreviewContext(document, editCounter),
     });
-  }, [buildPreviewContext, postPreviewMessage]);
+  }, [buildPreviewContext, postPreviewMessage, documentSchema]);
 
   const clearDraftTimer = useCallback(() => {
     if (draftTimerRef.current) {
@@ -140,13 +217,18 @@ export default function SiteEditor({
   useEffect(() => () => clearDraftTimer(), [clearDraftTimer]);
 
   const queueDraftSave = useCallback((draft: TenantSiteDocument) => {
+    // Don't queue saves if autosave is disabled (e.g., after a stale draft error)
+    if (!autosaveEnabled) {
+      return;
+    }
+
     latestDataRef.current = draft;
     clearDraftTimer();
     draftTimerRef.current = window.setTimeout(() => {
       draftTimerRef.current = null;
       void saveDraft(latestDataRef.current);
     }, 1000);
-  }, [clearDraftTimer, saveDraft]);
+  }, [clearDraftTimer, saveDraft, autosaveEnabled]);
 
   const publish = async (nextData: Data) => {
     const normalizedData = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
@@ -182,7 +264,7 @@ export default function SiteEditor({
     postPreviewMessage({
       version: PREVIEW_PROTOCOL_VERSION,
       type: "PREVIEW_INIT",
-      payload: buildPreviewContext(latestDataRef.current),
+      payload: buildPreviewContext(latestDataRef.current, editCounterRef.current),
     });
   }, [buildPreviewContext, postPreviewMessage]);
 
@@ -198,7 +280,13 @@ export default function SiteEditor({
         message.payload.nonce !== nonceRef.current
       ) return;
 
-      if (message.payload.revision < revisionRef.current) return;
+      // Use editCounter for ordering instead of revision (which only bumps on save)
+      if ("editCounter" in message.payload && typeof message.payload.editCounter === "number") {
+        if (message.payload.editCounter < editCounterRef.current) return;
+      } else {
+        // Fallback to revision-based ordering for backward compatibility
+        if (message.payload.revision < revisionRef.current) return;
+      }
 
       if (message.type === "ACK") {
         setPreviewState("ready");
@@ -240,14 +328,15 @@ export default function SiteEditor({
 
       <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
         <Puck<Config>
-          key={tenantSlug}
+          key={`${tenantSlug}-${revision}`}
           config={puckConfig}
           data={data as Data}
           iframe={{ enabled: false }}
           onChange={(nextData) => {
             const normalized = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
+            editCounterRef.current += 1;
             setData(normalized);
-            sendPreviewUpdate(normalized);
+            sendPreviewUpdate(normalized, editCounterRef.current);
             queueDraftSave(normalized);
           }}
           onPublish={publish}
@@ -267,15 +356,26 @@ export default function SiteEditor({
         <aside className="flex min-h-0 flex-col border-s bg-muted/20">
           <div className="flex h-10 shrink-0 items-center justify-between border-b px-3 text-xs">
             <span className="font-medium">Live preview</span>
-            <span className={previewState === "error" ? "text-destructive" : "text-muted-foreground"}>
-              {previewState === "ready" ? "Connected" : previewState === "error" ? "Preview error" : "Connecting"} · v{revision}
+            <span className={previewState === "error" || hasValidationError ? "text-destructive" : "text-muted-foreground"}>
+              {hasValidationError
+                ? "Validation error"
+                : previewState === "ready"
+                  ? "Connected"
+                  : previewState === "error"
+                    ? "Preview error"
+                    : "Connecting"} · v{revision}
             </span>
           </div>
-          {previewUrl && expectedPreviewOrigin ? (
+          {hasValidationError && (
+            <div className="shrink-0 border-b bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {t("validationError")}
+            </div>
+          )}
+          {previewIframeUrl && expectedPreviewOrigin ? (
             <iframe
               ref={iframeRef}
               title={`${tenantSlug} live preview`}
-              src={previewUrl}
+              src={previewIframeUrl}
               onLoad={handlePreviewLoad}
               className="min-h-0 flex-1 border-0 bg-white"
               sandbox="allow-same-origin allow-scripts"

@@ -38,7 +38,7 @@ export async function getMembershipBySlug({
             joined_at,
             created_at,
             updated_at,
-            tenant:tenants!inner(*)
+            tenant:tenants!inner(id, system_id, owner_id, subscription_id, name, slug, subdomain, status, logo_url, primary_color, email, phone, country, city, address, timezone, created_at, updated_at, custom_domain)
         `)
         .eq("profile_id", userId)
         .eq("tenants.slug", tenantSlug)

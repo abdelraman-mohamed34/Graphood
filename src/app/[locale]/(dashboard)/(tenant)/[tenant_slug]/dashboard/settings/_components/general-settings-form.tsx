@@ -35,7 +35,10 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
     const locale = useLocale() as "ar" | "en";
     const { updateTenant, isUpdating } = useTenant();
     const [slugValue, setSlugValue] = useState(tenant.slug);
-    const [slugAvailability, setSlugAvailability] = useState<"available" | "taken" | "checking" | null>(null);
+    const [slugAvailability, setSlugAvailability] = useState<"available" | "taken" | "checking" | null>(() => {
+        const normalized = tenant.slug.trim().toLowerCase();
+        return !normalized || normalized === tenant.slug ? null : null;
+    });
     const [preview, setPreview] = useState<string | null>(
         tenant.logo_url || null
     );
@@ -87,20 +90,30 @@ export function GeneralSettingsForm({ tenant }: { tenant: Tenant }) {
     useEffect(() => {
         const normalized = slugValue.trim().toLowerCase();
         if (!normalized || normalized === tenant.slug) {
-            setSlugAvailability(null);
             return;
         }
-        setSlugAvailability("checking");
+
+        let cancelled = false;
+
         const timer = window.setTimeout(async () => {
+            if (!cancelled) {
+                setSlugAvailability("checking");
+            }
             const result = await checkTenantSlugAvailabilityAction({
                 tenantSlug: tenant.slug,
                 slug: normalized,
                 currentTenantSlug: tenant.slug,
                 locale,
             });
-            setSlugAvailability(result.available ? "available" : "taken");
+            if (!cancelled) {
+                setSlugAvailability(result.available ? "available" : "taken");
+            }
         }, 350);
-        return () => window.clearTimeout(timer);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
     }, [locale, slugValue, tenant.slug]);
 
     async function onSubmit(values: FormValues) {

@@ -1043,7 +1043,12 @@
             "title": "محرر الموقع",
             "tenantSite": "موقع التينانت",
             "openSite": "فتح الموقع",
-            "publishError": "تعذر نشر الموقع."
+            "publishError": "تعذر نشر الموقع.",
+            "draftSaveError": "فشل حفظ المسودة. يرجى المحاولة مرة أخرى.",
+            "draftSaveStale": "قامت جلسة محرر أخرى بإجراء تغييرات.",
+            "reloadLatest": "إعادة تحميل أحدث إصدار",
+            "validationError": "يحتوي التصميم الحالي على أخطاء في التحقق.",
+            "previewUpdateError": "فشل تحديث المعاينة في التحقق من الصحة."
         },
         "subscription": {
             "intervals": {
@@ -2144,5 +2149,94 @@
         "title": "الصفحة غير موجودة",
         "description": "عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها لمكان آخر.",
         "goHome": "العودة للرئيسية"
+    },
+    "blocks": {
+        "marketplace": {
+            "title": "سوق البلوكات",
+            "description": "اكتشف وثبّت البلوكات لموقعك",
+            "search": "ابحث عن بلوكات...",
+            "categories": {
+                "all": "الكل",
+                "layout": "تخطيط",
+                "content": "محتوى",
+                "form": "نماذج",
+                "media": "وسائط",
+                "other": "أخرى"
+            },
+            "noResults": "لم يتم العثور على بلوكات",
+            "loading": "جاري تحميل البلوكات...",
+            "error": "فشل تحميل البلوكات"
+        },
+        "details": {
+            "install": "تثبيت البلوك",
+            "uninstall": "إلغاء التثبيت",
+            "installed": "مثبّت",
+            "version": "الإصدار",
+            "installs": "{count} تثبيت",
+            "rating": "{rating} / 5",
+            "free": "مجاني",
+            "price": "{price} جنيه"
+        },
+        "creator": {
+            "title": "بلوكاتي",
+            "createNew": "إنشاء بلوك جديد",
+            "noBlocks": "لم تقم بإنشاء أي بلوكات بعد",
+            "status": {
+                "pending": "قيد المراجعة",
+                "approved": "معتمد",
+                "rejected": "مرفوض",
+                "deprecated": "متوقف"
+            }
+        },
+        "form": {
+            "type": "نوع البلوك",
+            "typePlaceholder": "مثال: TestimonialCarousel",
+            "typeDescription": "معرّف فريد (أحرف وأرقام وشرطة سفلية فقط)",
+            "label": "الاسم المعروض",
+            "labelPlaceholder": "مثال: عرض الشهادات",
+            "description": "الوصف",
+            "descriptionPlaceholder": "صف وظيفة هذا البلوك...",
+            "category": "الفئة",
+            "version": "الإصدار",
+            "versionPlaceholder": "1.0.0",
+            "pricingModel": "نموذج التسعير",
+            "pricingFree": "مجاني",
+            "pricingOneTime": "شراء لمرة واحدة",
+            "pricingSubscription": "اشتراك",
+            "price": "السعر (جنيه)",
+            "schema": "بنية البلوك",
+            "defaultProps": "الإعدادات الافتراضية",
+            "componentCode": "كود المكوّن (اختياري)",
+            "previewUrl": "رابط صورة المعاينة (اختياري)",
+            "submit": "إنشاء البلوك",
+            "submitting": "جاري الإنشاء...",
+            "update": "تحديث البلوك",
+            "updating": "جاري التحديث...",
+            "delete": "حذف البلوك",
+            "deleting": "جاري الحذف..."
+        },
+        "toast": {
+            "createSuccess": "تم إنشاء البلوك بنجاح وإرساله للمراجعة",
+            "createError": "فشل إنشاء البلوك",
+            "updateSuccess": "تم تحديث البلوك بنجاح",
+            "updateError": "فشل تحديث البلوك",
+            "deleteSuccess": "تم حذف البلوك بنجاح",
+            "deleteError": "فشل حذف البلوك",
+            "installSuccess": "تم تثبيت البلوك بنجاح",
+            "installError": "فشل تثبيت البلوك",
+            "uninstallSuccess": "تم إلغاء تثبيت البلوك بنجاح",
+            "uninstallError": "فشل إلغاء تثبيت البلوك",
+            "duplicateType": "يوجد بلوك بهذا النوع بالفعل",
+            "notFound": "البلوك غير موجود",
+            "notApproved": "هذا البلوك لم يتم اعتماده بعد",
+            "alreadyInstalled": "هذا البلوك مثبّت بالفعل"
+        },
+        "errors": {
+            "permissionDenied": "ليس لديك صلاحية لإدارة البلوكات",
+            "blockNotFound": "البلوك غير موجود",
+            "blockNotApproved": "البلوك غير معتمد",
+            "blockAlreadyEnabled": "البلوك مفعّل بالفعل",
+            "blockNotPending": "يمكن تعديل البلوكات قيد المراجعة فقط"
+        }
     }
 }

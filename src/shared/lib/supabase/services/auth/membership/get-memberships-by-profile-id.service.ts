@@ -18,7 +18,7 @@ export async function getMembershipsByProfileId<T = MembershipWithTenant>(
         .from("memberships")
         .select(`
             *,
-            tenant:tenants(*)
+            tenant:tenants(id, system_id, owner_id, subscription_id, name, slug, subdomain, status, logo_url, primary_color, email, phone, country, city, address, timezone, created_at, updated_at, custom_domain)
         `)
         .eq("profile_id", profileId);
 

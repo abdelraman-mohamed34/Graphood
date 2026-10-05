@@ -1,43 +1,20 @@
-/** Versioned document contract shared by the editor and remote storefront. */
+/**
+ * Versioned document contract shared by the editor and remote storefront.
+ *
+ * The set of valid component types and their prop shapes is no longer
+ * hand-duplicated here — it is derived from `blockRegistry`
+ * (`tenant-site/block-registry.ts`), the single source of truth for what a
+ * block is. See `site-contract/schema.ts` for the generated Zod schema and
+ * `docs/03-site-editor-architecture-audit.md` section 5 for the rationale.
+ */
 export const SITE_DOCUMENT_VERSION = 1 as const;
 
-export type SiteComponentType = "Hero" | "TextSection" | "FeatureGrid";
-
-export type HeroProps = {
-  title: string;
-  subtitle?: string;
-  backgroundColor?: string;
-};
-
-export type TextSectionProps = {
-  heading?: string;
-  body: string;
-};
-
-export type FeatureGridItem = {
-  title: string;
-  description?: string;
-};
-
-export type FeatureGridProps = {
-  heading?: string;
-  items: FeatureGridItem[];
-};
-
-export type ComponentPropsMap = {
-  Hero: HeroProps;
-  TextSection: TextSectionProps;
-  FeatureGrid: FeatureGridProps;
-};
-
-export type ComponentRegistryEntry<T extends SiteComponentType = SiteComponentType> = {
-  type: T;
-  props: ComponentPropsMap[T];
-};
-
+/** A block instance as it appears in `content`/`zones`. Props are validated against the registered block's schema at the boundary (save/publish actions), not by this structural type. */
 export type SiteComponent = {
-  [T in SiteComponentType]: ComponentRegistryEntry<T> & { id: string };
-}[SiteComponentType];
+  type: string;
+  id: string;
+  props: Record<string, unknown>;
+};
 
 export type SiteRoot = {
   props?: Record<string, unknown>;

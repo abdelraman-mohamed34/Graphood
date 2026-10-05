@@ -63,18 +63,8 @@ function removeLeadingLocale(pathname: string) {
 function tenantSlugFromHost(req: NextRequest) {
   const host = hostnameFromRequest(req);
 
-  // A browser can send either of these values. Only accept the internal
-  // forwarding hints after establishing that this is not a platform host.
-  // Tenant requests that are rewritten to the in-app proxy retain their
-  // original host, while the independent Vercel application receives the
-  // same slug again from the route handler below.
+  // The subdomain is authoritative for storefront and iframe requests.
   if (!host || PLATFORM_HOSTS.has(host)) return null;
-
-  const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
-  if (querySlug) return querySlug;
-
-  const headerSlug = normalizeTenantSlug(req.headers.get("x-tenant-slug") || req.headers.get("X-tenant-slug"));
-  if (headerSlug) return headerSlug;
 
   if (host.endsWith(".localhost") || host.endsWith(".graphood.com")) {
     const suffix = host.endsWith(".localhost") ? ".localhost" : ".graphood.com";
@@ -82,10 +72,17 @@ function tenantSlugFromHost(req: NextRequest) {
     return slug && !slug.includes(".") ? normalizeTenantSlug(slug) : null;
   }
 
-  // Fallback for Custom Domains (e.g., custom-client-store.com)
+  const headerSlug = normalizeTenantSlug(
+    req.headers.get("x-tenant-slug") || req.headers.get("X-tenant-slug"),
+  );
+  if (headerSlug) return headerSlug;
+
+  const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
+  if (querySlug) return querySlug;
+
+  // Fallback for custom domains.
   return normalizeTenantSlug(host);
 }
-
 function isAllowedLocalhostOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);

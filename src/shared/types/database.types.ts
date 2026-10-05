@@ -939,6 +939,126 @@ export type Database = {
           },
         ]
       }
+      blocks: {
+        Row: {
+          id: string
+          creator_id: string
+          creator_system_id: string | null
+          type: string
+          label: string
+          description: string | null
+          category: Database["public"]["Enums"]["block_category"] | null
+          schema: Json
+          default_props: Json
+          component_code: string | null
+          preview_url: string | null
+          status: Database["public"]["Enums"]["block_status"]
+          version: string
+          pricing_model: Database["public"]["Enums"]["block_pricing_model"]
+          price_cents: number
+          install_count: number
+          rating: number | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          creator_id: string
+          creator_system_id?: string | null
+          type: string
+          label: string
+          description?: string | null
+          category?: Database["public"]["Enums"]["block_category"] | null
+          schema: Json
+          default_props?: Json
+          component_code?: string | null
+          preview_url?: string | null
+          status?: Database["public"]["Enums"]["block_status"]
+          version?: string
+          pricing_model?: Database["public"]["Enums"]["block_pricing_model"]
+          price_cents?: number
+          install_count?: number
+          rating?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          creator_id?: string
+          creator_system_id?: string | null
+          type?: string
+          label?: string
+          description?: string | null
+          category?: Database["public"]["Enums"]["block_category"] | null
+          schema?: Json
+          default_props?: Json
+          component_code?: string | null
+          preview_url?: string | null
+          status?: Database["public"]["Enums"]["block_status"]
+          version?: string
+          pricing_model?: Database["public"]["Enums"]["block_pricing_model"]
+          price_cents?: number
+          install_count?: number
+          rating?: number | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_creator_system_id_fkey"
+            columns: ["creator_system_id"]
+            isOneToOne: false
+            referencedRelation: "systems"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_enabled_blocks: {
+        Row: {
+          id: string
+          tenant_id: string
+          block_id: string
+          field_overrides: Json
+          installed_at: string
+        }
+        Insert: {
+          id?: string
+          tenant_id: string
+          block_id: string
+          field_overrides?: Json
+          installed_at?: string
+        }
+        Update: {
+          id?: string
+          tenant_id?: string
+          block_id?: string
+          field_overrides?: Json
+          installed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_enabled_blocks_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tenant_enabled_blocks_block_id_fkey"
+            columns: ["block_id"]
+            isOneToOne: false
+            referencedRelation: "blocks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1021,6 +1141,9 @@ export type Database = {
       }
     }
     Enums: {
+      block_category: "layout" | "content" | "form" | "media" | "other"
+      block_pricing_model: "free" | "one_time" | "subscription"
+      block_status: "pending" | "approved" | "rejected" | "deprecated"
       billing_interval: "MONTHLY" | "YEARLY" | "ONE_TIME"
       billing_type_enum: "FREE" | "ONE_TIME" | "SUBSCRIPTION"
       global_status: "PENDING" | "ACTIVE" | "SUSPENDED" | "ARCHIVED" | "REJECTED"

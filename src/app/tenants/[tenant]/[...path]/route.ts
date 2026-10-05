@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantProxyTargetBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-proxy-target-by-slug.service";
+import { getTenantSitePage } from "@/shared/lib/supabase/services/tenants/tenant-site-page.service";
+import { TenantSitePage } from "@/shared/lib/tenant-site/site-renderer";
+import { isTenantSiteDocument } from "@/shared/lib/tenant-site/types";
 
 const SAFE_REQUEST_HEADERS = ["accept", "accept-encoding", "accept-language", "cache-control", "content-type", "user-agent"];
 const BODY_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -22,6 +27,35 @@ function requestHostname(request: Request) {
     ?? request.headers.get("host");
 
   return value?.toLowerCase().replace(/\.$/, "") ?? null;
+}
+
+async function renderPublishedSite(tenantId: string) {
+  const admin = createAdminClient();
+  const page = await getTenantSitePage(admin, tenantId).catch(() => null);
+  const published = page?.published_data && isTenantSiteDocument(page.published_data)
+    ? page.published_data
+    : null;
+
+  const html = renderToStaticMarkup(createElement(TenantSitePage, { document: published }));
+  const fullHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tenant Site</title>
+</head>
+<body>
+  ${html}
+</body>
+</html>`;
+
+  return new NextResponse(fullHtml, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "public, s-maxage=60, stale-while-revalidate=300",
+    },
+  });
 }
 
 function upstreamHeaders(request: Request, tenantSlug: string) {
@@ -79,7 +113,22 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
     return new NextResponse("Not found", { status: 404 });
   }
 
-  if (record.kind === "system-not-found" || record.kind === "target-missing") {
+  if (record.kind === "system-not-found") {
+    console.warn("Tenant proxy target rejected", {
+      tenant,
+      tenantId: record.tenantId,
+      reason: record.kind,
+    });
+    return new NextResponse("Tenant website is not configured", { status: 502 });
+  }
+
+  // When no external target is configured and this is the root path, render
+  // the published site document through the block registry instead of proxying.
+  if (record.kind === "target-missing" && path.length === 0) {
+    return renderPublishedSite(record.tenantId);
+  }
+
+  if (record.kind === "target-missing") {
     console.warn("Tenant proxy target rejected", {
       tenant,
       tenantId: record.tenantId,

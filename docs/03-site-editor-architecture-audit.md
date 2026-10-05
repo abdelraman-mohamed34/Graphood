@@ -499,18 +499,39 @@ tenants define arbitrary block schemas themselves.
 - Blocks are dynamically fetched from the database, not hardcoded
 - Default schema includes `HeroSection` and `FixedBanner`
 
-**Phase 6 — Next: Global Block Registry** (see [docs/04-block-system-architecture.md](04-block-system-architecture.md))
+**Phase 6 — ✅ Foundation Complete (2026-10-04)**
 
-The actual next phase is building the global block marketplace:
-1. Create `blocks` table (global registry for creator-published blocks)
-2. Create `tenant_enabled_blocks` table (which blocks each tenant has installed)
-3. Build Creator API (`POST /api/developer/blocks`)
-4. Build Marketplace Discovery UI (browse/install blocks)
-5. Implement approval workflow (pending → approved)
-6. Add component code sandboxing (if allowing custom React components)
+See [docs/04-block-system-architecture.md](04-block-system-architecture.md) for complete documentation.
 
-This is the true architectural evolution — from per-tenant JSONB schemas to
-a global marketplace registry with creator APIs and tenant installation tracking.
+**Phase 6a Complete:**
+1. ✅ Created `blocks` table (global registry for creator-published blocks)
+2. ✅ Created `tenant_enabled_blocks` table (tenant installation tracking)
+3. ✅ Built Creator API (`POST /api/developer/blocks` + CRUD endpoints)
+4. ✅ Built Marketplace API (`GET /api/marketplace/blocks` + search)
+5. ✅ Implemented services layer (blocks.service.ts, tenant-enabled-blocks.service.ts)
+6. ✅ Implemented actions layer (create, enable, disable, get)
+7. ✅ Added validation schemas (blocks.schema.ts)
+8. ✅ Added i18n support (en.json, ar.json)
+9. ✅ Updated database types (blocks, tenant_enabled_blocks, enums)
+
+**Phase 6-A — 🔴 Critical Next (Site Editor Integration):**
+This phase connects the global registry to the existing site editor:
+1. 🔴 Update `getTenantBlockSchemaAction` to read from `tenant_enabled_blocks`
+2. 🔴 Modify site editor to use global registry blocks
+3. 🔴 Update site renderer to lookup enabled blocks
+4. 🔴 Create migration to seed default blocks and migrate existing data
+
+**Phase 6-B — 🔴 Critical (React Query Hooks):**
+Required for all UI components to interact with the block system.
+
+**Phase 6-C — 🔴 Critical (Default Blocks Seeding):**
+New tenants need starter blocks (Hero, TextSection, FeatureGrid, CallToAction).
+
+**Remaining Phases (6b-6I):** See full roadmap in 04-block-system-architecture.md
+- 🟡 Marketplace UI, Admin Approval, Versioning, Rate Limiting
+- 🟢 Analytics, Dependencies, Preview/Screenshots, Testing Sandbox
+
+The global marketplace registry is now the foundation for all block operations.
 
 #### 5.5.2 Original migration checklist
 

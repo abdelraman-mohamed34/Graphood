@@ -1043,7 +1043,12 @@
             "title": "Site editor",
             "tenantSite": "Tenant site",
             "openSite": "Open site",
-            "publishError": "The site could not be published."
+            "publishError": "The site could not be published.",
+            "draftSaveError": "Failed to save draft. Please try again.",
+            "draftSaveStale": "Another editor session has made changes.",
+            "reloadLatest": "Reload latest version",
+            "validationError": "The current design contains validation errors.",
+            "previewUpdateError": "Preview update failed validation."
         },
         "subscription": {
             "intervals": {
@@ -2144,5 +2149,94 @@
         "title": "Page Not Found",
         "description": "The page you are looking for doesn't exist or has been moved.",
         "goHome": "Go back home"
+    },
+    "blocks": {
+        "marketplace": {
+            "title": "Block Marketplace",
+            "description": "Discover and install blocks for your site",
+            "search": "Search blocks...",
+            "categories": {
+                "all": "All",
+                "layout": "Layout",
+                "content": "Content",
+                "form": "Form",
+                "media": "Media",
+                "other": "Other"
+            },
+            "noResults": "No blocks found",
+            "loading": "Loading blocks...",
+            "error": "Failed to load blocks"
+        },
+        "details": {
+            "install": "Install Block",
+            "uninstall": "Uninstall Block",
+            "installed": "Installed",
+            "version": "Version",
+            "installs": "{count} installs",
+            "rating": "{rating} / 5",
+            "free": "Free",
+            "price": "{price} EGP"
+        },
+        "creator": {
+            "title": "My Blocks",
+            "createNew": "Create New Block",
+            "noBlocks": "You haven't created any blocks yet",
+            "status": {
+                "pending": "Pending Review",
+                "approved": "Approved",
+                "rejected": "Rejected",
+                "deprecated": "Deprecated"
+            }
+        },
+        "form": {
+            "type": "Block Type",
+            "typePlaceholder": "e.g., TestimonialCarousel",
+            "typeDescription": "Unique identifier (letters, numbers, underscores only)",
+            "label": "Display Label",
+            "labelPlaceholder": "e.g., Testimonial Carousel",
+            "description": "Description",
+            "descriptionPlaceholder": "Describe what this block does...",
+            "category": "Category",
+            "version": "Version",
+            "versionPlaceholder": "1.0.0",
+            "pricingModel": "Pricing Model",
+            "pricingFree": "Free",
+            "pricingOneTime": "One-time purchase",
+            "pricingSubscription": "Subscription",
+            "price": "Price (EGP)",
+            "schema": "Block Schema",
+            "defaultProps": "Default Properties",
+            "componentCode": "Component Code (Optional)",
+            "previewUrl": "Preview Image URL (Optional)",
+            "submit": "Create Block",
+            "submitting": "Creating...",
+            "update": "Update Block",
+            "updating": "Updating...",
+            "delete": "Delete Block",
+            "deleting": "Deleting..."
+        },
+        "toast": {
+            "createSuccess": "Block created successfully and submitted for review",
+            "createError": "Failed to create block",
+            "updateSuccess": "Block updated successfully",
+            "updateError": "Failed to update block",
+            "deleteSuccess": "Block deleted successfully",
+            "deleteError": "Failed to delete block",
+            "installSuccess": "Block installed successfully",
+            "installError": "Failed to install block",
+            "uninstallSuccess": "Block uninstalled successfully",
+            "uninstallError": "Failed to uninstall block",
+            "duplicateType": "A block with this type already exists",
+            "notFound": "Block not found",
+            "notApproved": "This block is not approved yet",
+            "alreadyInstalled": "This block is already installed"
+        },
+        "errors": {
+            "permissionDenied": "You don't have permission to manage blocks",
+            "blockNotFound": "Block not found",
+            "blockNotApproved": "Block is not approved",
+            "blockAlreadyEnabled": "Block is already enabled",
+            "blockNotPending": "Only pending blocks can be modified"
+        }
     }
 }
