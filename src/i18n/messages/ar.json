@@ -1030,7 +1030,6 @@
             "notifications": "الإشعارات",
             "logout": "تسجيل الخروج",
             "quickview": "نظرة سريعة",
-            "siteEditor": "محرر الموقع",
             "subscription": "الاشتراك",
             "members": "الأعضاء",
             "settings": "الإعدادات",
@@ -1038,17 +1037,6 @@
             "reports": "التقارير",
             "wordAssistant": "مساعد الكلمات",
             "getHelp": "الحصول على مساعدة"
-        },
-        "siteEditor": {
-            "title": "محرر الموقع",
-            "tenantSite": "موقع التينانت",
-            "openSite": "فتح الموقع",
-            "publishError": "تعذر نشر الموقع.",
-            "draftSaveError": "فشل حفظ المسودة. يرجى المحاولة مرة أخرى.",
-            "draftSaveStale": "قامت جلسة محرر أخرى بإجراء تغييرات.",
-            "reloadLatest": "إعادة تحميل أحدث إصدار",
-            "validationError": "يحتوي التصميم الحالي على أخطاء في التحقق.",
-            "previewUpdateError": "فشل تحديث المعاينة في التحقق من الصحة."
         },
         "subscription": {
             "intervals": {

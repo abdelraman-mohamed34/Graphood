@@ -1030,7 +1030,6 @@
             "notifications": "Notifications",
             "logout": "Log out",
             "quickview": "Quick view",
-            "siteEditor": "Site editor",
             "subscription": "Subscription",
             "members": "Members",
             "settings": "Settings",
@@ -1038,17 +1037,6 @@
             "reports": "Reports",
             "wordAssistant": "Word Assistant",
             "getHelp": "Get Help"
-        },
-        "siteEditor": {
-            "title": "Site editor",
-            "tenantSite": "Tenant site",
-            "openSite": "Open site",
-            "publishError": "The site could not be published.",
-            "draftSaveError": "Failed to save draft. Please try again.",
-            "draftSaveStale": "Another editor session has made changes.",
-            "reloadLatest": "Reload latest version",
-            "validationError": "The current design contains validation errors.",
-            "previewUpdateError": "Preview update failed validation."
         },
         "subscription": {
             "intervals": {

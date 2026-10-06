@@ -1,6 +1,6 @@
 "use client"
 
-import { IconCirclePlusFilled, IconMail, IconPalette, type Icon } from "@tabler/icons-react"
+import { IconCirclePlusFilled, IconMail, type Icon } from "@tabler/icons-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -29,8 +29,6 @@ export function NavMain({
   const path = usePathname()
   const tenantSlug = params?.tenant_slug as string
   const lastDir = path.split('/').pop()
-
-  const isSiteEditorActive = path.includes("/site-editor/")
 
   return (
     <SidebarGroup>
@@ -71,18 +69,6 @@ export function NavMain({
               </Link>
             </SidebarMenuItem>
           ))}
-
-          {/* Site Editor Link */}
-          <SidebarMenuItem>
-            <Link className="flex" href={`/site-editor/${tenantSlug}`}>
-              <SidebarMenuButton
-                className={`${isSiteEditorActive && 'bg-primary text-white hover:bg-primary hover:text-white'}`}
-                tooltip={t("siteEditor")}>
-                <IconPalette />
-                <span>{t("siteEditor")}</span>
-              </SidebarMenuButton>
-            </Link>
-          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup >
