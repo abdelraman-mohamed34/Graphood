@@ -326,67 +326,32 @@ export default function SiteEditor({
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.8fr)]">
-        <Puck<Config>
-          key={`${tenantSlug}-${revision}`}
-          config={puckConfig}
-          data={data as Data}
-          iframe={{ enabled: false }}
-          onChange={(nextData) => {
-            const normalized = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
-            editCounterRef.current += 1;
-            setData(normalized);
-            sendPreviewUpdate(normalized, editCounterRef.current);
-            queueDraftSave(normalized);
-          }}
-          onPublish={publish}
-          metadata={{ tenantSlug, siteUrl }}
-          permissions={{
-            drag: true,
-            edit: true,
-            delete: true,
-            duplicate: true,
-          }}
-          overrides={
-            {
-              outline: () => null,
-            } as never
-          }
-        />
-        <aside className="flex min-h-0 flex-col border-s bg-muted/20">
-          <div className="flex h-10 shrink-0 items-center justify-between border-b px-3 text-xs">
-            <span className="font-medium">Live preview</span>
-            <span className={previewState === "error" || hasValidationError ? "text-destructive" : "text-muted-foreground"}>
-              {hasValidationError
-                ? "Validation error"
-                : previewState === "ready"
-                  ? "Connected"
-                  : previewState === "error"
-                    ? "Preview error"
-                    : "Connecting"} · v{revision}
-            </span>
-          </div>
-          {hasValidationError && (
-            <div className="shrink-0 border-b bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {t("validationError")}
-            </div>
-          )}
-          {previewIframeUrl && expectedPreviewOrigin ? (
-            <iframe
-              ref={iframeRef}
-              title={`${tenantSlug} live preview`}
-              src={previewIframeUrl}
-              onLoad={handlePreviewLoad}
-              className="min-h-0 flex-1 border-0 bg-white"
-              sandbox="allow-same-origin allow-scripts"
-            />
-          ) : (
-            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
-              No approved preview target is configured for this tenant.
-            </div>
-          )}
-        </aside>
-      </div>
+      <Puck<Config>
+        key={`${tenantSlug}-${revision}`}
+        config={puckConfig}
+        data={data as Data}
+        iframe={{ enabled: false }}
+        onChange={(nextData) => {
+          const normalized = normalizeTenantSiteDocument(nextData as TenantSiteDocument);
+          editCounterRef.current += 1;
+          setData(normalized);
+          sendPreviewUpdate(normalized, editCounterRef.current);
+          queueDraftSave(normalized);
+        }}
+        onPublish={publish}
+        metadata={{ tenantSlug, siteUrl }}
+        permissions={{
+          drag: true,
+          edit: true,
+          delete: true,
+          duplicate: true,
+        }}
+        overrides={
+          {
+            outline: () => null,
+          } as never
+        }
+      />
     </main>
   );
 }
