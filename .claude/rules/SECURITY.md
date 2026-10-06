@@ -78,22 +78,6 @@
 - Verify secrets are not in client bundles
 - Rotate secrets periodically
 
-## PostMessage Security
-
-### Origin Validation
-
-- Whitelist allowed origins explicitly
-- Development: `http://localhost:*`
-- Production: `*.graphood.com`, `*.vercel.app`
-- Reject all other origins
-
-### Message Validation
-
-- Validate message type
-- Sanitize message data
-- Verify message source
-- Never execute arbitrary code from messages
-
 ## Data Sanitization
 
 ### User Content
@@ -101,12 +85,6 @@
 - Sanitize HTML in rich text editors
 - Validate URLs before redirects
 - Strip dangerous attributes from user-generated content
-
-### Site Editor
-
-- Use `normalizeTenantSiteDocument` before rendering
-- Validate schema structure
-- Never trust raw postMessage data
 
 ## Audit Trail
 

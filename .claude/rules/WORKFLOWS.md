@@ -80,31 +80,3 @@ HTTP Request
   → JSON response
 ```
 
-## Site Preview Update
-
-```
-Dashboard Editor
-  → Puck onChange
-    → postMessage({ type: "PUCK_PREVIEW_UPDATE", data })
-      → Storefront iframe
-        → validate origin
-        → normalizeTenantSiteDocument
-        → render preview (client-side only)
-
-[No database write until publish]
-```
-
-## Site Publish
-
-```
-Dashboard Editor
-  → Publish button click
-    → publishTenantSiteAction
-      → requireUser
-      → requireMembership
-      → check permission: site.manage
-      → normalize site document
-      → save to tenants.site_data
-  → invalidate tenant site key
-  → show success toast
-```

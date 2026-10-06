@@ -8,7 +8,6 @@ tools:
   - Read
 skills:
   - tenant-security
-  - postmessage-security
 ---
 
 # Security Auditor Agent
@@ -31,11 +30,6 @@ This agent performs security reviews focusing on multi-tenant isolation, auth bo
    - Developer API routes use `withDeveloperContext`
    - Webhook signatures validated
    - API keys properly scoped to tenant
-
-4. **PostMessage Security**
-   - Origin validation implemented
-   - Message type checking
-   - Data sanitization before use
 
 ## Usage
 
@@ -84,45 +78,12 @@ async function deleteAction(tenantSlug: string) {
 }
 ```
 
-### PostMessage Origin Validation
-```typescript
-// ❌ CRITICAL: No origin check
-window.addEventListener('message', (event) => {
-  processData(event.data);
-});
-
-// ✅ SECURE: Origin validated
-window.addEventListener('message', (event) => {
-  if (!isAllowedOrigin(event.origin)) return;
-  processData(event.data);
-});
-```
-
-### API Route Security
-```typescript
-// ❌ VULNERABLE: No context verification
-export async function GET(request: Request) {
-  const tenantId = request.headers.get('X-Tenant-Id');
-  const data = await getData(tenantId);
-  return Response.json(data);
-}
-
-// ✅ SECURE: Developer context enforced
-export async function GET(request: Request) {
-  return withDeveloperContext(request, async (context) => {
-    const data = await getData(context.tenantId);
-    return Response.json(data);
-  });
-}
-```
-
 ## Vulnerability Classes
 
 ### High Severity
 - Tenant hopping (client-controlled tenant_id)
 - Missing authentication checks
 - SQL injection (use parameterized queries)
-- Unvalidated postMessage origins
 - Missing webhook signature validation
 - Exposed secrets in client code
 
@@ -169,7 +130,6 @@ export async function GET(request: Request) {
 - Services (src/shared/lib/supabase/services)
 - API routes (src/app/api)
 - Auth utilities (src/shared/lib/auth)
-- Site editor postMessage (src/app/[locale]/(editor))
 - Tenant routes (src/app/tenants)
 
 ### Out of Scope

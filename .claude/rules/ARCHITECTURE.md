@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Graphood is a Next.js 16 App Router multi-tenant SaaS marketplace where users own or join workspace tenants that publish systems. The platform includes subscriptions, developer APIs, billing integration (Kashier), and a live site editor with iframe-based preview.
+Graphood is a Next.js 16 App Router multi-tenant SaaS marketplace where users own or join workspace tenants that publish systems. The platform includes subscriptions, developer APIs, and billing integration (Kashier).
 
 ## Core Application Flow (non-negotiable)
 

@@ -11,7 +11,6 @@
 - **[DATA.md](.claude/rules/DATA.md)** - Data validation, query patterns, type safety
 - **[BLOCK-SYSTEM.md](.claude/rules/BLOCK-SYSTEM.md)** - **Block registry system, database schema, dynamic rendering**
 - **[API-SECURITY.md](.claude/rules/API-SECURITY.md)** - Developer API, webhooks, cron security
-- **[SITE-EDITOR.md](.claude/rules/SITE-EDITOR.md)** - Live site editor architecture and postMessage flow
 - **[I18N.md](.claude/rules/I18N.md)** - Internationalization, locales, RTL support
 - **[WORKFLOWS.md](.claude/rules/WORKFLOWS.md)** - Common implementation workflows with flow diagrams
 - **[SECURITY.md](.claude/rules/SECURITY.md)** - Security essentials and best practices
@@ -20,7 +19,6 @@
 
 ### Extended Documentation
 
-- **[docs/03-site-editor-architecture-audit.md](docs/03-site-editor-architecture-audit.md)** - Site editor refactoring audit and implementation tracking (Phases 1-4 complete)
 - **[docs/04-block-system-architecture.md](docs/04-block-system-architecture.md)** - Detailed block system architecture, current state, and Phase 6 roadmap
 
 ## Quick Start
@@ -31,7 +29,7 @@
 
 ## Project Overview
 
-Graphood is a Next.js 16 App Router multi-tenant SaaS marketplace where users own or join workspace tenants that publish systems. The platform includes subscriptions, developer APIs, billing integration (Kashier), and a live site editor with iframe-based preview.
+Graphood is a Next.js 16 App Router multi-tenant SaaS marketplace where users own or join workspace tenants that publish systems. The platform includes subscriptions, developer APIs, and billing integration (Kashier).
 
 ## Core Principle
 
