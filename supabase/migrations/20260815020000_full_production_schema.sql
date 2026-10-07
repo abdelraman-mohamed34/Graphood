@@ -1,4 +1,0 @@
--- Baseline marker only.
--- The production schema already exists in Supabase and this file was originally
--- a pg_dump context export containing USER-DEFINED placeholders, not executable SQL.
--- Keep this migration as a no-op so later migrations can be applied safely.

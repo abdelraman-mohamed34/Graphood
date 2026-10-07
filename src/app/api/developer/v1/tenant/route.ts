@@ -3,6 +3,10 @@ import { developerJson, developerJsonError } from "@/shared/lib/api/developer/re
 import { DeveloperApiErrorCodes } from "@/shared/lib/api/developer/errors";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantById } from "@/shared/lib/supabase/services/tenants/get-tenant-by-id.service";
+import {
+    getTenantSiteDraft,
+    getTenantSitePublishedById,
+} from "@/shared/lib/supabase/services/tenant-site.service";
 import { MOCK_TENANT } from "@/shared/lib/api/developer/sandbox";
 
 function toTenantPayload(tenant: {
@@ -62,26 +66,33 @@ function toTenantPayload(tenant: {
 export const GET = withDeveloperContext(
     async (context) => {
         if (context.mode === "sandbox") {
-            return developerJson({ tenant: toTenantPayload({
-                id: MOCK_TENANT.id,
-                system_id: null,
-                owner_id: null,
-                subscription_id: null,
-                name: MOCK_TENANT.name,
-                slug: MOCK_TENANT.slug,
-                subdomain: null,
-                status: MOCK_TENANT.status,
-                logo_url: MOCK_TENANT.branding.logoUrl,
-                primary_color: MOCK_TENANT.branding.primaryColor,
-                email: MOCK_TENANT.email ?? null,
-                phone: MOCK_TENANT.phone ?? null,
-                country: MOCK_TENANT.country ?? null,
-                city: MOCK_TENANT.city ?? null,
-                address: null,
-                timezone: MOCK_TENANT.timezone ?? "UTC",
-                created_at: null,
-                updated_at: null,
-            }) });
+            return developerJson({ tenant: {
+                ...toTenantPayload({
+                    id: MOCK_TENANT.id,
+                    system_id: null,
+                    owner_id: null,
+                    subscription_id: null,
+                    name: MOCK_TENANT.name,
+                    slug: MOCK_TENANT.slug,
+                    subdomain: null,
+                    status: MOCK_TENANT.status,
+                    logo_url: MOCK_TENANT.branding.logoUrl,
+                    primary_color: MOCK_TENANT.branding.primaryColor,
+                    email: MOCK_TENANT.email ?? null,
+                    phone: MOCK_TENANT.phone ?? null,
+                    country: MOCK_TENANT.country ?? null,
+                    city: MOCK_TENANT.city ?? null,
+                    address: null,
+                    timezone: MOCK_TENANT.timezone ?? "UTC",
+                    created_at: null,
+                    updated_at: null,
+                }),
+                site: {
+                    draft: null,
+                    published: null,
+                    hasPublishedSite: false,
+                },
+            } });
         }
 
         const supabase = await createAdminClient();
@@ -107,6 +118,23 @@ export const GET = withDeveloperContext(
             );
         }
 
-        return developerJson({ tenant: toTenantPayload(tenant) });
+        // Fetch tenant site data (draft + published)
+        const [draftContent, publishedContent] = await Promise.all([
+            getTenantSiteDraft(supabase, context.tenantId),
+            getTenantSitePublishedById(supabase, context.tenantId),
+        ]);
+
+        const tenantPayload = toTenantPayload(tenant);
+
+        return developerJson({
+            tenant: {
+                ...tenantPayload,
+                site: {
+                    draft: draftContent,
+                    published: publishedContent,
+                    hasPublishedSite: publishedContent !== null,
+                },
+            },
+        });
     }
 );
