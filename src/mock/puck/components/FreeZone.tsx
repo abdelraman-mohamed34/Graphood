@@ -1,3 +1,5 @@
+"use client";
+
 import { DropZone, type ComponentConfig } from "@puckeditor/core";
 import { FreeZoneProps } from "../types/puck.types";
 

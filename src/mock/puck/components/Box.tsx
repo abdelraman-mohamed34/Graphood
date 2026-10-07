@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef, useEffect } from "react";
 import type { ComponentConfig } from "@puckeditor/core";
 import { BoxProps, FreeZoneProps } from "../types/puck.types";

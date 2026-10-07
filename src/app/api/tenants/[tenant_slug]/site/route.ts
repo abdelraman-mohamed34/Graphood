@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
+import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantSitePublishedPage } from "@/shared/lib/supabase/services/tenant-site.service";
 
 /**
@@ -24,7 +24,12 @@ export async function GET(
             );
         }
 
-        const supabase = await createSupabaseServerClient();
+        // This is a public read endpoint for published storefront content.
+        // The regular server client is subject to the tenant-membership RLS
+        // policy, so unauthenticated storefront requests would always look
+        // like a missing page. The service-role client is safe here because
+        // the service only selects the requested, already-published page.
+        const supabase = createAdminClient();
         const publishedContent = await getTenantSitePublishedPage(
             supabase,
             tenant_slug,
