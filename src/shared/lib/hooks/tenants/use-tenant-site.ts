@@ -1,5 +1,6 @@
 "use client";
 
+import type { Data } from "@puckeditor/core";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
 import { getTenantSiteDraft } from "@/shared/lib/supabase/services/tenant-site.service";
@@ -36,7 +37,7 @@ export function useUpdateSiteDraft() {
             tenantSlug: string;
             locale: string;
             path?: string;
-            content: unknown;
+            content: Data;
         }) => {
             const result = await updateSiteDraftAction({ tenantSlug, locale, path, content });
             if (!result.success) throw new Error(result.message);
