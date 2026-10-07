@@ -16,6 +16,37 @@ import { toast } from "sonner";
 
 const plugins = [blocksPlugin(), outlinePlugin()];
 
+function dedupeItemIds(items: Data["content"], seenIds: Set<string>): Data["content"] {
+    return items.map((item) => {
+        const currentId = item.props?.id;
+        if (currentId && !seenIds.has(currentId)) {
+            seenIds.add(currentId);
+            return item;
+        }
+        const newId = `${item.type}-${crypto.randomUUID()}`;
+        seenIds.add(newId);
+        return { ...item, props: { ...item.props, id: newId } };
+    });
+}
+
+function sanitizePuckData(data: Data): Data {
+    const seenIds = new Set<string>();
+    const content = dedupeItemIds(
+        Array.isArray(data.content) ? data.content.filter(Boolean) : [],
+        seenIds,
+    );
+    const zones = data.zones
+        ? Object.fromEntries(
+              Object.entries(data.zones).map(([zoneId, items]) => [
+                  zoneId,
+                  dedupeItemIds(Array.isArray(items) ? items.filter(Boolean) : [], seenIds),
+              ]),
+          )
+        : undefined;
+
+    return { ...data, content, zones, root: data.root ?? {} };
+}
+
 export default function EditPage() {
     const params = useParams();
     const router = useRouter();
@@ -29,7 +60,7 @@ export default function EditPage() {
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
 
-    const initialData: Data = (draftContent as Data) || { content: [], root: {} };
+    const initialData: Data = sanitizePuckData((draftContent as Data) || { content: [], root: {} });
     const configWithDesignedComponents = withDynamicConfig(config, initialData);
 
     if (isLoading) {

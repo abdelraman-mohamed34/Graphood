@@ -58,7 +58,7 @@ export const Header: ComponentConfig<HeaderProps> = {
                     <nav className="hidden md:flex items-center gap-8">
                         {linksList.map((link, idx) => (
                             <a
-                                key={idx}
+                                key={`${link}-${idx}`}
                                 href="#"
                                 className="text-sm font-medium opacity-80 hover:opacity-100 hover:text-indigo-500 transition-colors"
                             >
