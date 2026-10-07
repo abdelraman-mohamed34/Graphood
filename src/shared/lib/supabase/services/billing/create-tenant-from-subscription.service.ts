@@ -1,4 +1,5 @@
 import { createAdminClient } from "../../admin";
+import { copySystemPagesToTenant } from "../tenant-site/copy-system-pages.service";
 
 export async function createTenantFromSubscription({
     subscriptionId,
@@ -66,6 +67,20 @@ export async function createTenantFromSubscription({
 
     if (tenantError) {
         throw tenantError;
+    }
+
+    // Copy system pages to tenant
+    try {
+        await copySystemPagesToTenant(
+            supabase,
+            subscription.system_id,
+            tenant.id,
+            subscription.profile_id,
+        );
+    } catch (pagesCopyError) {
+        console.error("Failed to copy system pages to tenant:", pagesCopyError);
+        // Don't fail provisioning if pages copy fails
+        // Pages can be synced later or created manually
     }
 
     return tenant;

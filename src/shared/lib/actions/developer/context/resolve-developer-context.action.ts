@@ -66,6 +66,11 @@ export async function resolveDeveloperContextAction(
         tenantId: tenant.id,
         tenantSlug: tenant.slug,
 
+        apiKey: {
+            id: apiKeyContext.id,
+            systemOwnerId: apiKeyContext.systemOwnerId,
+        },
+
         subscription: {
             plan: subscriptionCapabilities.planName,
             status: subscription.status ?? "EXPIRED",

@@ -4,8 +4,13 @@ import config from "@/mock/puck/puck.config";
 import type { Data } from "@puckeditor/core";
 import { Puck, blocksPlugin, outlinePlugin } from "@puckeditor/core";
 import { withDynamicConfig } from "@puckeditor/plugin-ai";
-import { useParams } from "next/navigation";
-import { useTenantSiteDraft, useUpdateSiteDraft, usePublishSite } from "@/shared/lib/hooks/tenants/use-tenant-site";
+import { useParams, useRouter } from "next/navigation";
+import {
+    useTenantSiteDraft,
+    useUpdateSiteDraft,
+    usePublishSite,
+    useTenantSitePages,
+} from "@/shared/lib/hooks/tenants/use-tenant-site";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
 
@@ -13,11 +18,14 @@ const plugins = [blocksPlugin(), outlinePlugin()];
 
 export default function EditPage() {
     const params = useParams();
+    const router = useRouter();
     const locale = useLocale();
     const tenantSlug = params.tenant_slug as string;
-    const path = Array.isArray(params.path) ? params.path.join("/") : (params.path as string) || "/";
+    const pathSegments = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
+    const currentPath = pathSegments.length > 0 ? `/${pathSegments.join("/")}` : "/";
 
-    const { data: draftContent, isLoading } = useTenantSiteDraft(tenantSlug);
+    const { data: draftContent, isLoading } = useTenantSiteDraft(tenantSlug, currentPath);
+    const { data: pages = [] } = useTenantSitePages(tenantSlug, locale);
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
 
@@ -33,22 +41,77 @@ export default function EditPage() {
     }
 
     const handlePublish = async (data: Data) => {
-        // Save draft first
-        await updateDraft.mutateAsync({ tenantSlug, locale, content: data });
-        // Then publish
-        await publishSite.mutateAsync({ tenantSlug, locale });
-        toast.success("Site published successfully");
+        try {
+            // Save draft first
+            await updateDraft.mutateAsync({ tenantSlug, locale, path: currentPath, content: data });
+            // Then publish
+            await publishSite.mutateAsync({ tenantSlug, locale, path: currentPath });
+            toast.success("Page published successfully");
+        } catch (error) {
+            toast.error("Failed to publish page");
+        }
+    };
+
+    const handlePageSwitch = (path: string) => {
+        const pathSegments = path === "/" ? [] : path.slice(1).split("/");
+        const newUrl = `/${locale}/${tenantSlug}/edit${path === "/" ? "" : `/${pathSegments.join("/")}`}`;
+        router.push(newUrl);
     };
 
     return (
-        <div className="puck-custom-theme h-screen w-full bg-slate-950 text-slate-100">
-            <Puck
-                plugins={plugins}
-                data={initialData}
-                config={configWithDesignedComponents}
-                headerPath={path}
-                onPublish={handlePublish}
-            />
+        <div className="puck-custom-theme flex h-screen w-full bg-slate-950 text-slate-100">
+            {/* Page Navigation Sidebar */}
+            <div className="w-64 border-r border-slate-800 bg-slate-900 p-4 overflow-y-auto">
+                <div className="mb-4">
+                    <h2 className="text-lg font-semibold text-slate-100 mb-2">Pages</h2>
+                    <p className="text-xs text-slate-400 mb-3">
+                        Switch between pages to edit their content
+                    </p>
+                </div>
+
+                <div className="space-y-1">
+                    {pages.length === 0 && (
+                        <div className="text-sm text-slate-400 p-3 bg-slate-800 rounded">
+                            No pages available. Pages are synced from the system.
+                        </div>
+                    )}
+                    {pages.map((page) => (
+                        <button
+                            key={page.path}
+                            onClick={() => handlePageSwitch(page.path)}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left text-sm transition-colors ${
+                                page.path === currentPath
+                                    ? "bg-blue-600 text-white"
+                                    : "hover:bg-slate-800 text-slate-300"
+                            }`}
+                        >
+                            <span className="flex-1 truncate">{page.path}</span>
+                            {page.published_at && (
+                                <span className="ml-2 text-xs opacity-60" title="Published">
+                                    ✓
+                                </span>
+                            )}
+                        </button>
+                    ))}
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-slate-800">
+                    <p className="text-xs text-slate-500">
+                        💡 Page structure is managed by the system developer. You can only edit content.
+                    </p>
+                </div>
+            </div>
+
+            {/* Puck Editor */}
+            <div className="flex-1">
+                <Puck
+                    plugins={plugins}
+                    data={initialData}
+                    config={configWithDesignedComponents}
+                    headerPath={currentPath}
+                    onPublish={handlePublish}
+                />
+            </div>
         </div>
     );
 }

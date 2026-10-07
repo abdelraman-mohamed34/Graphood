@@ -4,6 +4,11 @@ export interface DeveloperContext {
     tenantId: string;
     tenantSlug: string;
 
+    apiKey: {
+        id: string;
+        systemOwnerId: string;
+    };
+
     subscription: {
         plan: string;
         status: string;

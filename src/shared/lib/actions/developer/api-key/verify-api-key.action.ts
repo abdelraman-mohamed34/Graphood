@@ -34,6 +34,7 @@ export async function verifyApiKeyAction(
     return {
         id: record.id,
         systemId: record.system_id,
+        systemOwnerId: record.system_owner_id,
         name: record.name,
         isActive: record.is_active,
         expiresAt: record.expires_at,

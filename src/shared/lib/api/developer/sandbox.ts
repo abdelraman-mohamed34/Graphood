@@ -7,6 +7,10 @@ export const MOCK_DEVELOPER_CONTEXT: DeveloperContext = {
     systemId: "00000000-0000-4000-8000-000000000001",
     tenantId: "00000000-0000-4000-8000-000000000002",
     tenantSlug: "sandbox",
+    apiKey: {
+        id: "00000000-0000-4000-8000-000000000003",
+        systemOwnerId: "00000000-0000-4000-8000-000000000004",
+    },
     subscription: {
         plan: "Sandbox",
         status: "ACTIVE",

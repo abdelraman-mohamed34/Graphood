@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import { createAdminClient } from "../../admin";
+import { copySystemPagesToTenant } from "../tenant-site/copy-system-pages.service";
 
 const provisionOrderResultSchema = z.object({
     subscription_id: z.string().uuid(),
@@ -81,6 +82,14 @@ async function fallbackProvisionOrder(orderId: string) {
             }).select("id").single();
             if (inserted.error) throw inserted.error;
             tenantId = inserted.data.id;
+
+            // Copy system pages to tenant
+            try {
+                await copySystemPagesToTenant(admin, order.system_id, tenantId, order.profile_id);
+            } catch (pagesCopyError) {
+                console.error("Failed to copy system pages to tenant:", pagesCopyError);
+                // Don't fail provisioning if pages copy fails
+            }
         } else if (existingTenant.data?.subscription_id !== subscriptionId) {
             if (existingTenant.data?.subscription_id) {
                 const canceled = await admin

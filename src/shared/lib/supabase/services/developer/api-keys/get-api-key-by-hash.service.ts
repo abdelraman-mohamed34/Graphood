@@ -8,7 +8,7 @@ export async function getApiKeyByHash(
 
     const { data: record, error } = await supabase
         .from("developer_api_keys")
-        .select("id, system_id, name, is_active, expires_at")
+        .select("id, system_id, name, is_active, expires_at, systems!inner(owner_id)")
         .eq("key_hash", hash)
         .single();
 
@@ -20,5 +20,16 @@ export async function getApiKeyByHash(
         throw error;
     }
 
-    return record;
+    if (!record || !record.systems) {
+        return null;
+    }
+
+    return {
+        id: record.id,
+        system_id: record.system_id,
+        name: record.name,
+        is_active: record.is_active,
+        expires_at: record.expires_at,
+        system_owner_id: (record.systems as any).owner_id,
+    };
 }

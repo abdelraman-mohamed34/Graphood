@@ -1,7 +1,11 @@
 "use server";
 
 import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
-import { publishTenantSite, updateTenantSiteDraft } from "@/shared/lib/supabase/services/tenant-site.service";
+import {
+    publishTenantSitePage,
+    updateTenantSiteDraft,
+    getTenantSitePages,
+} from "@/shared/lib/supabase/services/tenant-site.service";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 
 import { requireMembership } from "../auth/requires/require-membership";
@@ -21,22 +25,25 @@ const siteContextSchema = z
     .object({
         tenantSlug: z.string().trim().toLowerCase().min(1).max(100),
         locale: z.enum(["ar", "en"]),
+        path: z.string().regex(/^\/[a-z0-9/_-]*$/).default("/"),
     })
     .strict();
 
 type UpdateSiteDraftProps = {
     tenantSlug: string;
     locale: string;
+    path?: string;
     content: z.input<typeof puckDataSchema>;
 };
 
 export async function updateSiteDraftAction({
     tenantSlug,
     locale,
+    path = "/",
     content,
 }: UpdateSiteDraftProps) {
     try {
-        const context = siteContextSchema.parse({ tenantSlug, locale });
+        const context = siteContextSchema.parse({ tenantSlug, locale, path });
         const parsed = puckDataSchema.safeParse(content);
 
         if (!parsed.success) {
@@ -78,7 +85,13 @@ export async function updateSiteDraftAction({
             };
         }
 
-        await updateTenantSiteDraft(createAdminClient(), membership.tenant_id, parsed.data, user.id);
+        await updateTenantSiteDraft(
+            createAdminClient(),
+            membership.tenant_id,
+            context.path,
+            parsed.data,
+            user.id,
+        );
 
         return {
             success: true,
@@ -96,11 +109,12 @@ export async function updateSiteDraftAction({
 type PublishSiteProps = {
     tenantSlug: string;
     locale: string;
+    path?: string;
 };
 
-export async function publishSiteAction({ tenantSlug, locale }: PublishSiteProps) {
+export async function publishSiteAction({ tenantSlug, locale, path = "/" }: PublishSiteProps) {
     try {
-        const context = siteContextSchema.parse({ tenantSlug, locale });
+        const context = siteContextSchema.parse({ tenantSlug, locale, path });
 
         const { user, supabase } = await requireUser(context.locale);
 
@@ -134,7 +148,7 @@ export async function publishSiteAction({ tenantSlug, locale }: PublishSiteProps
             };
         }
 
-        await publishTenantSite(createAdminClient(), membership.tenant_id, user.id);
+        await publishTenantSitePage(createAdminClient(), membership.tenant_id, context.path, user.id);
 
         return {
             success: true,
@@ -145,6 +159,63 @@ export async function publishSiteAction({ tenantSlug, locale }: PublishSiteProps
         return {
             success: false,
             message: "Failed to publish site. Please try again.",
+        };
+    }
+}
+
+type GetSitePagesProps = {
+    tenantSlug: string;
+    locale: string;
+};
+
+export async function getSitePagesAction({ tenantSlug, locale }: GetSitePagesProps) {
+    try {
+        const context = z
+            .object({
+                tenantSlug: z.string().trim().toLowerCase().min(1).max(100),
+                locale: z.enum(["ar", "en"]),
+            })
+            .parse({ tenantSlug, locale });
+
+        const { user, supabase } = await requireUser(context.locale);
+
+        const tenant = await getTenantBySlug(supabase, context.tenantSlug);
+
+        if (!tenant) {
+            return {
+                success: false,
+                message: "Tenant not found.",
+                data: [],
+            };
+        }
+
+        const membership = await requireMembership({
+            supabase,
+            tenantSlug: context.tenantSlug,
+            userId: user.id,
+            redirectTo: `/${locale}/workspaces`,
+        });
+
+        if (!hasPermission(membership, "tenant.manage")) {
+            return {
+                success: false,
+                message: "Unauthorized.",
+                data: [],
+            };
+        }
+
+        const pages = await getTenantSitePages(createAdminClient(), membership.tenant_id);
+
+        return {
+            success: true,
+            data: pages,
+        };
+    } catch (error) {
+        console.error("Get site pages error:", error);
+        return {
+            success: false,
+            message: "Failed to fetch pages.",
+            data: [],
         };
     }
 }

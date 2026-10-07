@@ -16,6 +16,10 @@ export const DeveloperApiErrorCodes = {
     INVALID_RESOURCE: "INVALID_RESOURCE",
     RESOURCE_ACCESS_DENIED: "RESOURCE_ACCESS_DENIED",
 
+    VALIDATION_ERROR: "VALIDATION_ERROR",
+    FORBIDDEN: "FORBIDDEN",
+    INTERNAL_ERROR: "INTERNAL_ERROR",
+
     UNKNOWN_ERROR: "UNKNOWN_ERROR",
 } as const;
 
@@ -48,11 +52,16 @@ export function getDeveloperApiStatusCode(
         case DeveloperApiErrorCodes.TENANT_NOT_ALLOWED:
         case DeveloperApiErrorCodes.RESOURCE_ACCESS_DENIED:
         case DeveloperApiErrorCodes.SUBSCRIPTION_INACTIVE:
+        case DeveloperApiErrorCodes.FORBIDDEN:
             return 403;
 
         case DeveloperApiErrorCodes.TENANT_SLUG_REQUIRED:
         case DeveloperApiErrorCodes.INVALID_RESOURCE:
+        case DeveloperApiErrorCodes.VALIDATION_ERROR:
             return 400;
+
+        case DeveloperApiErrorCodes.INTERNAL_ERROR:
+            return 500;
 
         default:
             return 500;
