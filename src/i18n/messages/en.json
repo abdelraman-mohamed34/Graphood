@@ -1030,6 +1030,7 @@
             "notifications": "Notifications",
             "logout": "Log out",
             "quickview": "Quick view",
+            "editor": "editor",
             "subscription": "Subscription",
             "members": "Members",
             "settings": "Settings",

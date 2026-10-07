@@ -13,16 +13,9 @@ export default async function DashboardLayout({
 }: DashboardLayoutProps) {
     // Return children without sidebar or any wrapper
     return (
-        <SidebarProvider
-            style={
-                {
-                    "--sidebar-width": "calc(var(--spacing) * 72)",
-                    "--header-height": "calc(var(--spacing) * 12)",
-                } as React.CSSProperties
-            }
-        >
-            {children}
+        <SidebarProvider>
             <AppSidebar variant="inset" />
+            {children}
         </SidebarProvider>
     )
 }

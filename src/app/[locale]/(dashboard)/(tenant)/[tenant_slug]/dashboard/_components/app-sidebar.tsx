@@ -28,6 +28,7 @@ import { Link } from "@/i18n/navigation"
 import { brandConfig } from "@/shared/config/brand-config"
 import { useTranslations } from "next-intl"
 import { useParams } from "next/navigation"
+import { SquarePen } from "lucide-react"
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
@@ -35,10 +36,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const t = useTranslations("dashboard.sidebar")
     const { tenant_slug: tenantSlug } = useParams<{ tenant_slug: string }>()
     const navMain = [
-        { title: t("quickview"), url: "quickview", icon: IconListDetails },
-        { title: t("subscription"), url: "subscription", icon: IconPill },
-        { title: t("members"), url: "members", icon: IconUsers },
-        { title: t("settings"), url: "settings", icon: IconSettings },
+        { title: t("quickview"), url: "dashboard/quickview", icon: IconListDetails },
+        { title: t("subscription"), url: "dashboard/subscription", icon: IconPill },
+        { title: t("members"), url: "dashboard/members", icon: IconUsers },
+        { title: t("settings"), url: "dashboard/settings", icon: IconSettings },
+        { title: t("editor"), url: "edit", icon: SquarePen },
     ]
     const navSecondary = [
         { title: t("settings"), url: "/settings/profile", icon: IconSettings },
