@@ -8,6 +8,7 @@ import {
     updateSiteDraftAction,
     publishSiteAction,
     getSitePagesAction,
+    getTenantEditorConfigAction,
 } from "@/shared/lib/actions/tenant-site.action";
 import { createClient } from "@/shared/lib/supabase/client";
 
@@ -87,5 +88,18 @@ export function useTenantSitePages(tenantSlug: string, locale: string) {
             if (!result.success) throw new Error(result.message);
             return result.data;
         },
+    });
+}
+
+export function useTenantEditorConfig(tenantSlug: string, locale: string) {
+    return useQuery({
+        queryKey: ["tenant-editor-config", tenantSlug],
+        queryFn: async () => {
+            const result = await getTenantEditorConfigAction({ tenantSlug, locale });
+            if (!result.success || !result.data) throw new Error(result.message);
+            return result.data;
+        },
+        enabled: Boolean(tenantSlug && locale),
+        staleTime: 5 * 60 * 1000,
     });
 }

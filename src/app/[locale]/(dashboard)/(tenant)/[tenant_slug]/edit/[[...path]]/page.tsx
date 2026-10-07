@@ -1,6 +1,6 @@
 "use client";
 
-import config from "@/mock/puck/puck.config";
+import { buildPuckConfig } from "@/mock/puck/puck.config";
 import type { Data } from "@puckeditor/core";
 import { Puck, blocksPlugin, outlinePlugin } from "@puckeditor/core";
 import { withDynamicConfig } from "@puckeditor/plugin-ai";
@@ -10,6 +10,7 @@ import {
     useUpdateSiteDraft,
     usePublishSite,
     useTenantSitePages,
+    useTenantEditorConfig,
 } from "@/shared/lib/hooks/tenants/use-tenant-site";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
@@ -57,13 +58,14 @@ export default function EditPage() {
 
     const { data: draftContent, isLoading } = useTenantSiteDraft(tenantSlug, currentPath);
     const { data: pages = [] } = useTenantSitePages(tenantSlug, locale);
+    const { data: editorConfig, isLoading: isEditorConfigLoading } = useTenantEditorConfig(tenantSlug, locale);
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
 
     const initialData: Data = sanitizePuckData((draftContent as Data) || { content: [], root: {} });
-    const configWithDesignedComponents = withDynamicConfig(config, initialData);
+    const configWithDesignedComponents = withDynamicConfig(buildPuckConfig(editorConfig), initialData);
 
-    if (isLoading) {
+    if (isLoading || isEditorConfigLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center text-slate-100">
                 Loading editor...

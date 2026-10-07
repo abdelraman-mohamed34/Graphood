@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import type { ComponentConfig } from "@puckeditor/core";
-import { BoxProps, FreeZoneProps } from "../types/puck.types";
+import { BoxProps } from "../types/puck.types";
 
 const ResizableBox = ({
     title,

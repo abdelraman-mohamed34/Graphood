@@ -47,6 +47,9 @@ export type ConfigProps = {
     FreeZone: FreeZoneProps;
     Box: BoxProps;
     Grid: GridProps;
+    Hero: import("../components/ExternalBlocks").HeroProps;
+    TextSection: import("../components/ExternalBlocks").TextSectionProps;
+    FeatureGrid: import("../components/ExternalBlocks").FeatureGridProps;
 };
 
 export type Product = {

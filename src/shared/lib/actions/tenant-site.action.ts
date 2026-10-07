@@ -6,6 +6,7 @@ import {
     updateTenantSiteDraft,
     getTenantSitePages,
 } from "@/shared/lib/supabase/services/tenant-site.service";
+import { getSystemEditorConfig } from "@/shared/lib/supabase/services/systems/system-editor-config.service";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 
 import { requireMembership } from "../auth/requires/require-membership";
@@ -217,5 +218,48 @@ export async function getSitePagesAction({ tenantSlug, locale }: GetSitePagesPro
             message: "Failed to fetch pages.",
             data: [],
         };
+    }
+}
+
+type GetTenantEditorConfigProps = {
+    tenantSlug: string;
+    locale: string;
+};
+
+export async function getTenantEditorConfigAction({
+    tenantSlug,
+    locale,
+}: GetTenantEditorConfigProps) {
+    try {
+        const context = z
+            .object({
+                tenantSlug: z.string().trim().toLowerCase().min(1).max(100),
+                locale: z.enum(["ar", "en"]),
+            })
+            .parse({ tenantSlug, locale });
+
+        const { user, supabase } = await requireUser(context.locale);
+        const tenant = await getTenantBySlug(supabase, context.tenantSlug);
+
+        if (!tenant) {
+            return { success: false, message: "Tenant not found.", data: null };
+        }
+
+        const membership = await requireMembership({
+            supabase,
+            tenantSlug: context.tenantSlug,
+            userId: user.id,
+            redirectTo: `/${locale}/workspaces`,
+        });
+
+        if (tenant.id !== membership.tenant_id || !hasPermission(membership, "dashboard.read")) {
+            return { success: false, message: "Unauthorized.", data: null };
+        }
+
+        const config = await getSystemEditorConfig(createAdminClient(), tenant.system_id);
+        return { success: true, data: config };
+    } catch (error) {
+        console.error("Get tenant editor config error:", error);
+        return { success: false, message: "Failed to fetch editor config.", data: null };
     }
 }

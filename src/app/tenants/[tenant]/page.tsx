@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
 import { getTenantSitePublishedPage } from "@/shared/lib/supabase/services/tenant-site.service";
@@ -61,12 +62,12 @@ export default async function TenantSiteRoute({ params }: TenantSiteRouteProps) 
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">Content Not Found</h1>
           <p className="text-gray-600 mb-6">No published content found for this tenant</p>
-          <a
+          <Link
             href="/"
             className="inline-block px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
           >
             Go Back
-          </a>
+          </Link>
         </div>
       </main>
     );
