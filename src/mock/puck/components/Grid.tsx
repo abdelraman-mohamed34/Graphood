@@ -1,6 +1,5 @@
 import type { ComponentConfig } from "@puckeditor/core";
-import { Product } from "../types/puck.types";
-import { GridProps } from "@react-three/drei";
+import { Product, GridProps } from "../types/puck.types";
 
 const mockProducts: Product[] = [
     { id: "1", title: "حذاء رياضي مريح", price: "150 EGP" },
