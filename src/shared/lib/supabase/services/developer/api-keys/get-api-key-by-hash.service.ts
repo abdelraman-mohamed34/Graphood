@@ -30,6 +30,6 @@ export async function getApiKeyByHash(
         name: record.name,
         is_active: record.is_active,
         expires_at: record.expires_at,
-        system_owner_id: (record.systems as any).owner_id,
+        system_owner_id: (record.systems as { owner_id: string }).owner_id,
     };
 }

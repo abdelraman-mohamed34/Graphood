@@ -50,8 +50,6 @@ export function withSystemOwnerContext(handler: SystemOwnerHandler) {
 
             const supabase = createAdminClient();
 
-            const supabase = createAdminClient();
-
             // Verify system exists and belongs to owner
             const { data: systemData, error: systemError } = await supabase
                 .from("systems")

@@ -36,7 +36,7 @@ export function useUpdateSiteDraft() {
             tenantSlug: string;
             locale: string;
             path?: string;
-            content: any;
+            content: unknown;
         }) => {
             const result = await updateSiteDraftAction({ tenantSlug, locale, path, content });
             if (!result.success) throw new Error(result.message);

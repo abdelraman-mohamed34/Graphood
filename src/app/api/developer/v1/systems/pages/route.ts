@@ -66,7 +66,7 @@ export const PUT = withDeveloperContext(async (context, request) => {
         if (!parsed.success) {
             return developerJsonError(
                 DeveloperApiErrorCodes.VALIDATION_ERROR,
-                `Invalid pages structure: ${parsed.error.issues.map((e: any) => e.message).join(", ")}`,
+                `Invalid pages structure: ${parsed.error.issues.map((e) => e.message).join(", ")}`,
                 400
             );
         }
