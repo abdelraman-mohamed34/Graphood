@@ -49,11 +49,12 @@ export async function copySystemPagesToTenant(
         return;
     }
 
-    // Insert all pages
+    // Insert all pages with both draft and published content
     const pagesToInsert = pagesStructure.map((page) => ({
         tenant_id: tenantId,
         path: page.path,
         draft_content: page.defaultContent,
+        published_content: page.defaultContent, // Auto-publish default content
         updated_by: createdBy,
     }));
 
