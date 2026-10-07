@@ -1,6 +1,15 @@
 -- Migration: Move from single-tenant site to multi-page architecture
 -- This allows each tenant to have multiple editable pages
 
+-- Create function to automatically update updated_at column
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 -- Create new tenant_site_pages table
 CREATE TABLE public.tenant_site_pages (
   id uuid NOT NULL DEFAULT gen_random_uuid(),

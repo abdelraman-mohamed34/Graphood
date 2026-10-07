@@ -32,6 +32,9 @@ const ERROR_MESSAGES: Record<DeveloperApiErrorCode, string> = {
     [DeveloperApiErrorCodes.RESOURCE_NOT_FOUND]: "Resource not found",
     [DeveloperApiErrorCodes.INVALID_RESOURCE]: "The resource is invalid",
     [DeveloperApiErrorCodes.RESOURCE_ACCESS_DENIED]: "Access to this resource is denied",
+    [DeveloperApiErrorCodes.VALIDATION_ERROR]: "Validation error",
+    [DeveloperApiErrorCodes.FORBIDDEN]: "Forbidden",
+    [DeveloperApiErrorCodes.INTERNAL_ERROR]: "Internal server error",
     [DeveloperApiErrorCodes.UNKNOWN_ERROR]: "Developer API request failed",
 };
 
