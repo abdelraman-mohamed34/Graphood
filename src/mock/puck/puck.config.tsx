@@ -1,19 +1,24 @@
 import type { Config } from "@puckeditor/core";
-import type { ConfigProps } from "./types/puck.types";
 import type { SystemEditorConfig } from "@/shared/lib/schemas/system-editor.schema";
 
-import { Header, HeadingBlock, FreeZone, Box, Grid, Hero, TextSection, FeatureGrid } from "./components";
+import { Header, HeadingBlock, FreeZone, Box, Grid } from "./components";
 
-export const config: Config<ConfigProps> = {
+/**
+ * Trusted renderers compiled into Graphood. The database only provides the
+ * serializable manifest (fields/defaults); it can never provide executable
+ * React code. Keep this registry limited to the current tenant site contract.
+ */
+const trustedComponents = {
+  Header,
+  HeadingBlock,
+  FreeZone,
+  Box,
+  Grid,
+};
+
+export const config: Config = {
   components: {
-    Header,
-    HeadingBlock,
-    FreeZone,
-    Box,
-    Grid,
-    Hero,
-    TextSection,
-    FeatureGrid,
+    ...trustedComponents,
   },
 };
 
@@ -22,13 +27,10 @@ export const config: Config<ConfigProps> = {
  * trusted renderers are available and can override serializable field/default
  * metadata; it never supplies executable code from the database.
  */
-export function buildPuckConfig(editorConfig?: SystemEditorConfig): Config<ConfigProps> {
-    if (editorConfig === undefined) {
-        return config;
-    }
+export function buildPuckConfig(editorConfig: SystemEditorConfig): Config {
     const componentManifest = editorConfig.components;
 
-    const baseComponents = config.components as Record<string, Record<string, unknown>>;
+    const baseComponents = trustedComponents as unknown as Record<string, Record<string, unknown>>;
     const components = Object.fromEntries(
         Object.entries(componentManifest)
             .map(([name, manifest]) => {
@@ -37,8 +39,10 @@ export function buildPuckConfig(editorConfig?: SystemEditorConfig): Config<Confi
 
                 return [name, {
                     ...base,
-                    ...(manifest.fields ? { fields: manifest.fields } : {}),
-                    ...(manifest.defaultProps
+                    ...(manifest.label ? { label: manifest.label } : {}),
+                    ...(manifest.category ? { category: manifest.category } : {}),
+                    ...(Object.keys(manifest.fields).length > 0 ? { fields: manifest.fields } : {}),
+                    ...(Object.keys(manifest.defaultProps).length > 0
                         ? { defaultProps: { ...(base.defaultProps as object), ...manifest.defaultProps } }
                         : {}),
                 }];
@@ -46,7 +50,7 @@ export function buildPuckConfig(editorConfig?: SystemEditorConfig): Config<Confi
             .filter((entry): entry is [string, Record<string, unknown>] => Boolean(entry)),
     );
 
-    return { ...config, components } as Config<ConfigProps>;
+    return { ...config, components } as Config;
 }
 
 export default config;

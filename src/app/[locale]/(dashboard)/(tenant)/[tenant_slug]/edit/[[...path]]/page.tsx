@@ -30,17 +30,24 @@ function dedupeItemIds(items: Data["content"], seenIds: Set<string>): Data["cont
     });
 }
 
-function sanitizePuckData(data: Data): Data {
+function sanitizePuckData(data: Data, allowedTypes?: ReadonlySet<string>): Data {
     const seenIds = new Set<string>();
     const content = dedupeItemIds(
-        Array.isArray(data.content) ? data.content.filter(Boolean) : [],
+        Array.isArray(data.content)
+            ? data.content.filter((item) => Boolean(item) && (!allowedTypes || allowedTypes.has(item.type)))
+            : [],
         seenIds,
     );
     const zones = data.zones
         ? Object.fromEntries(
               Object.entries(data.zones).map(([zoneId, items]) => [
                   zoneId,
-                  dedupeItemIds(Array.isArray(items) ? items.filter(Boolean) : [], seenIds),
+                  dedupeItemIds(
+                      Array.isArray(items)
+                          ? items.filter((item) => Boolean(item) && (!allowedTypes || allowedTypes.has(item.type)))
+                          : [],
+                      seenIds,
+                  ),
               ]),
           )
         : undefined;
@@ -62,13 +69,33 @@ export default function EditPage() {
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
 
-    const initialData: Data = sanitizePuckData((draftContent as Data) || { content: [], root: {} });
-    const configWithDesignedComponents = withDynamicConfig(buildPuckConfig(editorConfig), initialData);
+    const systemConfig = editorConfig ? buildPuckConfig(editorConfig) : null;
+    const allowedTypes = systemConfig ? new Set(Object.keys(systemConfig.components)) : undefined;
+    const initialData: Data = sanitizePuckData(
+        (draftContent as Data) || { content: [], root: {} },
+        allowedTypes,
+    );
+    const configWithDesignedComponents = systemConfig
+        ? withDynamicConfig(systemConfig, initialData)
+        : null;
 
     if (isLoading || isEditorConfigLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center text-slate-100">
                 Loading editor...
+            </div>
+        );
+    }
+
+    if (!editorConfig || Object.keys(editorConfig.components).length === 0 || !configWithDesignedComponents) {
+        return (
+            <div className="flex h-screen w-full items-center justify-center bg-slate-950 p-6 text-center text-slate-100">
+                <div className="max-w-lg space-y-3">
+                    <h1 className="text-xl font-semibold">Editor configuration is unavailable</h1>
+                    <p className="text-sm text-slate-300">
+                        This system has no valid editor blocks registered. Register the system editor configuration, then reload this page.
+                    </p>
+                </div>
             </div>
         );
     }
