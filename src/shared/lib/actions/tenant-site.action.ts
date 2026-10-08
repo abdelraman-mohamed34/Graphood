@@ -7,6 +7,7 @@ import {
     getTenantSitePages,
 } from "@/shared/lib/supabase/services/tenant-site.service";
 import { getSystemEditorConfig } from "@/shared/lib/supabase/services/systems/system-editor-config.service";
+import { getSystemEditorBundleSignedUrl } from "@/shared/lib/supabase/services/storage/system-editor-bundle.service";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 
 import { requireMembership } from "../auth/requires/require-membership";
@@ -256,8 +257,48 @@ export async function getTenantEditorConfigAction({
             return { success: false, message: "Unauthorized.", data: null };
         }
 
-        const config = await getSystemEditorConfig(createAdminClient(), tenant.system_id);
-        return { success: true, data: config };
+        const admin = createAdminClient();
+        const config = await getSystemEditorConfig(admin, tenant.system_id);
+        const { data: system, error: systemError } = await admin
+            .from("systems")
+            .select("base_launch_url")
+            .eq("id", tenant.system_id)
+            .single();
+
+        if (systemError) throw systemError;
+
+        let previewUrl: string | null = null;
+        if (system?.base_launch_url) {
+            const target = new URL(system.base_launch_url);
+            target.pathname = "/site-editor-test/preview";
+            target.search = `?tenantSlug=${encodeURIComponent(context.tenantSlug)}`;
+            previewUrl = target.toString();
+        }
+
+        // Storage paths are intentionally kept private in the manifest. Resolve
+        // the trusted bundle to a short-lived signed URL only for the authorized
+        // tenant editor request; never expose the service-role client or bucket
+        // credentials to the browser.
+        let clientConfig: typeof config = config;
+        if (config.editorBundle) {
+            try {
+                const signedBundle = await getSystemEditorBundleSignedUrl(admin, tenant.system_id);
+                clientConfig = {
+                    ...config,
+                    editorBundle: {
+                        ...config.editorBundle,
+                        bundleUrl: signedBundle.url,
+                        cssUrls: signedBundle.cssUrls,
+                    },
+                } as typeof config;
+            } catch (error) {
+                // A missing/expired bundle should leave the manifest editor
+                // usable. The client will fall back when no bundle URL exists.
+                console.warn("Tenant editor bundle URL unavailable:", error);
+            }
+        }
+
+        return { success: true, data: clientConfig, previewUrl };
     } catch (error) {
         console.error("Get tenant editor config error:", error);
         return { success: false, message: "Failed to fetch editor config.", data: null };

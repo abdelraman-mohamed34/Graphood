@@ -3,8 +3,6 @@ import Link from "next/link";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
 import { getTenantSitePublishedPage } from "@/shared/lib/supabase/services/tenant-site.service";
-import { Render } from "@puckeditor/core";
-import config from "@/mock/puck/puck.config";
 
 /**
  * First-party published storefront for a tenant host.
@@ -73,5 +71,11 @@ export default async function TenantSiteRoute({ params }: TenantSiteRouteProps) 
     );
   }
 
-  return <Render config={config} data={publishedContent} />;
+  // Published storefront rendering belongs to the tenant's system deployment.
+  // Graphood only owns the editor shell and does not render system components.
+  return (
+    <main className="min-h-screen p-12 text-sm">
+      Published content is available for the configured system renderer.
+    </main>
+  );
 }

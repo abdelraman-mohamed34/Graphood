@@ -1,56 +1,44 @@
-import type { Config } from "@puckeditor/core";
-import type { SystemEditorConfig } from "@/shared/lib/schemas/system-editor.schema";
-
-import { Header, HeadingBlock, FreeZone, Box, Grid } from "./components";
+import { DropZone, type Config, type ComponentConfig, type Field } from "@puckeditor/core";
+import type { SystemEditorConfig, SystemEditorComponent } from "@/shared/lib/schemas/system-editor.schema";
 
 /**
- * Trusted renderers compiled into Graphood. The database only provides the
- * serializable manifest (fields/defaults); it can never provide executable
- * React code. Keep this registry limited to the current tenant site contract.
+ * Graphood owns only the editor shell. This factory creates Puck metadata from
+ * the system manifest; it contains no system component renderers or content.
  */
-const trustedComponents = {
-  Header,
-  HeadingBlock,
-  FreeZone,
-  Box,
-  Grid,
-};
-
-export const config: Config = {
-  components: {
-    ...trustedComponents,
-  },
-};
-
-/**
- * Build the editor config for a specific system. The manifest controls which
- * trusted renderers are available and can override serializable field/default
- * metadata; it never supplies executable code from the database.
- */
-export function buildPuckConfig(editorConfig: SystemEditorConfig): Config {
-    const componentManifest = editorConfig.components;
-
-    const baseComponents = trustedComponents as unknown as Record<string, Record<string, unknown>>;
-    const components = Object.fromEntries(
-        Object.entries(componentManifest)
-            .map(([name, manifest]) => {
-                const base = baseComponents[name];
-                if (!base) return null;
-
-                return [name, {
-                    ...base,
-                    ...(manifest.label ? { label: manifest.label } : {}),
-                    ...(manifest.category ? { category: manifest.category } : {}),
-                    ...(Object.keys(manifest.fields).length > 0 ? { fields: manifest.fields } : {}),
-                    ...(Object.keys(manifest.defaultProps).length > 0
-                        ? { defaultProps: { ...(base.defaultProps as object), ...manifest.defaultProps } }
-                        : {}),
-                }];
-            })
-            .filter((entry): entry is [string, Record<string, unknown>] => Boolean(entry)),
-    );
-
-    return { ...config, components } as Config;
+function createManifestRenderer(name: string, zones: string[]): ComponentConfig<Record<string, unknown>> {
+    return {
+        fields: {},
+        defaultProps: {},
+        render: () => (
+            <div className="min-h-16 rounded border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
+                {name}
+                {zones.map((zone) => <DropZone key={zone} zone={zone} />)}
+            </div>
+        ),
+    };
 }
 
-export default config;
+function createComponentConfig(
+    name: string,
+    manifest: SystemEditorComponent,
+): ComponentConfig<Record<string, unknown>> {
+    const fields = manifest.fields as Record<string, Field>;
+    const component = createManifestRenderer(name, manifest.zones);
+    return {
+        ...component,
+        label: manifest.label ?? name,
+        fields,
+        defaultProps: manifest.defaultProps,
+    };
+}
+
+export function buildPuckConfig(editorConfig: SystemEditorConfig): Config {
+    const components = Object.fromEntries(
+        Object.entries(editorConfig.components).map(([name, manifest]) => [
+            name,
+            createComponentConfig(name, manifest),
+        ]),
+    );
+
+    return { components };
+}

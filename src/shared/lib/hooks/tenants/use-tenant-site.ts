@@ -97,7 +97,7 @@ export function useTenantEditorConfig(tenantSlug: string, locale: string) {
         queryFn: async () => {
             const result = await getTenantEditorConfigAction({ tenantSlug, locale });
             if (!result.success || !result.data) throw new Error(result.message);
-            return result.data;
+            return { ...result.data, previewUrl: result.previewUrl ?? null };
         },
         enabled: Boolean(tenantSlug && locale),
         staleTime: 5 * 60 * 1000,

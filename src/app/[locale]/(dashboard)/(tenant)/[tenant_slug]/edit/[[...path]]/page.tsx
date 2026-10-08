@@ -2,9 +2,10 @@
 
 import { buildPuckConfig } from "@/mock/puck/puck.config";
 import type { Data } from "@puckeditor/core";
-import { Puck, blocksPlugin, outlinePlugin } from "@puckeditor/core";
+import { Puck, blocksPlugin, outlinePlugin, type Config } from "@puckeditor/core";
 import { withDynamicConfig } from "@puckeditor/plugin-ai";
 import { useParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     useTenantSiteDraft,
     useUpdateSiteDraft,
@@ -14,6 +15,10 @@ import {
 } from "@/shared/lib/hooks/tenants/use-tenant-site";
 import { useLocale } from "next-intl";
 import { toast } from "sonner";
+import {
+    getEditorBundleDescriptor,
+    loadEditorBundle,
+} from "@/shared/lib/editor/load-editor-bundle";
 
 const plugins = [blocksPlugin(), outlinePlugin()];
 
@@ -40,16 +45,16 @@ function sanitizePuckData(data: Data, allowedTypes?: ReadonlySet<string>): Data 
     );
     const zones = data.zones
         ? Object.fromEntries(
-              Object.entries(data.zones).map(([zoneId, items]) => [
-                  zoneId,
-                  dedupeItemIds(
-                      Array.isArray(items)
-                          ? items.filter((item) => Boolean(item) && (!allowedTypes || allowedTypes.has(item.type)))
-                          : [],
-                      seenIds,
-                  ),
-              ]),
-          )
+            Object.entries(data.zones).map(([zoneId, items]) => [
+                zoneId,
+                dedupeItemIds(
+                    Array.isArray(items)
+                        ? items.filter((item) => Boolean(item) && (!allowedTypes || allowedTypes.has(item.type)))
+                        : [],
+                    seenIds,
+                ),
+            ]),
+        )
         : undefined;
 
     return { ...data, content, zones, root: data.root ?? {} };
@@ -68,8 +73,57 @@ export default function EditPage() {
     const { data: editorConfig, isLoading: isEditorConfigLoading } = useTenantEditorConfig(tenantSlug, locale);
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
+    const previewRef = useRef<HTMLIFrameElement>(null);
+    const [loadedBundle, setLoadedBundle] = useState<{
+        key: string;
+        config: Config | null;
+    } | null>(null);
 
-    const systemConfig = editorConfig ? buildPuckConfig(editorConfig) : null;
+    const bundleDescriptor = useMemo(
+        () => getEditorBundleDescriptor(editorConfig),
+        [editorConfig],
+    );
+    const bundleKey = bundleDescriptor
+        ? [
+            bundleDescriptor.bundleUrl,
+            bundleDescriptor.url,
+            bundleDescriptor.storagePath,
+            bundleDescriptor.kind,
+            bundleDescriptor.globalName,
+            bundleDescriptor.version,
+            bundleDescriptor.integrity,
+            bundleDescriptor.integrityHash,
+            bundleDescriptor.editorApiVersion,
+            bundleDescriptor.puckVersion,
+        ].join("|")
+        : null;
+
+    useEffect(() => {
+        let cancelled = false;
+
+        if (!bundleDescriptor) {
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        void loadEditorBundle(bundleDescriptor).then((remote) => {
+            if (cancelled) return;
+            setLoadedBundle({ key: bundleKey ?? "", config: remote?.config ?? null });
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [bundleKey, bundleDescriptor]);
+
+    const remoteConfig = loadedBundle?.key === bundleKey ? loadedBundle.config : null;
+    const isBundleLoading = Boolean(bundleDescriptor && loadedBundle?.key !== bundleKey);
+    const bundleLoadFailed = Boolean(bundleDescriptor && loadedBundle?.key === bundleKey && !remoteConfig);
+
+    const systemConfig = editorConfig
+        ? (remoteConfig ?? buildPuckConfig(editorConfig))
+        : null;
     const allowedTypes = systemConfig ? new Set(Object.keys(systemConfig.components)) : undefined;
     const initialData: Data = sanitizePuckData(
         (draftContent as Data) || { content: [], root: {} },
@@ -79,7 +133,25 @@ export default function EditPage() {
         ? withDynamicConfig(systemConfig, initialData)
         : null;
 
-    if (isLoading || isEditorConfigLoading) {
+    const previewUrl = editorConfig?.previewUrl ?? null;
+    const previewOrigin = previewUrl ? new URL(previewUrl).origin : null;
+
+    const sendPreviewUpdate = (data: Data) => {
+        if (!previewOrigin || !previewRef.current?.contentWindow) return;
+        previewRef.current.contentWindow.postMessage(
+            { type: "PUCK_PREVIEW_UPDATE", data },
+            previewOrigin,
+        );
+    };
+
+    useEffect(() => {
+        sendPreviewUpdate(initialData);
+        // The iframe is intentionally the system-owned renderer. Graphood only
+        // sends the serializable Puck document to it.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [previewOrigin, currentPath]);
+
+    if (isLoading || isEditorConfigLoading || isBundleLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center text-slate-100">
                 Loading editor...
@@ -107,7 +179,7 @@ export default function EditPage() {
             // Then publish
             await publishSite.mutateAsync({ tenantSlug, locale, path: currentPath });
             toast.success("Page published successfully");
-        } catch (error) {
+        } catch {
             toast.error("Failed to publish page");
         }
     };
@@ -129,6 +201,12 @@ export default function EditPage() {
                     </p>
                 </div>
 
+                {bundleLoadFailed && (
+                    <div className="mb-4 rounded border border-amber-700/60 bg-amber-950/40 p-3 text-xs text-amber-200">
+                        The system editor bundle could not be loaded. Using the manifest editor instead.
+                    </div>
+                )}
+
                 <div className="space-y-1">
                     {pages.length === 0 && (
                         <div className="text-sm text-slate-400 p-3 bg-slate-800 rounded">
@@ -139,11 +217,10 @@ export default function EditPage() {
                         <button
                             key={page.path}
                             onClick={() => handlePageSwitch(page.path)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left text-sm transition-colors ${
-                                page.path === currentPath
-                                    ? "bg-blue-600 text-white"
-                                    : "hover:bg-slate-800 text-slate-300"
-                            }`}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left text-sm transition-colors ${page.path === currentPath
+                                ? "bg-blue-600 text-white"
+                                : "hover:bg-slate-800 text-slate-300"
+                                }`}
                         >
                             <span className="flex-1 truncate">{page.path}</span>
                             {page.published_at && (
@@ -169,9 +246,24 @@ export default function EditPage() {
                     data={initialData}
                     config={configWithDesignedComponents}
                     headerPath={currentPath}
+                    onChange={sendPreviewUpdate}
                     onPublish={handlePublish}
                 />
             </div>
+            {previewUrl ? (
+                <aside className="hidden w-[42%] min-w-[360px] border-l border-slate-800 bg-white lg:block">
+                    <div className="flex h-10 items-center border-b border-slate-200 px-4 text-sm font-medium text-slate-700">
+                        Live preview
+                    </div>
+                    <iframe
+                        ref={previewRef}
+                        title="System live preview"
+                        src={previewUrl}
+                        className="h-[calc(100%-2.5rem)] w-full border-0"
+                        onLoad={() => sendPreviewUpdate(initialData)}
+                    />
+                </aside>
+            ) : null}
         </div>
     );
 }
