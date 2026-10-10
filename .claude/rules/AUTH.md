@@ -3,6 +3,7 @@
 ## Session Management
 
 - `src/proxy.ts`: Locale routing, session refresh, redirects, developer API CORS
+- OAuth/password callback routes establish the session and synchronize the user profile.
 
 ## Server Boundaries
 
@@ -15,6 +16,7 @@
 1. Call `requireMembership(tenantSlug)` to verify membership
 2. Use `hasPermission` or `usePermission` to check specific permissions
 3. Enforce explicit `tenant_id` scopes in all multi-tenant contexts
+4. Tenant layouts must verify `dashboard.read` before rendering protected workspace UI
 
 ## Role Hierarchy
 
@@ -26,6 +28,8 @@
 - `MEMBER`: Basic tenant access
 
 See `rolePermissions` for detailed permission matrix.
+
+Membership permission arrays are additive overrides; they do not replace server-side role and tenant checks.
 
 ## Subscription Checks
 

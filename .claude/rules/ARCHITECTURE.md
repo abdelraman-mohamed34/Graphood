@@ -13,6 +13,7 @@ Client → Hook → Action → Service → Supabase
 - **Client:** React components render UI, call hooks, display localized toasts
 - **Hooks:** TanStack Query wrappers in `src/shared/lib/hooks`, use canonical keys from `query-keys.ts`
 - **Actions:** Server Actions in `src/shared/lib/actions`, validate Zod input, check auth/permissions, call services
+- Actions return the local structured success/failure shape and keep client cache invalidation in hooks. Use `revalidatePath` only where an existing action already uses that pattern.
 - **Services:** Database operations in `src/shared/lib/supabase/services`, shape DTOs, handle queries
 - **Supabase:** Browser client (`client.ts`), server client (`server.ts`), admin client (`admin.ts`)
 
@@ -25,7 +26,7 @@ Client → Hook → Action → Service → Supabase
 - `src/shared/lib/actions`: Domain server actions (auth, billing, memberships, tenants, etc.)
 - `src/shared/lib/hooks`: Client query/mutation hooks grouped by domain
 - `src/shared/lib/supabase/services`: Database services by domain
-- `src/shared/lib/schemas`: Zod schemas; `database.types.ts` is generated, don't hand-edit
+- `src/shared/lib/schemas`: Zod schemas; use the generated `src/shared/types/database.types.ts` and don't hand-edit it
 - `src/shared/lib/auth`: Auth context, `requireUser`, `requireMembership`, permission checks
 - `src/components/ui`: Reusable UI primitives
 - `src/features`: Feature-specific components
@@ -35,7 +36,7 @@ Client → Hook → Action → Service → Supabase
 
 - Use `@/*` alias for imports (maps to `src/*`)
 - Keep domain code in existing domain directories
-- Never hand-edit `database.types.ts` (generated)
+- Never hand-edit `src/shared/types/database.types.ts` (generated)
 
 ## Component Rules
 

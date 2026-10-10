@@ -5,22 +5,21 @@
 ### Request Flow
 
 1. Extract Bearer token from `Authorization` header
-2. Call `withDeveloperContext` middleware
-3. Verify API key exists and is active
-4. Load tenant scope from API key
-5. Check tenant subscription status
-6. Check API entitlement for the requested operation
-7. Execute scoped service with tenant context
-8. Return JSON response
+2. Call `withDeveloperContext`
+3. Verify the hashed API key exists, is active, and is not revoked
+4. Require a tenant slug and ensure the tenant belongs to the key's system
+5. Check tenant subscription status and API entitlement
+6. Execute the scoped service with tenant context
+7. Return the standard developer JSON/error format
 
-### Security Checklist
+The documented sandbox header/key path is an intentional exception. Keep CORS and route guards centralized in `src/proxy.ts`.
 
-- ✅ Bearer token authentication required
-- ✅ API key verification (exists, active, not revoked)
-- ✅ Tenant scope enforcement
-- ✅ Subscription validation
-- ✅ Rate limiting per API key
-- ✅ Audit logging for API calls
+### Required controls
+
+- Bearer token authentication is required.
+- Verify the API key exists, is active, and is not revoked.
+- Enforce tenant scope and subscription/API entitlement on every request.
+- Add rate limiting per API key and audit logging when the API infrastructure supports those controls.
 
 ## Kashier Webhook (`/api/webhooks/kashier`)
 

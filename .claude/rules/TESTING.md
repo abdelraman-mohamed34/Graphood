@@ -1,16 +1,12 @@
 # Testing & Verification
 
-## Type Checking
+## Type checking
 
 ```bash
 npx tsc --noEmit
 ```
 
-Run after:
-- Adding new files
-- Changing types
-- Modifying schemas
-- Before commit
+Run after adding files, changing types or schemas, and before a commit.
 
 ## Linting
 
@@ -18,49 +14,39 @@ Run after:
 npm run lint
 ```
 
-Run after:
-- Code changes
-- Before commit
-- Before PR
+Run after code changes and before a pull request.
 
-## Build Verification
+## Build verification
 
 ```bash
 npm run build
 ```
 
-Run after:
-- Major changes
-- Dependency updates
-- Configuration changes
-- Before deployment
+Run after major changes, dependency/configuration changes, and before deployment.
 
-## Manual Testing
+## Jest tests
 
-### Kashier Webhook
+Jest is configured with tests under `tests/`:
 
 ```bash
-node scripts/test-kashier-webhook.js
+npm test -- --runInBand
+npm run test:coverage
 ```
 
-Tests webhook signature validation and payment processing flow.
+Use focused Jest patterns when iterating, then run the full suite for changes that affect shared actions, services, routes, billing, or security boundaries.
 
-### API Testing
+## Manual checks
 
-Use `req_test/api-test.http` for manual API endpoint testing.
+- Kashier webhook: `node scripts/test-kashier-webhook.js`
+- API requests: `scripts/req_test/api-test.http`
+- Verify both locales (`ar`, `en`) and changed loading, empty, unauthorized, error, and success states.
 
-## No Unit Test Runner
+## Pre-commit checklist
 
-The project does not have a unit test runner configured. Verification relies on:
-- TypeScript type checking
-- Manual testing scripts
-- Integration testing in staging
-
-## Pre-Commit Checklist
-
-1. Run `npx tsc --noEmit`
-2. Run `npm run lint`
-3. Test changed functionality manually
-4. Verify both locales work (`ar`, `en`)
-5. Check `git diff` for unintended changes
-6. Check `git status` for uncommitted files
+1. Run `npx tsc --noEmit`.
+2. Run `npm run lint`.
+3. Run the relevant Jest tests.
+4. Test changed functionality manually.
+5. Verify both locales work (`ar`, `en`).
+6. Check `git diff` for unintended changes.
+7. Check `git status` for uncommitted files.
