@@ -1,10 +1,53 @@
 "use client";
 
+import * as React from "react";
+import * as ReactDOM from "react-dom";
+import * as ReactDOMClient from "react-dom/client";
+import * as JSXRuntime from "react/jsx-runtime";
+import * as JSXDevRuntime from "react/jsx-dev-runtime";
+import * as Puck from "@puckeditor/core";
+import * as PuckRsc from "@puckeditor/core/rsc";
 import type { Config } from "@puckeditor/core";
 
 /** The Puck version bundled by Graphood. Remote editor bundles must match it. */
 export const GRAPHOOD_EDITOR_API_VERSION = 1 as const;
 export const GRAPHOOD_PUCK_VERSION = "0.23.0" as const;
+
+/** Public browser modules shared with trusted system bundles, never tenant data. */
+export type EditorRuntime = Readonly<{
+    apiVersion: typeof GRAPHOOD_EDITOR_API_VERSION;
+    puckVersion: typeof GRAPHOOD_PUCK_VERSION;
+    react: typeof React;
+    reactDom: typeof ReactDOM;
+    reactDomClient: typeof ReactDOMClient;
+    jsxRuntime: typeof JSXRuntime;
+    jsxDevRuntime: typeof JSXDevRuntime;
+    puck: typeof Puck;
+    puckRsc: typeof PuckRsc;
+}>;
+
+const editorRuntime: EditorRuntime = Object.freeze({
+    apiVersion: GRAPHOOD_EDITOR_API_VERSION,
+    puckVersion: GRAPHOOD_PUCK_VERSION,
+    react: React,
+    reactDom: ReactDOM,
+    reactDomClient: ReactDOMClient,
+    jsxRuntime: JSXRuntime,
+    jsxDevRuntime: JSXDevRuntime,
+    puck: Puck,
+    puckRsc: PuckRsc,
+});
+
+function exposeEditorRuntime(): void {
+    // Use canonical module identities on every load. Remote hooks and zones
+    // must share the host's dispatcher and contexts, even across system changes.
+    Object.defineProperty(window, "__graphoodEditorRuntime__", {
+        value: editorRuntime,
+        writable: false,
+        enumerable: false,
+        configurable: true, // Allows the canonical runtime to refresh during HMR.
+    });
+}
 
 export type EditorBundleDescriptor = {
     bundleUrl?: string;
@@ -41,6 +84,7 @@ type EditorConfigWithRuntime = {
 declare global {
     interface Window {
         __graphoodEditorRemote__?: unknown;
+        readonly __graphoodEditorRuntime__?: EditorRuntime;
     }
 }
 
@@ -226,6 +270,7 @@ export function loadEditorBundle(descriptor: EditorBundleDescriptor | null): Pro
             } else {
                 window.__graphoodEditorRemote__ = undefined;
             }
+            exposeEditorRuntime();
             await loadScript(url, descriptor.kind, integrity);
             loadStylesheets(descriptor.cssUrls);
             const remote = descriptor.globalName

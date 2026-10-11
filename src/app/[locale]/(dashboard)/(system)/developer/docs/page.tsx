@@ -91,6 +91,43 @@ export default function DeveloperDocsPage() {
                 </div>
             </div>
 
+            {/* API scope */}
+            <section className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-6 dark:bg-sky-500/10 sm:p-8">
+                <div className="space-y-5">
+                    <div className="space-y-2">
+                        <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                            {t("scope.title")}
+                        </h2>
+                        <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                            {t("scope.description")}
+                        </p>
+                    </div>
+
+                    <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                            <h3 className="font-semibold text-foreground">
+                                {t("scope.platform.title")}
+                            </h3>
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                                {t("scope.platform.description")}
+                            </p>
+                        </div>
+                        <div className="space-y-2">
+                            <h3 className="font-semibold text-foreground">
+                                {t("scope.system.title")}
+                            </h3>
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                                {t("scope.system.description")}
+                            </p>
+                        </div>
+                    </div>
+
+                    <p className="border-t border-sky-500/20 pt-4 text-sm font-medium leading-relaxed text-foreground/80">
+                        {t("scope.boundaryNote")}
+                    </p>
+                </div>
+            </section>
+
             {/* Navigation Grid */}
             <section className="space-y-4">
                 <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">

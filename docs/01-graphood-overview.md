@@ -389,6 +389,30 @@ Every message is a strict Zod-validated discriminated union: `PREVIEW_INIT`, `DO
 
 ## 7. Developer API (`/api/developer/v1`)
 
+### Platform boundary: tenant context vs. system business data
+
+The Graphood Developer API is the platform control-plane interface for secure
+tenant isolation. The SDK built on top of this API is a typed client for the
+same boundary; it does not create a separate data-access layer. Together, they
+authenticate the caller, verify that the API key's system may access the
+requested tenant, enforce subscription and API entitlements, and expose
+platform-owned context such as the tenant, memberships, subscription, and
+capabilities.
+
+CRUD for a system's internal business data—products, customer orders, invoices,
+workflows, reports, or other domain-specific records—belongs to that system.
+The system's own backend, services, and database define and implement that
+business logic, authorize each operation, and scope internal data access to
+the verified tenant. Graphood does not provide a universal CRUD API for every
+system's private data, and a tenant slug or API response must never be treated
+as a substitute for the system's own authorization checks.
+
+This separation is intentional: Graphood provides the secure multi-tenant
+foundation and verified platform context, while each system owns its business
+model and operations. Supported writes to Graphood-owned page configuration
+and editor resources remain within the platform's scope; they do not turn
+the API into a business-data CRUD service.
+
 Systems expose machine access through scoped, key-authenticated endpoints:
 
 - **Endpoints:** `health`, `me`, `tenant`, `memberships`, `subscription`; unknown paths hit the `[...path]` catch-all and return a **typed 404** in the standard error format.

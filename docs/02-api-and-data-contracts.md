@@ -7,6 +7,26 @@
 >
 > Verified against the repository on 2026-09-30.
 
+## Scope and ownership boundary
+
+The Graphood Developer API and the SDK built on it are the platform boundary
+for tenant isolation and verified tenant context. They authenticate API keys,
+confirm that a system can access the requested tenant, enforce subscription and
+API entitlements, and expose platform-owned resources such as tenant details,
+memberships, subscriptions, and capabilities.
+
+CRUD for internal business data belongs to the system that owns that domain.
+Products, customer orders, invoices, workflows, reports, and other system-specific
+records must be modeled and managed by the system's own backend, services, and
+database. The system must authorize each operation and scope internal data
+access to the verified tenant. This API is therefore not a universal CRUD
+surface for every system's private data; the separation is deliberate and keeps platform
+concerns independent from business logic.
+
+Supported writes to Graphood-owned page configuration and editor resources
+remain within the platform's scope. These operations do not extend Graphood's
+responsibility to a system's internal business data.
+
 ## Auth label legend
 
 - **Public:** no user session or developer key required.

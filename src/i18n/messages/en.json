@@ -1005,6 +1005,26 @@
         }
     },
     "dashboard": {
+        "siteEditor": {
+            "page": "Page",
+            "selectPage": "Select a page to edit",
+            "published": "Published",
+            "loadingPages": "Loading pages...",
+            "pagesError": "Could not load pages. Reload to try again.",
+            "noPages": "No pages available. Pages are synced from the system.",
+            "toggleComponents": "Toggle components panel",
+            "toggleFields": "Toggle page fields panel",
+            "undo": "Undo",
+            "redo": "Redo",
+            "bundleFallback": "The system editor bundle could not be loaded. Using the manifest editor instead.",
+            "loading": "Loading editor...",
+            "configUnavailable": "Editor configuration is unavailable",
+            "configUnavailableDescription": "This system has no valid editor blocks registered. Register the system editor configuration, then reload this page.",
+            "publishSuccess": "Page published successfully",
+            "publishError": "Failed to publish page",
+            "livePreview": "Live preview",
+            "livePreviewTitle": "System live preview"
+        },
         "welcome": {
             "greeting": "Welcome",
             "subtitle": "Choose the workspace you want to manage or create a new one.",
@@ -1534,13 +1554,26 @@
     },
     "DeveloperDocsPage": {
         "title": "Developer Docs",
-        "description": "Everything you need to integrate your apps, manage tenants, and work with system memberships using the Graphood Developer API.",
+        "description": "Integrate your system with Graphood's tenant isolation, verified workspace context, memberships, and subscription capabilities using the Developer API and SDK.",
         "copySuccess": "Text copied successfully.",
         "welcomeBanner": {
             "badge": "Graphood v1 API",
             "title": "Welcome to Graphood for Developers",
             "description": "Our RESTful API returns JSON-encoded responses and uses standard HTTP response codes. Start by creating your API key in the developer dashboard and make your first request.",
             "button": "Get Started"
+        },
+        "scope": {
+            "title": "Graphood API and SDK scope",
+            "description": "The Graphood Developer API, and the SDK built on top of it, provide the platform layer for secure tenant isolation and verified tenant context.",
+            "platform": {
+                "title": "What Graphood provides",
+                "description": "Authentication, API-key verification, system-to-tenant access checks, subscription and entitlement context, memberships, and other platform-owned resources are handled by Graphood."
+            },
+            "system": {
+                "title": "What your system owns",
+                "description": "Your system owns the creation, reading, updating, and deletion (CRUD) of its business data, including products, customer orders, invoices, and workflows. Its backend and database must authorize each operation and enforce tenant isolation using verified tenant context."
+            },
+            "boundaryNote": "This is an intentional architectural boundary: Graphood provides shared platform services, while each system owns its business logic and data model. The API and SDK do not provide universal CRUD for system data. Supported writes to Graphood's own page and editor resources remain within the platform's scope."
         },
         "explore": {
             "title": "Explore the Docs",

@@ -4,7 +4,8 @@ import { buildPuckConfig } from "@/mock/puck/puck.config";
 import type { Data } from "@puckeditor/core";
 import { Puck, blocksPlugin, outlinePlugin, type Config } from "@puckeditor/core";
 import { withDynamicConfig } from "@puckeditor/plugin-ai";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
     useTenantSiteDraft,
@@ -13,12 +14,13 @@ import {
     useTenantSitePages,
     useTenantEditorConfig,
 } from "@/shared/lib/hooks/tenants/use-tenant-site";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
     getEditorBundleDescriptor,
     loadEditorBundle,
 } from "@/shared/lib/editor/load-editor-bundle";
+import { EditorHeader } from "../_components/editor-header";
 
 const plugins = [blocksPlugin(), outlinePlugin()];
 
@@ -64,12 +66,13 @@ export default function EditPage() {
     const params = useParams();
     const router = useRouter();
     const locale = useLocale();
+    const t = useTranslations("dashboard.siteEditor");
     const tenantSlug = params.tenant_slug as string;
     const pathSegments = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
     const currentPath = pathSegments.length > 0 ? `/${pathSegments.join("/")}` : "/";
 
     const { data: draftContent, isLoading } = useTenantSiteDraft(tenantSlug, currentPath);
-    const { data: pages = [] } = useTenantSitePages(tenantSlug, locale);
+    const { data: pages = [], isLoading: isLoadingPages, isError: hasPagesError } = useTenantSitePages(tenantSlug, locale);
     const { data: editorConfig, isLoading: isEditorConfigLoading } = useTenantEditorConfig(tenantSlug, locale);
     const updateDraft = useUpdateSiteDraft();
     const publishSite = usePublishSite();
@@ -154,7 +157,7 @@ export default function EditPage() {
     if (isLoading || isEditorConfigLoading || isBundleLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center text-slate-100">
-                Loading editor...
+                {t("loading")}
             </div>
         );
     }
@@ -163,9 +166,9 @@ export default function EditPage() {
         return (
             <div className="flex h-screen w-full items-center justify-center bg-slate-950 p-6 text-center text-slate-100">
                 <div className="max-w-lg space-y-3">
-                    <h1 className="text-xl font-semibold">Editor configuration is unavailable</h1>
+                    <h1 className="text-xl font-semibold">{t("configUnavailable")}</h1>
                     <p className="text-sm text-slate-300">
-                        This system has no valid editor blocks registered. Register the system editor configuration, then reload this page.
+                        {t("configUnavailableDescription")}
                     </p>
                 </div>
             </div>
@@ -178,86 +181,54 @@ export default function EditPage() {
             await updateDraft.mutateAsync({ tenantSlug, locale, path: currentPath, content: data });
             // Then publish
             await publishSite.mutateAsync({ tenantSlug, locale, path: currentPath });
-            toast.success("Page published successfully");
+            toast.success(t("publishSuccess"));
         } catch {
-            toast.error("Failed to publish page");
+            toast.error(t("publishError"));
         }
     };
 
     const handlePageSwitch = (path: string) => {
+        if (path === currentPath || !pages.some((page) => page.path === path)) return;
         const pathSegments = path === "/" ? [] : path.slice(1).split("/");
-        const newUrl = `/${locale}/${tenantSlug}/edit${path === "/" ? "" : `/${pathSegments.join("/")}`}`;
+        const newUrl = `/${tenantSlug}/edit${path === "/" ? "" : `/${pathSegments.join("/")}`}`;
         router.push(newUrl);
     };
 
     return (
-        <div className="puck-custom-theme flex h-screen w-full bg-slate-950 text-slate-100">
-            {/* Page Navigation Sidebar */}
-            <div className="w-64 border-r border-slate-800 bg-slate-900 p-4 overflow-y-auto">
-                <div className="mb-4">
-                    <h2 className="text-lg font-semibold text-slate-100 mb-2">Pages</h2>
-                    <p className="text-xs text-slate-400 mb-3">
-                        Switch between pages to edit their content
-                    </p>
-                </div>
-
-                {bundleLoadFailed && (
-                    <div className="mb-4 rounded border border-amber-700/60 bg-amber-950/40 p-3 text-xs text-amber-200">
-                        The system editor bundle could not be loaded. Using the manifest editor instead.
-                    </div>
-                )}
-
-                <div className="space-y-1">
-                    {pages.length === 0 && (
-                        <div className="text-sm text-slate-400 p-3 bg-slate-800 rounded">
-                            No pages available. Pages are synced from the system.
-                        </div>
-                    )}
-                    {pages.map((page) => (
-                        <button
-                            key={page.path}
-                            onClick={() => handlePageSwitch(page.path)}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left text-sm transition-colors ${page.path === currentPath
-                                ? "bg-blue-600 text-white"
-                                : "hover:bg-slate-800 text-slate-300"
-                                }`}
-                        >
-                            <span className="flex-1 truncate">{page.path}</span>
-                            {page.published_at && (
-                                <span className="ml-2 text-xs opacity-60" title="Published">
-                                    ✓
-                                </span>
-                            )}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-slate-800">
-                    <p className="text-xs text-slate-500">
-                        💡 Page structure is managed by the system developer. You can only edit content.
-                    </p>
-                </div>
-            </div>
-
+        <div className="puck-custom-theme flex h-dvh w-full overflow-hidden bg-slate-950 text-slate-100">
             {/* Puck Editor */}
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
                 <Puck
+                    key={`${tenantSlug}:${currentPath}`}
+                    height="100%"
                     plugins={plugins}
                     data={initialData}
                     config={configWithDesignedComponents}
-                    headerPath={currentPath}
+                    overrides={{
+                        header: ({ actions }) => (
+                            <EditorHeader
+                                actions={actions}
+                                currentPath={currentPath}
+                                pages={pages}
+                                isLoadingPages={isLoadingPages}
+                                hasPagesError={hasPagesError}
+                                bundleLoadFailed={bundleLoadFailed}
+                                onPageSwitch={handlePageSwitch}
+                            />
+                        ),
+                    }}
                     onChange={sendPreviewUpdate}
                     onPublish={handlePublish}
                 />
             </div>
             {previewUrl ? (
-                <aside className="hidden w-[42%] min-w-[360px] border-l border-slate-800 bg-white lg:block">
+                <aside className="hidden w-[42%] min-w-[360px] border-s border-slate-800 bg-white lg:block">
                     <div className="flex h-10 items-center border-b border-slate-200 px-4 text-sm font-medium text-slate-700">
-                        Live preview
+                        {t("livePreview")}
                     </div>
                     <iframe
                         ref={previewRef}
-                        title="System live preview"
+                        title={t("livePreviewTitle")}
                         src={previewUrl}
                         className="h-[calc(100%-2.5rem)] w-full border-0"
                         onLoad={() => sendPreviewUpdate(initialData)}
