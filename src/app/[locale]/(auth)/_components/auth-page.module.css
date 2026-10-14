@@ -1,4 +1,4 @@
-/* Scope the new neutral identity to login while other pages transition. */
+/* Neutral auth surfaces shared by login and registration. */
 .page {
   color-scheme: dark;
   --background: #141414;

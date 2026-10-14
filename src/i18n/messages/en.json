@@ -706,6 +706,48 @@
             "updating": "Updating Password...",
             "submit": "Update Password"
         },
+        "register": {
+            "title": "Create your account",
+            "subtitle": "Set up your account to explore business systems and workspaces.",
+            "navigation": "Registration page navigation",
+            "backHome": "Back to home",
+            "eyebrow": "For teams. For developers.",
+            "heroTitle": "Start here.",
+            "heroAccent": "Build what's next.",
+            "heroDescription": "Find the systems your team needs, or bring your own to the marketplace. Your Graphood account is where you begin.",
+            "formEyebrow": "JOIN GRAPHOOD",
+            "footer": "Business systems. Teams. Possibilities.",
+            "explore": "Explore the marketplace",
+            "exploreShort": "Explore",
+            "firstName": "First name",
+            "lastName": "Last name",
+            "email": "Email",
+            "password": "Password",
+            "confirmPassword": "Confirm password",
+            "passwordHint": "Use at least 6 characters for your password.",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password",
+            "creatingAccount": "Creating account...",
+            "submit": "Create account",
+            "socialDivider": "Or continue with",
+            "socialGoogle": "Sign up with Google",
+            "connectingGoogle": "Connecting to Google...",
+            "loginPrompt": "Already have an account?",
+            "login": "Sign in",
+            "registrationError": "Unable to create your account. Please try again.",
+            "steps": {
+                "account": "Create your account",
+                "systems": "Explore systems and licensing",
+                "team": "Join or create a workspace"
+            },
+            "validation": {
+                "name": "Enter at least 3 characters.",
+                "email": "Enter a valid email address.",
+                "password": "Password must be at least 6 characters.",
+                "confirmPassword": "Confirm your password.",
+                "passwordMatch": "Passwords must match."
+            }
+        },
         "login": {
             "title": "Welcome back",
             "subtitle": "Sign in to continue to your systems and workspaces.",

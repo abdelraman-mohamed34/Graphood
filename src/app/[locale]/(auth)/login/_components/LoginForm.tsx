@@ -16,6 +16,8 @@ import { Link } from "@/i18n/navigation";
 import { useLogin } from "@/shared/lib/hooks/auth/use-login";
 import GoogleBtn from "./GoogleBtn";
 
+export const linkClassName = "underline-offset-4 hover:underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
   const { signInWithPassword, signInWithProvider, isPasswordLoading, isOAuthLoading } = useLogin();
   const t = useTranslations("auth.login");
@@ -44,7 +46,6 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     ? { pathname: "/register", query: { token, tenant } }
     : "/register";
   const inputClassName = "h-11 rounded-sm bg-background px-4 text-base md:text-base focus-visible:ring-2 focus-visible:ring-ring";
-  const linkClassName = "underline-offset-4 hover:underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
   return (
     <div className={cn("flex flex-col gap-5", className)} {...props}>
@@ -94,7 +95,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
       <p className="border-t border-border pt-4 text-center text-sm leading-6 text-muted-foreground">
         {t("signupPrompt")}{" "}
-        <Link href={registerHref} className={`${linkClassName} inline-flex min-h-11 items-center font-medium text-foreground underline`}>{t("signup")}</Link>
+        <Link href={registerHref} className={`${linkClassName} inline-flex min-h-11 items-center font-medium text-foreground hover:underline`}>{t("signup")}</Link>
       </p>
     </div>
   );
