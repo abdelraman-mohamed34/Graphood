@@ -457,6 +457,25 @@
             "buyNow": "Buy Now ←"
         },
         "landing": {
+            "featured": {
+                "title": "Featured Systems"
+            },
+            "aboutSection": {
+                "exploreWorks": "Explore Works",
+                "learnMore": "Learn more about Graphood",
+                "contactUs": "Contact Us"
+            },
+            "header": {
+                "navigation": "Primary navigation",
+                "home": "Home",
+                "about": "About",
+                "works": "Systems",
+                "articles": "Articles",
+                "playground": "Playground",
+                "contact": "Contact",
+                "title": "Graphood<registered>®</registered> Creative Studio",
+                "scrollDown": "Scroll Down"
+            },
             "heroSection": {
                 "eyebrow": "The operating layer for digital businesses",
                 "title": "Build systems. Launch workspaces. Scale without limits.",
@@ -482,7 +501,21 @@
                     "tenant": "Tenant context / active"
                 }
             },
+            "allSystems": {
+                "title": "All Systems",
+                "browse": "Browse all marketplace systems",
+                "browseCount": "Browse all marketplace systems ({count})",
+                "loading": "Loading the systems count",
+                "unavailable": "The systems count is currently unavailable"
+            },
+            "testimony": {
+                "title": "Testimony",
+                "pause": "Pause testimonials",
+                "play": "Play testimonials"
+            },
             "sponsors": {
+                "titleLine1": "Trusted by founders and",
+                "titleLine2": "teams across the world.",
                 "eyebrow": "Trusted by the most innovative companies in the world"
             },
             "ecosystem": {
@@ -548,7 +581,7 @@
                 "cta": "Read our announcement"
             },
             "faq": {
-                "title": "Frequently Asked Questions",
+                "title": "FAQ",
                 "items": {
                     "platform": {
                         "question": "What makes Graphood’s modular ecosystem different from a traditional SaaS platform?",
@@ -907,7 +940,8 @@
         "categories": {
             "product": "Product / Marketplace",
             "developers": "Developers & API",
-            "company": "Company"
+            "company": "Company",
+            "social": "Social"
         },
         "links": {
             "systems": "Explore systems",

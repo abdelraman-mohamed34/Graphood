@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/shared/lib/seo";
+import SmoothScroll from "@/shared/_components/smooth-scroll";
 
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
@@ -55,6 +56,7 @@ export default async function RootLayout({
                 <link rel="preload" href="/images/branding/icon.png" as="image" type="image/png" />
             </head>
             <body className="antialiased font-sans">
+                <SmoothScroll />
                 {children}
             </body>
         </html>

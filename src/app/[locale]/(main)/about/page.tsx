@@ -12,7 +12,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     return publicMetadata({ locale, path: "/about", title: t("title"), description: t("description") });
 }
 
-
 export default async function AboutPage() {
     const t = await getTranslations("about");
 

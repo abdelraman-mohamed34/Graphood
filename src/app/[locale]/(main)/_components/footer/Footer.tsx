@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import LanguageMenu from "../navbar/navbar-language-menu";
-import { FooterBrand, FooterColumn } from "./footer-components";
+import { FooterColumn } from "./footer-components";
 
 export function Footer() {
     const t = useTranslations("footer");
@@ -35,33 +35,49 @@ export function Footer() {
                 { label: t("links.faq"), href: "/faq" },
                 { label: t("refundPolicy"), href: "/refund-policy" },
             ],
+
         },
+        {
+            title: t("categories.social"),
+            links: [
+                {
+                    label: "Instagram",
+                    href: "https://instagram.com/graphoodhq",
+                },
+                {
+                    label: "WhatsApp",
+                    href: "https://wa.me/201021079171",
+                },
+                {
+                    label: "Gmail",
+                    href: "https://mail.google.com/mail/?view=cm&fs=1&to=contact@graphood.com",
+                },
+            ]
+        }
     ];
 
+    const date = new Date()
+    const year = date.getFullYear()
+
     return (
-        <footer className="w-full border-t border-white/10 bg-maroon text-white">
-            <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
-                <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-                    <FooterBrand
-                        description={t("description")}
+        <footer className="w-full px-6 pt-16 text-white sm:pt-24 mt-20">
+            <div className="grid w-full grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:flex lg:items-start lg:justify-between">
+                {footerSections.map((section) => (
+                    <FooterColumn
+                        key={section.title}
+                        title={section.title}
+                        links={section.links}
                     />
+                ))}
+            </div>
 
-                    {footerSections.map((section) => (
-                        <FooterColumn
-                            key={section.title}
-                            title={section.title}
-                            links={section.links}
-                        />
-                    ))}
-                </div>
-
-                <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between">
-                    <p>© 2026 Graphood. {t("rights")}</p>
-                    <div className="flex items-center gap-4">
-                        <LanguageMenu />
-                    </div>
+            <div className="flex flex-col gap-4 pt-16 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between sm:pt-24 lg:pt-30">
+                <p>© {year} Graphood. {t("rights")}</p>
+                <div className="flex items-center gap-4">
+                    <LanguageMenu />
                 </div>
             </div>
+            <p className="text-[clamp(3rem,15vw,12rem)] font-extrabold leading-none tracking-tight">Graphood</p>
         </footer>
     );
 }

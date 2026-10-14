@@ -1,14 +1,21 @@
-import { HatchedContainer } from "@/shared/_components/hatched-container";
 import Sponsors from "./_components/sponsors";
-import EcosystemSuite from "./_components/ecosystem-suite";
-import VisionBanner from "./_components/vision-banner";
 import FAQ from "./_components/faq";
 import Footer from "../../(main)/_components/footer/Footer";
 import Hero from "../../(main)/_components/hero";
-import type { Metadata } from "next";
+import HomeHeader from "./_components/home-header";
+import AboutSection from "../../(main)/_components/about/about-section";
+import HomeBottomBlur from "./_components/home-bottom-blur";
+import Testimony from "./_components/testimony";
+import AllSystems from "./_components/all-systems";
+import AllSystemsLink from "./_components/all-systems-link";
+import { Suspense } from "react";
+
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/shared/_components/json-ld";
+import type { Metadata } from "next";
 import { absoluteUrl, isAppLocale, publicMetadata, SITE_NAME, SITE_URL } from "@/shared/lib/seo";
+import Featured from "./_components/featured";
+
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -29,24 +36,20 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl(locale), inLanguage: locale },
         { "@context": "https://schema.org", "@type": "SoftwareApplication", name: SITE_NAME, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: t("description"), url: absoluteUrl(locale), offers: { "@type": "Offer", price: "0", priceCurrency: "EGP" } },
       ]} />
+      <HomeHeader />
       <Hero />
-      <section className="w-full flex justify-center">
-        <HatchedContainer
-          direction="reverse-diagonal"
-          sides="x"
-          className="max-w-6xl w-full"
-        >
-          <div className="bg-white">
-            <Sponsors />
-            <EcosystemSuite />
-          </div>
-        </HatchedContainer>
-      </section>
-      <VisionBanner />
-      <div className="bg-[#f4f3f1]">
-        <FAQ />
-        <Footer />
-      </div>
+      <AboutSection />
+      <Featured />
+      <Suspense fallback={<AllSystemsLink count={null} loading />}>
+        <AllSystems />
+      </Suspense>
+
+      <FAQ />
+      <Testimony />
+      <Sponsors />
+
+      <Footer />
+      <HomeBottomBlur />
     </main>
   );
 }

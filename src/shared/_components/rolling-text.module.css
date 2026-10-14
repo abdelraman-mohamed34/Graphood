@@ -1,0 +1,41 @@
+.text,
+.segments {
+    display: inline-flex;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.clip {
+    display: inline-block;
+    height: 1.2em;
+    overflow: hidden;
+}
+
+.strip {
+    display: flex;
+    flex-direction: column;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.copy {
+    display: block;
+    height: 1.2em;
+    line-height: 1.2;
+}
+
+@media (hover: hover) {
+    :global([data-wave-link]:hover) .strip {
+        transform: translateY(-50%);
+    }
+}
+
+:global([data-wave-link]:focus-visible) .strip {
+    transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .strip {
+        transform: none !important;
+        transition: none;
+    }
+}

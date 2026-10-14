@@ -4,7 +4,7 @@ import Image from "next/image";
 
 import { Link } from "@/i18n/navigation";
 import { IconBrandInstagram } from "@tabler/icons-react";
-import { Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 
 export interface SocialLink {
     label: string;
@@ -83,21 +83,39 @@ interface FooterColumnProps {
 
 export function FooterColumn({ title, links }: FooterColumnProps) {
     return (
-        <nav aria-label={title} className="space-y-4">
-            <h2 className="text-sm font-semibold text-white">
+        <nav aria-label={title} className="w-full min-w-0 space-y-8 sm:space-y-12 lg:w-auto lg:max-w-[24%]">
+            <h2 className="font-mono text-base font-medium uppercase leading-6 tracking-tight text-neutral-400 sm:text-lg rtl:font-sans">
                 {title}
             </h2>
-            <ul className="space-y-3">
-                {links.map((link) => (
-                    <li key={`${link.href}-${link.label}`}>
-                        <Link
-                            href={link.href}
-                            className="text-sm text-white/60 transition-colors hover:text-white focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
-                        >
-                            {link.label}
-                        </Link>
-                    </li>
-                ))}
+            <ul className="space-y-5">
+                {links.map((link) => {
+                    const isExternal = /^https?:\/\//.test(link.href);
+                    const linkClassName = "group inline-flex max-w-full items-center gap-3 text-lg leading-7 tracking-tight text-neutral-100 transition-colors duration-300 hover:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:text-xl";
+
+                    return (
+                        <li key={`${link.href}-${link.label}`}>
+                            {isExternal ? (
+                                <a
+                                    href={link.href}
+                                    target={link.href.startsWith("https://mail.google.com/") ? "_self" : "_blank"}
+                                    rel="noopener noreferrer"
+                                    className={linkClassName}
+                                >
+                                    <span>{link.label}</span>
+                                    <ArrowUpRight
+                                        aria-hidden="true"
+                                        strokeWidth={1.8}
+                                        className="size-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none rtl:-rotate-90 rtl:group-hover:-translate-x-0.5"
+                                    />
+                                </a>
+                            ) : (
+                                <Link href={link.href} className={linkClassName}>
+                                    {link.label}
+                                </Link>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         </nav>
     );
