@@ -3,181 +3,99 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Image from "next/image";
-
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-
-import {
-  LoginInputType,
-  LoginInputsSchema,
-} from "@/shared/lib/schemas";
-import { Link } from "@/i18n/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { useLogin } from "@/shared/lib/supabase";
+
+import { cn } from "@/lib/utils";
+import AnimatedCta from "@/shared/_components/animated-cta";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { LoginInputType, LoginInputsSchema } from "@/shared/lib/schemas";
+import { Link } from "@/i18n/navigation";
+import { useLogin } from "@/shared/lib/hooks/auth/use-login";
 import GoogleBtn from "./GoogleBtn";
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
   const { signInWithPassword, signInWithProvider, isPasswordLoading, isOAuthLoading } = useLogin();
   const t = useTranslations("auth.login");
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState(false);
+  const busy = isPasswordLoading || isOAuthLoading;
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginInputType>({
+  const { register, handleSubmit, formState: { errors } } = useForm<LoginInputType>({
     resolver: zodResolver(LoginInputsSchema),
+    defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = async (data: LoginInputType) => {
+    setSubmitError(false);
     try {
       await signInWithPassword(data);
-    } catch { }
-  };
-
-  const params = useSearchParams();
-  const token = params.get('token');
-  const tenant = params.get('tenant');
-
-  const registerPath = () => {
-    if (token && tenant) {
-      return `/register?token=${token}&tenant=${tenant}`;
-    } else {
-      return `/register`;
+    } catch {
+      setSubmitError(true);
     }
   };
 
+  const params = useSearchParams();
+  const token = params.get("token");
+  const tenant = params.get("tenant");
+  const registerHref = token && tenant
+    ? { pathname: "/register", query: { token, tenant } }
+    : "/register";
+  const inputClassName = "h-11 rounded-sm bg-background px-4 text-base md:text-base focus-visible:ring-2 focus-visible:ring-ring";
+  const linkClassName = "underline-offset-4 hover:underline hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="overflow-hidden p-0 border border-border shadow-md">
-        <CardContent className="grid p-0 md:grid-cols-2">
-          {/* Left Side: Login Form */}
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="p-6 md:p-8"
-          >
-            <FieldGroup>
-              <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">{t("title")}</h1>
+    <div className={cn("flex flex-col gap-5", className)} {...props}>
+      <div>
+        <p className="mb-2 text-sm text-muted-foreground">{t("formEyebrow")}</p>
+        <h1 id="login-title" className="text-3xl font-medium leading-tight tracking-[-0.04em] rtl:leading-[1.4] rtl:tracking-normal">{t("title")}</h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("subtitle")}</p>
+      </div>
 
-                <p className="text-balance text-muted-foreground text-sm">
-                  {t("subtitle")}
-                </p>
-              </div>
+      <form noValidate onSubmit={handleSubmit(onSubmit)} aria-busy={busy}>
+        <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
+          <legend className="sr-only">{t("title")}</legend>
+          <Field>
+            <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+            <Input id="email" type="email" dir="ltr" autoComplete="email" placeholder="you@example.com" className={inputClassName} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} {...register("email")} />
+            {errors.email && <p id="email-error" role="alert" className="text-sm text-destructive">{t("validation.email")}</p>}
+          </Field>
 
-              <Field>
-                <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
-
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  {...register("email")}
-                />
-
-                {errors.email && (
-                  <p className="text-xs text-destructive mt-1">
-                    {errors.email.message}
-                  </p>
-                )}
-              </Field>
-
-              <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">
-                    {t("password")}
-                  </FieldLabel>
-
-                  <Link
-                    href="/forgot_password"
-                    className="ml-auto text-xs underline-offset-2 hover:underline text-muted-foreground"
-                  >
-                    {t("forgotPassword")}
-                  </Link>
-                </div>
-
-                <Input
-                  id="password"
-                  type="password"
-                  {...register("password")}
-                />
-
-                {errors.password && (
-                  <p className="text-xs text-destructive mt-1">
-                    {errors.password.message}
-                  </p>
-                )}
-              </Field>
-
-              <Field>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={isPasswordLoading}
-                >
-                  {isPasswordLoading
-                    ? t("loggingIn")
-                    : t("submit")}
-                </Button>
-
-              </Field>
-
-              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                {t("socialDivider")}
-              </FieldSeparator>
-
-              <Field className="flex">
-                <GoogleBtn
-                  disabled={isOAuthLoading}
-                  onClick={() => signInWithProvider("google")}
-                />
-              </Field>
-
-              <FieldDescription className="text-center text-sm">
-                {t("signupPrompt")}{" "}
-                <Link href={registerPath()} className="font-semibold underline underline-offset-4">
-                  {t("signup")}
-                </Link>
-              </FieldDescription>
-            </FieldGroup>
-          </form>
-
-          {/* Right Side: Image Panel with Overlay Brand */}
-          <div className="relative hidden md:block border-l border-border bg-muted overflow-hidden">
-            <Image
-              src="https://plus.unsplash.com/premium_vector-1712873279576-a2e0a8b0588f?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-              alt="Graphood Login"
-              fill
-              priority
-              sizes="(max-width: 768px) 0vw, 50vw"
-              className="object-cover dark:brightness-[0.8] dark:grayscale-[0.2]"
-            />
-
-            {/* Gradient Overlay for Text Visibility */}
-            <div className="absolute inset-0 bg-linear-to-b from-black/40 via-transparent to-transparent pointer-events-none" />
-
-            {/* Brand Logo & Name (Top Left over Image) */}
-            <div className="absolute top-6 left-6 z-10 flex items-center gap-2 text-white">
-              <span className="font-bold text-xl tracking-tight drop-shadow-sm">
-                Graphood
-              </span>
+          <Field>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <FieldLabel htmlFor="password">{t("password")}</FieldLabel>
+              <Link href="/forgot_password" className={`${linkClassName} inline-flex min-h-11 items-center text-xs text-muted-foreground md:min-h-6`}>{t("forgotPassword")}</Link>
             </div>
+            <div className="relative">
+              <Input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" className={`${inputClassName} pe-14`} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-error" : undefined} {...register("password")} />
+              <button type="button" aria-label={t(showPassword ? "hidePassword" : "showPassword")} aria-controls="password" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} className="absolute inset-y-0 end-0 flex w-12 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50">
+                {showPassword ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
+              </button>
+            </div>
+            {errors.password && <p id="password-error" role="alert" className="text-sm text-destructive">{t("validation.password")}</p>}
+          </Field>
+
+          {submitError && <p role="alert" className="border-s-2 border-destructive ps-3 text-sm leading-6 text-destructive">{t("errors.generic_login_error")}</p>}
+
+          <AnimatedCta type="submit" disabled={busy} isLoading={isPasswordLoading} className="min-h-12 mt-7 w-full text-base md:text-base">
+            {isPasswordLoading ? t("loggingIn") : t("submit")}
+          </AnimatedCta>
+
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span aria-hidden="true" className="h-px flex-1 bg-border" />
+            <span>{t("socialDivider")}</span>
+            <span aria-hidden="true" className="h-px flex-1 bg-border" />
           </div>
-        </CardContent>
-      </Card>
+          <GoogleBtn appearance="cta" disabled={busy} isLoading={isOAuthLoading} label={isOAuthLoading ? t("connectingGoogle") : t("socialGoogle")} className="min-h-12 text-base md:text-base" onClick={() => signInWithProvider("google")} />
+        </fieldset>
+      </form>
+
+      <p className="border-t border-border pt-4 text-center text-sm leading-6 text-muted-foreground">
+        {t("signupPrompt")}{" "}
+        <Link href={registerHref} className={`${linkClassName} inline-flex min-h-11 items-center font-medium text-foreground underline`}>{t("signup")}</Link>
+      </p>
     </div>
   );
 }

@@ -1,0 +1,18 @@
+/* Scope the new neutral identity to login while other pages transition. */
+.page {
+  color-scheme: dark;
+  --background: #141414;
+  --foreground: #ffffff;
+  --card: #191919;
+  --card-foreground: #ffffff;
+  --muted: #252525;
+  --muted-foreground: #b3b3b3;
+  --border: #383838;
+  --input: #707070;
+  --primary: #ffffff;
+  --primary-foreground: #141414;
+  --accent: #292929;
+  --accent-foreground: #ffffff;
+  --destructive: #ff8a8a;
+  --ring: #d4d4d4;
+}

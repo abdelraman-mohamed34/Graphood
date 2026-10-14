@@ -708,7 +708,29 @@
         },
         "login": {
             "title": "Welcome back",
-            "subtitle": "Login to your Graphood account",
+            "subtitle": "Sign in to continue to your systems and workspaces.",
+            "navigation": "Login page navigation",
+            "backHome": "Back to home",
+            "eyebrow": "For teams. For developers.",
+            "heroTitle": "Your systems.",
+            "heroAccent": "Your workspace.",
+            "heroDescription": "Discover business systems, manage your team's access, and build your next system with Graphood.",
+            "formEyebrow": "YOUR GRAPHOOD ACCOUNT",
+            "footer": "Business systems. Teams. Possibilities.",
+            "explore": "Explore the marketplace",
+            "exploreShort": "Explore",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password",
+            "connectingGoogle": "Connecting to Google...",
+            "areas": {
+                "systems": "A marketplace for business systems",
+                "workspaces": "Workspaces for your team",
+                "developers": "A place to build and publish"
+            },
+            "validation": {
+                "email": "Enter a valid email address.",
+                "password": "Password must be at least 6 characters."
+            },
             "email": "Email",
             "password": "Password",
             "forgotPassword": "Forgot your password?",
