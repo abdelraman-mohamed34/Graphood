@@ -15,13 +15,13 @@ const headingWordVariants: Variants = {
 };
 
 const systemsData = [
-    { id: 2, title: "Neural Cockpit", tag: "Ecommerce", image: "https://framerusercontent.com/images/sE2Use1gS6Iu2TjVLMfgReOuXJg.png?scale-down-to=1024&width=1500&height=1875 819w,https://framerusercontent.com/images/sE2Use1gS6Iu2TjVLMfgReOuXJg.png?width=1500&height=1875 1500w" },
-    { id: 1, title: "Autonomous Drive", tag: "Branding", image: "https://framerusercontent.com/images/KwPgHYJx2ksV19fkdZEd4rhx0K4.png?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/KwPgHYJx2ksV19fkdZEd4rhx0K4.png?width=904&height=1200 904w" },
-    { id: 3, title: "Smart Fleet Sync", tag: "Sales", image: "https://framerusercontent.com/images/Bv2CVtxrPdILOo9aWrkzNekaXg.jpg?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/Bv2CVtxrPdILOo9aWrkzNekaXg.jpg?width=904&height=1200 904w" },
-    { id: 4, title: "Smart Fleet Sync", tag: "HR", image: "https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?width=904&height=1200 904w" },
+    { id: 2, contentKey: "launch", image: "https://framerusercontent.com/images/sE2Use1gS6Iu2TjVLMfgReOuXJg.png?scale-down-to=1024&width=1500&height=1875 819w,https://framerusercontent.com/images/sE2Use1gS6Iu2TjVLMfgReOuXJg.png?width=1500&height=1875 1500w" },
+    { id: 1, contentKey: "build", image: "https://framerusercontent.com/images/KwPgHYJx2ksV19fkdZEd4rhx0K4.png?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/KwPgHYJx2ksV19fkdZEd4rhx0K4.png?width=904&height=1200 904w" },
+    { id: 3, contentKey: "scale", image: "https://framerusercontent.com/images/Bv2CVtxrPdILOo9aWrkzNekaXg.jpg?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/Bv2CVtxrPdILOo9aWrkzNekaXg.jpg?width=904&height=1200 904w" },
+    { id: 4, contentKey: "unlock", image: "https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?scale-down-to=1024&width=904&height=1200 771w,https://framerusercontent.com/images/Ji7XFp3W1nyvXA8VVzaUO6ayo.png?width=904&height=1200 904w" },
 ];
 
-function FeaturedCard({ system }: { system: (typeof systemsData)[number] }) {
+function FeaturedCard({ system, title, tag }: { system: (typeof systemsData)[number]; title: string; tag: string }) {
     const cardRef = useRef<HTMLDivElement>(null);
 
     const { scrollYProgress } = useScroll({
@@ -38,7 +38,7 @@ function FeaturedCard({ system }: { system: (typeof systemsData)[number] }) {
                 <motion.div style={{ y: imageY }} className="absolute inset-[-20%] w-[140%] h-[140%]">
                     <img
                         src={system.image}
-                        alt={system.title}
+                        alt={title}
                         className="w-full h-full object-cover brightness-75"
                     />
                 </motion.div>
@@ -48,10 +48,10 @@ function FeaturedCard({ system }: { system: (typeof systemsData)[number] }) {
 
             <motion.div style={{ y: cardY }} className="relative translate-y-70 z-20 text-center">
                 <h2 className='text-white text-5xl md:text-7xl font-bold tracking-tight'>
-                    {system.title}
+                    {title}
                 </h2>
                 <span className="text-sm uppercase tracking-widest mt-10 text-white block">
-                    {system.tag}
+                    {tag}
                 </span>
             </motion.div>
         </div>
@@ -91,7 +91,12 @@ export default function Featured() {
 
             <div className="flex flex-col">
                 {systemsData.map((system) => (
-                    <FeaturedCard key={system.id} system={system} />
+                    <FeaturedCard
+                        key={system.id}
+                        system={system}
+                        title={t(`systems.${system.contentKey}.title`)}
+                        tag={t(`systems.${system.contentKey}.tag`)}
+                    />
                 ))}
             </div>
         </section>

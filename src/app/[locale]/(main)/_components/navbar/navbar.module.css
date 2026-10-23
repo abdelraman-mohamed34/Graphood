@@ -1,0 +1,17 @@
+.neutral {
+  --foreground: #ffffff;
+  --border: #383838;
+  --muted: #252525;
+  --muted-foreground: #b3b3b3;
+  --ring: #d4d4d4;
+}
+
+/* The dropdown is portalled outside the header/footer and needs its own palette. */
+.languageMenu {
+  color-scheme: dark;
+  --popover: #191919;
+  --popover-foreground: #ffffff;
+  --foreground: #ffffff;
+  --accent: #292929;
+  --accent-foreground: #ffffff;
+}

@@ -38,6 +38,21 @@ export default function ResponseFormatPage() {
                 </p>
             </header>
 
+            <section className="space-y-4 border border-primary/20 bg-primary/5 p-6 sm:p-8">
+                <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("sdkReturn.title")}</h2>
+                <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+                    {t("sdkReturn.description")}
+                </p>
+                <CodeBlock
+                    language="typescript"
+                    code={`const tenant = await graphood.getTenant();
+const health = await graphood.getHealth();
+
+tenant.name; // typed Tenant
+health.status; // "ok" | "error"`}
+                />
+            </section>
+
             {/* Successful Response */}
             <section className="space-y-4">
                 <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">

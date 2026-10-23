@@ -31,7 +31,7 @@ export default function AboutSection() {
     };
 
     return (
-        <Section title="About" className="border-b border-gray-500">
+        <Section title={t("title")} className="homepage-about-surface border-b border-gray-500">
             <motion.div
                 variants={containerVariants}
                 initial="hidden"
@@ -40,18 +40,9 @@ export default function AboutSection() {
                 className="flex flex-col gap-8 items-start"
             >
                 <div className="text-2xl text-white leading-relaxed flex flex-col gap-2">
-                    <motion.p variants={lineVariants}>
-                        Graphood Tech is an emerging automotive technology company
-                    </motion.p>
-                    <motion.p variants={lineVariants}>
-                        building intelligent driving systems for next-generation electric vehicles.
-                    </motion.p>
-                    <motion.p variants={lineVariants}>
-                        Positioned at the intersection of AI, mobility, and performance engineering,
-                    </motion.p>
-                    <motion.p variants={lineVariants}>
-                        the company needed a brand that reflected innovation without losing technical credibility.
-                    </motion.p>
+                    {(["intro", "discovery", "licensing", "workspace"] as const).map((key) => (
+                        <motion.p key={key} variants={lineVariants}>{t(key)}</motion.p>
+                    ))}
                 </div>
 
                 <motion.div variants={lineVariants} className="flex flex-wrap gap-4 pt-2">

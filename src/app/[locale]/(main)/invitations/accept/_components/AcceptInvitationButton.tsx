@@ -42,7 +42,7 @@ export default function AcceptInvitationButton({ token, tenant, locale }: Accept
         <button
             onClick={handleAccept}
             disabled={isLoading}
-            className="flex w-full items-center justify-center rounded-sm bg-maroon px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal focus:outline-none focus:ring-2 focus:ring-teal focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full items-center justify-center rounded-sm bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
         >
             {isLoading ? (
                 <>

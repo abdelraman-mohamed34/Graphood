@@ -107,7 +107,7 @@ export default function Page({ params, searchParams }: PageProps) {
     return (
         <div className="min-h-screen px-4 py-8 sm:px-6">
             <div className="mx-auto max-w-4xl space-y-4">
-                <h1 className="text-3xl font-bold text-maroon">{t("title")}</h1>
+                <h1 className="text-3xl font-bold tracking-tight text-foreground">{t("title")}</h1>
 
                 <OrderSummaryCard
                     order={order}
@@ -125,7 +125,7 @@ export default function Page({ params, searchParams }: PageProps) {
                     type="button"
                     onClick={() => setTermsOpen(true)}
                     disabled={isInitiating}
-                    className="w-full rounded-sm bg-maroon px-4 py-3 font-medium text-white transition-colors hover:bg-teal disabled:opacity-50"
+                    className="w-full rounded-sm bg-primary px-4 py-3 font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
                 >
                     {isInitiating ? t("processing") : t("completePayment")}
                 </button>

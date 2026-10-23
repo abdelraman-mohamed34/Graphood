@@ -41,6 +41,7 @@ function formatLabel(segment: string): string {
 }
 
 const DEFAULT_UNROUTABLE_SEGMENTS = ["system", "developer"];
+const linkClassName = "inline-flex min-h-11 min-w-0 items-center break-words text-[#b3b3b3] [overflow-wrap:anywhere] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none";
 
 interface DirProps {
     customLabels?: Record<string, string>;
@@ -58,10 +59,10 @@ export function Dir({
     const unroutable = new Set(unroutableSegments);
 
     return (
-        <Breadcrumb className="w-full bg-primary/5 p-4 px-6 md:px-10">
-            <BreadcrumbList className="flex items-center text-start">
-                <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
+        <Breadcrumb dir={locale === "ar" ? "rtl" : "ltr"} aria-label={t("navigation")} className="w-full min-w-0 border-b border-[#383838] bg-[#141414] px-4 py-1 text-[#b3b3b3] md:px-8 lg:px-12">
+            <BreadcrumbList className="min-h-11 gap-x-2 gap-y-0 text-start text-xs text-[#b3b3b3] sm:gap-x-3 sm:text-sm">
+                <BreadcrumbItem className="min-h-11 min-w-0 max-w-full">
+                    <BreadcrumbLink asChild className={linkClassName}>
                         <Link href="/">{t.has("home") ? t("home") : "Home"}</Link>
                     </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -80,25 +81,25 @@ export function Dir({
 
                     return (
                         <React.Fragment key={href}>
-                            <BreadcrumbSeparator>
+                            <BreadcrumbSeparator className="shrink-0 text-[#737373]">
                                 {locale === "ar" ? (
                                     <ChevronLeft className="h-4 w-4" />
                                 ) : (
                                     <ChevronRight className="h-4 w-4" />
                                 )}
                             </BreadcrumbSeparator>
-                            <BreadcrumbItem>
+                            <BreadcrumbItem className="min-h-11 min-w-0 max-w-full">
                                 {isLast || isUnroutable ? (
                                     <BreadcrumbPage
-                                        className={isUnroutable && !isLast
-                                            ? "text-muted-foreground/70"
-                                            : "font-medium text-foreground"}
+                                        className={`min-w-0 break-words [overflow-wrap:anywhere] ${isUnroutable && !isLast
+                                            ? "text-[#b3b3b3]"
+                                            : "font-medium text-white"}`}
                                     >
-                                        {label}
+                                        <bdi>{label}</bdi>
                                     </BreadcrumbPage>
                                 ) : (
-                                    <BreadcrumbLink asChild>
-                                        <Link href={href}>{label}</Link>
+                                    <BreadcrumbLink asChild className={linkClassName}>
+                                        <Link href={href}><bdi>{label}</bdi></Link>
                                     </BreadcrumbLink>
                                 )}
                             </BreadcrumbItem>

@@ -3,23 +3,23 @@
         "site": {
             "name": "Graphood",
             "title": "Graphood",
-            "description": "A modular marketplace and multi-system SaaS platform for teams and developers."
+            "description": "The app store for business systems. Build, launch, and scale your operations with Graphood."
         },
         "home": {
-            "title": "Modular business systems for ambitious teams",
-            "description": "Discover, license, and operate modular business software in secure Graphood workspaces."
+            "title": "Build, launch, and scale business systems",
+            "description": "Turn ideas into systems, launch faster, and grow with secure Graphood workspaces."
         },
         "about": {
             "title": "About Graphood",
-            "description": "Learn how Graphood connects modular software, developers, and business teams in one scalable ecosystem."
+            "description": "Turn ideas into systems with Graphood's modular marketplace for teams and developers."
         },
         "faq": {
             "title": "Frequently Asked Questions",
-            "description": "Answers about Graphood systems, workspaces, licensing, domains, and developer integrations."
+            "description": "Answers about choosing a Graphood system, purchasing, payments, refunds, and managing your workspace and team."
         },
         "marketplace": {
-            "title": "Software Marketplace",
-            "description": "Explore production-ready business systems and choose a Graphood license that fits your team."
+            "title": "All Systems. One Store.",
+            "description": "Explore production-ready business systems, launch faster, and choose the license that fits your team."
         },
         "system": {
             "fallbackTitle": "System details",
@@ -163,19 +163,31 @@
     "marketplace": {
         "error": "Failed to load systems.",
         "loading": "Loading systems...",
+        "retry": "Try again",
         "explore": "Get now!",
         "hero": {
-            "titleLineOne": "Discover powerful systems",
-            "titleLineTwo": "for your workspace",
-            "description": "Browse, install, and connect system modules to extend your workflow — from automation to developer tools."
+            "eyebrow": "The app store for business systems",
+            "titleLineOne": "Turn Ideas Into Systems",
+            "titleLineTwo": "All Systems. One Store.",
+            "description": "Explore production-ready systems, choose your fit, and scale with your team.",
+            "browse": "Explore systems",
+            "pauseVideo": "Pause background video",
+            "playVideo": "Play background video",
+            "videoFallback": "Business systems for your workspace."
         },
         "search": {
-            "placeholder": "Search for systems, features, or modules...",
+            "placeholder": "Search systems...",
             "button": "Search"
         },
         "content": {
-            "eyebrow": "SYSTEMS FOR YOUR APP",
-            "title": "Let your tools connect, act, and automate"
+            "eyebrow": "Built for your next step",
+            "title": "Find what works for you.",
+            "results": "{count, plural, =0 {No systems} one {# system} other {# systems}}"
+        },
+        "filters": {
+            "label": "Filter systems by category",
+            "clear": "Clear filters",
+            "unavailable": "Some categories could not be loaded. You can still search the available systems."
         },
         "categories": {
             "all": "All",
@@ -192,6 +204,17 @@
         "details": {
             "loading": "Loading system details",
             "error": "The system could not be loaded.",
+            "retry": "Try again",
+            "backToMarketplace": "Back to marketplace",
+            "readme": "Inside the system",
+            "noReadme": "The developer has not added documentation for this system yet.",
+            "starterPlan": "Starter plan",
+            "perMonth": "per month",
+            "priceUnavailable": "Price unavailable",
+            "pricingNote": "Choose your plan or license in the next step.",
+            "categoriesUnavailable": "Categories could not be loaded.",
+            "upgradePlan": "Upgrade plan",
+            "openWorkspace": "Open workspace",
             "imageAlt": "{name} cover image",
             "imageFallback": "No preview image available",
             "description": "Description",
@@ -211,6 +234,13 @@
             "signInRequired": "Please sign in before continuing to checkout.",
             "feedback": {
                 "title": "Customer feedback",
+                "loading": "Loading customer feedback...",
+                "loadError": "Customer feedback could not be loaded.",
+                "retry": "Try again",
+                "requestError": "Your request could not be completed. Please try again.",
+                "commentLabel": "Your review",
+                "saved": "Your review was saved.",
+                "reviewRating": "{rating} out of 5",
                 "purchases": "purchases",
                 "likes": "likes",
                 "rating": "Rating",
@@ -315,7 +345,10 @@
             "description": "Enable seamless integration and tools with {name} workspace features.",
             "viewDetails": "View Details",
             "imageAlt": "System preview",
-            "imageFallback": "No preview image"
+            "imageFallback": "No preview image",
+            "share": "Copy link to {name}",
+            "shareSuccess": "System link copied.",
+            "shareError": "Could not copy the link. Please try again."
         }
     },
     "help": {
@@ -416,6 +449,7 @@
         "docs": "Developer docs"
     },
     "header": {
+        "changeLanguage": "Change language",
         "nav": {
             "features": "Features",
             "pricing": "Pricing",
@@ -424,6 +458,7 @@
         },
         "auth": {
             "login": "Login",
+            "loginShort": "Login",
             "getStarted": "Get Started"
         },
         "userMenu": {
@@ -458,29 +493,54 @@
         },
         "landing": {
             "featured": {
-                "title": "Featured Systems"
+                "title": "Deploy Smarter. Grow Faster.",
+                "systems": {
+                    "launch": {
+                        "title": "Launch systems",
+                        "tag": "From idea to launch"
+                    },
+                    "build": {
+                        "title": "Build your system",
+                        "tag": "Made for your workflow"
+                    },
+                    "scale": {
+                        "title": "Accelerate growth",
+                        "tag": "Scale with ease"
+                    },
+                    "unlock": {
+                        "title": "Unlock potential",
+                        "tag": "Automate more"
+                    }
+                }
             },
             "aboutSection": {
-                "exploreWorks": "Explore Works",
+                "title": "About",
+                "intro": "Graphood is the app store for business systems and workspaces that bring your team together around the right system.",
+                "discovery": "Explore published systems and review their features and requirements before choosing.",
+                "licensing": "Check each system's pricing and available license terms to find what fits your business needs.",
+                "workspace": "From your workspace, invite your team and set roles and permissions for access to the system.",
+                "exploreWorks": "Explore Systems",
                 "learnMore": "Learn more about Graphood",
                 "contactUs": "Contact Us"
             },
             "header": {
                 "navigation": "Primary navigation",
+                "openMenu": "Open navigation menu",
+                "closeMenu": "Close navigation menu",
                 "home": "Home",
                 "about": "About",
                 "works": "Systems",
-                "articles": "Articles",
-                "playground": "Playground",
+                "developerDocs": "Developer docs",
+                "workspaces": "Workspaces",
                 "contact": "Contact",
-                "title": "Graphood<registered>®</registered> Creative Studio",
+                "title": "For your business",
                 "scrollDown": "Scroll Down"
             },
             "heroSection": {
                 "eyebrow": "The operating layer for digital businesses",
                 "title": "Build systems. Launch workspaces. Scale without limits.",
                 "description": "Graphood connects modular business systems, tenant workspaces, subscriptions, and developer infrastructure in one coherent ecosystem—so you can launch faster without rebuilding the foundation.",
-                "primaryCta": "Explore the marketplace",
+                "primaryCta": "Explore Systems",
                 "secondaryCta": "View developer docs",
                 "proof": {
                     "multiTenant": "Tenant-aware by design",
@@ -596,8 +656,8 @@
                         "answer": "Each workspace has a unique tenant slug and is linked to its own system, owner, subscription, members, roles, and branding. Graphood’s tenant model also stores a validated subdomain identifier for domain-based deployments. Custom-domain routing, DNS, and SSL requirements depend on the selected system and deployment setup and should be confirmed during onboarding."
                     },
                     "developers": {
-                        "question": "How can developers extend Graphood or integrate their own systems?",
-                        "answer": "Developers can build on reusable React components, typed hooks, tenant-aware APIs, and API-key authentication instead of recreating platform infrastructure. The developer API exposes verified context for the current system, tenant, memberships, and subscription capabilities, with sandbox support for integration testing before a module is connected to production data."
+                        "question": "How can Graphood help me choose the right system for my business?",
+                        "answer": "Explore business systems in the marketplace, compare features, pricing, and license options, then connect your choice to a workspace where you can invite your team, manage access, and run the work that matters."
                     },
                     "trial": {
                         "question": "What are the plan boundaries, licensing options, and trial terms?",
@@ -609,58 +669,83 @@
     },
     "about": {
         "hero": {
-            "eyebrow": "The Graphood Manifesto",
-            "title": "Building the Modular Ecosystem for Digital Builders",
-            "description": "Graphood brings systems, workspaces, teams, and developer infrastructure into one extensible platform—so ambitious products can move from idea to operation without rebuilding the foundation every time.",
-            "scroll": "Explore the architecture"
+            "eyebrow": "About Graphood",
+            "title": "A marketplace for business systems and team workspaces.",
+            "headline": {
+                "first": "A marketplace for",
+                "second": "business systems."
+            },
+            "description": "Graphood helps you discover business systems, compare prices and licenses, and access the right system for your team through its linked workspace.",
+            "scroll": "How Graphood works",
+            "explore": "Explore systems",
+            "ecosystem": {
+                "title": "From choosing a system to using it",
+                "description": "Discover systems in the marketplace, review the available license, and manage your team’s access in the workspace linked to your chosen system.",
+                "marketplace": {
+                    "title": "Marketplace",
+                    "description": "Compare published systems, their features, and their available pricing and license options."
+                },
+                "orders": {
+                    "title": "Orders and subscriptions",
+                    "description": "Review your order and follow payment confirmation, activation, and your system subscription."
+                },
+                "workspaces": {
+                    "title": "Workspaces",
+                    "description": "Access the linked system and manage your team’s memberships, roles, and permissions."
+                }
+            },
+            "videoFallback": "Your browser does not support this video.",
+            "pauseVideo": "Pause video",
+            "playVideo": "Play video"
         },
         "principles": {
-            "eyebrow": "Core principles",
-            "title": "One foundation. Infinite directions.",
-            "description": "Every layer is designed to stay composable, tenant-aware, and ready for the next system, team, or market.",
+            "eyebrow": "Why Graphood",
+            "title": "Clear choices. Organized access.",
+            "description": "Find a suitable system, understand its cost, and manage your team’s access and your subscription through the platform.",
             "items": {
                 "modular": {
-                    "title": "Modular First",
-                    "description": "Choose, combine, and evolve independent business systems without forcing every workflow into a monolith. Shared platform services keep identity, billing, and operations coherent."
+                    "title": "Choose a system for your work",
+                    "description": "Explore published systems and read about their features and requirements before choosing. Each system has its own capabilities and terms."
                 },
-                "speed": {
-                    "title": "Symmetry & Speed",
-                    "description": "Consistent contracts across dashboards, APIs, and modules reduce integration friction and help teams ship with confidence."
+                "licensing": {
+                    "title": "Understand the price and license",
+                    "description": "Depending on the system, options may include a recurring subscription, a purchase with resale rights, or an exclusive purchase. Review the price, currency, billing cycle, and terms offered by that system."
                 },
-                "domains": {
-                    "title": "Tenant Identity",
-                    "description": "Unique workspace slugs, validated subdomain identifiers, branding, memberships, and roles give every tenant a clear operational boundary."
+                "workspaces": {
+                    "title": "Know your workspace and role",
+                    "description": "Each workspace is linked to a system. Invite your team and assign members’ roles and permissions within that workspace."
                 },
-                "sdk": {
-                    "title": "Developer SDK",
-                    "description": "Typed hooks, reusable React components, API-key authentication, sandbox contexts, and tenant-aware endpoints turn platform primitives into a practical extension surface."
+                "billing": {
+                    "title": "Keep track of your subscription",
+                    "description": "Review your system’s plan, subscription status, dates, and invoices through the platform so you understand your subscription and available actions."
                 }
             }
         },
-        "stats": {
-            "eyebrow": "Built for momentum",
-            "title": "Infrastructure that scales with the idea",
-            "liveLabel": "Ecosystem signals",
+        "flow": {
+            "eyebrow": "For teams",
+            "title": "Choose. Confirm. Start working.",
+            "explore": "Explore systems",
             "items": {
-                "uptime": {
-                    "label": "Platform uptime target",
-                    "description": "An always-on foundation for connected systems and workspaces."
+                "discover": {
+                    "title": "Choose a system and license",
+                    "description": "Read the system’s features and requirements. Compare its available licenses and plans, including price, currency, and billing cycle."
                 },
-                "modules": {
-                    "label": "Modular capabilities",
-                    "description": "Composable building blocks spanning operations, commerce, tenancy, and developer tooling."
+                "activate": {
+                    "title": "Review and confirm your order",
+                    "description": "Check the order details and pay when required. Wait for payment confirmation and activation before accessing the system."
                 },
-                "builders": {
-                    "label": "Builders in our vision",
-                    "description": "A growing ecosystem designed for creators, studios, teams, and software companies."
+                "collaborate": {
+                    "title": "Open the linked workspace",
+                    "description": "Once activated, open the workspace linked to your system. Invite members and assign roles and permissions so your team can get to work."
                 }
             }
         },
         "cta": {
-            "eyebrow": "Build on Graphood",
-            "title": "The foundation is ready. Build what comes next.",
-            "description": "Explore the developer documentation to understand authentication, tenant context, memberships, subscriptions, response contracts, and the APIs behind the ecosystem.",
-            "button": "Explore developer docs"
+            "eyebrow": "Your next step",
+            "title": "Choose a system for your business.",
+            "description": "Browse published systems and compare features, pricing, and license terms before choosing. Have a question? Contact us for help understanding your options.",
+            "button": "Explore systems",
+            "contact": "Get help choosing"
         }
     },
     "auth": {
@@ -707,15 +792,15 @@
             "submit": "Update Password"
         },
         "register": {
-            "title": "Create your account",
-            "subtitle": "Set up your account to explore business systems and workspaces.",
+            "title": "JOIN GRAPHOOD",
+            "subtitle": "to explore business systems and workspaces.",
             "navigation": "Registration page navigation",
             "backHome": "Back to home",
             "eyebrow": "For teams. For developers.",
             "heroTitle": "Start here.",
             "heroAccent": "Build what's next.",
             "heroDescription": "Find the systems your team needs, or bring your own to the marketplace. Your Graphood account is where you begin.",
-            "formEyebrow": "JOIN GRAPHOOD",
+            "formEyebrow": "",
             "footer": "Business systems. Teams. Possibilities.",
             "explore": "Explore the marketplace",
             "exploreShort": "Explore",
@@ -794,6 +879,7 @@
         }
     },
     "breadcrumbs": {
+        "navigation": "Breadcrumb",
         "home": "Home",
         "details": "Details",
         "developer": "Developer",
@@ -1023,15 +1109,30 @@
     },
     "contactUs": {
         "title": "Contact Graphood",
-        "subtitle": "Tell us how we can help. Our team replies within 24 hours.",
+        "headline": {
+            "first": "Your next step.",
+            "second": "Starts with a conversation."
+        },
+        "subtitle": "Have a question about a system, your workspace, or a partnership? Tell us what you need.",
         "directInfo": "Direct contact",
+        "directDescription": "Choose the channel that works for you. We’re here to help you find your next step.",
+        "formDescription": "Share a few details so we can understand your request.",
+        "faqDescription": "Looking for an answer about Graphood? Start with our frequently asked questions.",
+        "faqLink": "Explore the FAQ",
+        "fieldsValidation": {
+            "fullName": "Enter your name using 2–120 characters.",
+            "email": "Enter a valid email address, up to 254 characters.",
+            "category": "Choose an inquiry category.",
+            "subject": "Enter a subject using 2–180 characters.",
+            "message": "Write your message using 10–5,000 characters."
+        },
         "email": "Email us",
         "whatsapp": "Chat on WhatsApp",
         "sla": "We reply within 24 hours",
         "formTitle": "Send us a message",
         "fullName": "Full Name",
         "emailField": "Email",
-        "phoneField": "WhatsApp / Phone Number (Optional)",
+        "phoneField": "Phone / WhatsApp (optional)",
         "category": "Inquiry Category",
         "subject": "Subject",
         "message": "Message",
@@ -1426,6 +1527,17 @@
             "breaking": "Breaking Change"
         },
         "releases": {
+            "v1_1_1": {
+                "date": "October 2026",
+                "changes": {
+                    "initial": "Released <code1>@graphood/sdk</code1> v1.1.1 as the primary developer integration surface.",
+                    "sdk": "Added a typed <code1>Graphood</code1> client for server runtimes and same-origin browser proxies.",
+                    "react": "Added React <code1>Render</code1>, <code2>Editor</code2>, <code3>Preview</code3>, and Slot primitives.",
+                    "editor": "Added validated system-page, editor-config, and immutable editor-bundle workflows.",
+                    "cli": "Added the <code1>graphood build</code1> and <code2>graphood push</code2> release workflow.",
+                    "security": "Added typed API and network errors with server-only API-key guidance."
+                }
+            },
             "v1_0_0": {
                 "date": "August 2026",
                 "changes": {
@@ -1442,6 +1554,10 @@
     "ErrorsPage": {
         "title": "Errors",
         "description": "Graphood Developer API returns standard HTTP status codes with a consistent JSON error format to help you troubleshoot issues quickly.",
+        "sdkErrors": {
+            "title": "Handle SDK errors",
+            "description": "API failures throw GraphoodAPIError with the code, status, message, and raw data. Transport failures throw GraphoodNetworkError; aborted requests preserve the original cancellation."
+        },
         "errorFormat": {
             "title": "Error Response Format",
             "description": "When an API request fails, the server responds with a success flag of <code1>false</code1> and a detailed error object:"
@@ -1479,6 +1595,10 @@
     "ResponseFormatPage": {
         "title": "Response Format",
         "description": "All responses returned by the Graphood Developer API follow a consistent JSON structure. Successful and failed requests always share the same base schema.",
+        "sdkReturn": {
+            "title": "Typed data from the SDK",
+            "description": "The raw API uses a success/data envelope. Graphood unwraps successful responses for you, so each method resolves directly to the typed resource shown in the API reference."
+        },
         "successfulResponse": {
             "title": "Successful Response",
             "description": "When a request succeeds, the <code1>success</code1> field is set to <code2>true</code2> and the requested data is included inside <code3>data</code3>."
@@ -1503,26 +1623,35 @@
     },
     "AuthenticationPage": {
         "title": "Authentication",
-        "description": "Graphood Developer API uses API keys for authenticating requests. Include your API key in the Authorization header for all protected endpoints.",
+        "description": "Choose the server or browser boundary deliberately. API keys authorize server requests; browser apps use a same-origin proxy owned by your backend.",
+        "ui": {
+            "serverTitle": "Server boundary",
+            "serverDescription": "Create Graphood with an API key on your server. The SDK sends Bearer authentication and the verified tenant slug for you.",
+            "browserTitle": "Browser boundary",
+            "browserDescription": "Use proxyUrl in browser code. Your own backend authenticates the user, resolves the workspace, and creates the server SDK client.",
+            "proxyTitle": "The proxy contract",
+            "proxyDescription": "The SDK includes a read-only Next.js adapter. Restrict allowed endpoints and resolve authorization from your session and workspace membership.",
+            "keyRule": "Never expose GRAPHOOD_API_KEY in a client bundle, public environment variable, or uploaded editor bundle."
+        },
         "method": {
             "title": "Authentication Method",
-            "description": "Graphood uses Bearer Token authentication. Every protected request must include your API key in the <code1>Authorization</code1> header."
+            "description": "The server client sends a Bearer token and tenant context. You do not need to hand-build request headers when using the SDK."
         },
         "testKeys": {
-            "title": "Test API Keys",
-            "description": "Use a Test API Key while building your integration. Sandbox requests return simulated data and never create real billing charges or database transactions.",
-            "production": "Production key",
-            "sandbox": "Test / Sandbox key"
+            "title": "Key lifecycle",
+            "description": "Create and rotate keys from the developer dashboard. Store the value once in your server environment; Graphood does not expose it again.",
+            "production": "Production",
+            "sandbox": "Server-only"
         },
         "generate": {
-            "title": "Generate an API Key",
-            "description": "Create an API key from your developer dashboard:",
+            "title": "Create a key",
+            "description": "Create a key for the system that owns the integration:",
             "steps": {
                 "step1": "Open the developer dashboard.",
                 "step2": "Select your system.",
                 "step3": "Go to <strong1>API Keys</strong1>.",
                 "step4": "Click <strong1>Create API Key</strong1>.",
-                "step5": "Copy the generated key and store it somewhere safe."
+                "step5": "Copy it once and store it in a server-only environment variable."
             }
         },
         "example": {
@@ -1555,13 +1684,33 @@
     },
     "QuickStartPage": {
         "title": "Quick Start",
-        "description": "Learn how to authenticate with the Graphood Developer API and make your first successful request in just a few minutes.",
+        "description": "Install the SDK, make a typed request, render published data, and embed the editor without leaving your application architecture.",
+        "ui": {
+            "serverTitle": "Server data",
+            "serverDescription": "Use Graphood with an API key and verified tenant context.",
+            "reactTitle": "React rendering",
+            "reactDescription": "Render the same component config with published page data.",
+            "editorTitle": "Editor workflow",
+            "editorDescription": "Build, upload, and preview components from your own app.",
+            "node": "Node.js 20 or newer",
+            "reactPeer": "React 19 when using @graphood/sdk/react",
+            "browserTitle": "Browser-safe reads",
+            "browserDescription": "Use a same-origin backend route for browser requests. The SDK keeps API keys on your server.",
+            "browserNote": "API keys never ship to the browser. Your backend owns the authorization decision.",
+            "renderTitle": "Render a page",
+            "renderDescription": "Define components once, then pass serialized page data into the runtime.",
+            "editorWorkspaceTitle": "Embed the editor",
+            "editorWorkspaceDescription": "Let users edit drafts inside your product while your callbacks keep persistence and publishing in your control.",
+            "previewTitle": "Add a live preview",
+            "previewDescription": "Mount the trusted preview route that receives validated updates from the Graphood editor.",
+            "continueAuth": "Continue to authentication"
+        },
         "cli": {
-            "title": "Create a Graphood App",
-            "description": "Initialize a new project with the official create-graphood-app CLI using your preferred package manager.",
+            "title": "Install the SDK",
+            "description": "Add the official package to your application with the package manager you already use.",
             "run": {
-                "title": "Start your project",
-                "description": "Move into the generated project directory and start the development server."
+                "title": "Build and publish",
+                "description": "Compile your editor bundle in CI, then publish an immutable version for Graphood to load."
             }
         },
         "prerequisites": {
@@ -1652,75 +1801,99 @@
     },
     "DeveloperDocsPage": {
         "title": "Developer Docs",
-        "description": "Integrate your system with Graphood's tenant isolation, verified workspace context, memberships, and subscription capabilities using the Developer API and SDK.",
+        "description": "Build, launch, and scale tenant-aware products with one typed SDK for Graphood data, React rendering, and the editor workflow.",
         "copySuccess": "Text copied successfully.",
+        "ui": {
+            "installOnce": "Install once",
+            "npmPackage": "npm package",
+            "runtime": "Node.js 20+ · React 19 as a peer dependency",
+            "production": "Designed for production",
+            "firstRequest": "First request",
+            "typedClient": "A typed client in a few lines.",
+            "documentationMap": "Documentation map"
+        },
         "welcomeBanner": {
-            "badge": "Graphood v1 API",
-            "title": "Welcome to Graphood for Developers",
-            "description": "Our RESTful API returns JSON-encoded responses and uses standard HTTP response codes. Start by creating your API key in the developer dashboard and make your first request.",
-            "button": "Get Started"
+            "badge": "@graphood/sdk · v1.1.1",
+            "title": "Build, launch, and scale with Graphood.",
+            "description": "Install the SDK once, then choose the path that fits your stack: typed server data, React page rendering, or an embedded editor with live preview.",
+            "button": "Start with the SDK"
         },
         "scope": {
-            "title": "Graphood API and SDK scope",
-            "description": "The Graphood Developer API, and the SDK built on top of it, provide the platform layer for secure tenant isolation and verified tenant context.",
+            "title": "One package. Three paths.",
+            "description": "The SDK keeps Graphood's platform boundary explicit while giving your team a short path from install to a working tenant-aware product.",
             "platform": {
-                "title": "What Graphood provides",
-                "description": "Authentication, API-key verification, system-to-tenant access checks, subscription and entitlement context, memberships, and other platform-owned resources are handled by Graphood."
+                "title": "Typed data client",
+                "description": "Read verified tenant context, memberships, subscriptions, capabilities, system pages, and health data with typed methods and consistent errors."
             },
             "system": {
-                "title": "What your system owns",
-                "description": "Your system owns the creation, reading, updating, and deletion (CRUD) of its business data, including products, customer orders, invoices, and workflows. Its backend and database must authorize each operation and enforce tenant isolation using verified tenant context."
+                "title": "React + editor runtime",
+                "description": "Define components once, render published pages, embed the editor, and receive trusted preview updates without importing Puck into your application."
             },
-            "boundaryNote": "This is an intentional architectural boundary: Graphood provides shared platform services, while each system owns its business logic and data model. The API and SDK do not provide universal CRUD for system data. Supported writes to Graphood's own page and editor resources remain within the platform's scope."
+            "boundaryNote": "Your backend owns business data and authorization. Graphood owns platform context, tenant isolation, subscriptions, and editor resources. API keys stay server-side; browser apps use an authenticated same-origin proxy."
         },
         "explore": {
-            "title": "Explore the Docs",
+            "title": "Choose your path",
             "readSection": "Read section",
             "cards": {
                 "quickStart": {
-                    "title": "Quick Start",
-                    "description": "Get up and running with the Graphood API in minutes."
+                    "title": "Install & fetch",
+                    "description": "Install @graphood/sdk and make your first typed server request."
                 },
                 "authentication": {
-                    "title": "Authentication",
-                    "description": "Learn how to use API keys to authenticate your requests."
+                    "title": "Secure the client",
+                    "description": "Keep API keys private and connect browser apps through your own proxy."
                 },
                 "endpoints": {
-                    "title": "Endpoints",
-                    "description": "Explore the available endpoints for tenants, users, and systems."
+                    "title": "Render with React",
+                    "description": "Build a shared config, render page data, and compose nested slots."
                 },
                 "responseFormat": {
-                    "title": "Response Format",
-                    "description": "The unified JSON response structure and status format used across the API."
+                    "title": "Embed the editor",
+                    "description": "Add Editor and Preview when your system needs a visual content workflow."
                 },
                 "errors": {
-                    "title": "Errors",
-                    "description": "Understand error codes, validation formats, and HTTP status conditions."
+                    "title": "Build & publish",
+                    "description": "Bundle your config with the Graphood CLI and upload immutable versions."
                 },
                 "changelog": {
-                    "title": "Changelog",
-                    "description": "See the latest updates, improvements, and breaking changes."
+                    "title": "API reference",
+                    "description": "Inspect the underlying endpoints, response envelopes, and error codes."
                 }
             }
         }
     },
     "EndpointsPage": {
         "title": "Endpoints",
-        "description": "Explore every available endpoint in the Graphood Developer API. Each endpoint includes request examples, parameters, responses, and possible error codes.",
+        "description": "Use the typed SDK methods for tenant reads, system pages, editor configuration, and immutable bundle delivery. The HTTP paths remain available as the transport reference.",
+        "ui": {
+            "clientNote": "The SDK unwraps successful API envelopes and returns typed data. Browser mode uses the same paths through your read-only proxy.",
+            "serverTitle": "Server methods",
+            "serverDescription": "Keep API keys on the server for tenant, membership, subscription, and system-owner operations.",
+            "systemTitle": "System-owner methods",
+            "systemDescription": "System pages and editor bundle writes require a real system-owner key and never accept a tenant slug."
+        },
         "table": {
             "headers": {
-                "method": "Method",
-                "endpoint": "Endpoint",
+                "method": "SDK method",
+                "path": "HTTP path",
+                "returns": "Returns",
                 "description": "Description",
                 "action": "View"
-            },
-            "descriptions": {
-                "health": "Check the current health status of the Developer API.",
-                "me": "Retrieve the current API context, including the system, tenant, subscription, and capabilities.",
-                "tenant": "Retrieve information about the current tenant.",
-                "memberships": "Retrieve all memberships belonging to the current tenant.",
-                "subscription": "Retrieve the tenant subscription and enabled capabilities."
             }
+        },
+        "methods": {
+            "apiInfo": "Read API version, status, and documentation links.",
+            "health": "Check API and database health with latency and timestamp details.",
+            "context": "Read the authenticated system, tenant, subscription, and capabilities.",
+            "tenant": "Read the current tenant, branding, settings, and published-site state.",
+            "memberships": "List tenant members with roles, permissions, and profile details.",
+            "subscription": "Read the active plan, billing interval, and enabled capabilities.",
+            "systemPages": "Read the complete page definition used by the system editor.",
+            "setSystemPages": "Replace the complete page definition; the home path is required.",
+            "editorConfig": "Read component fields and the active editor bundle metadata.",
+            "setEditorConfig": "Replace the complete validated editor configuration.",
+            "editorBundle": "Read the immutable editor bundle runtime and asset URLs.",
+            "uploadBundle": "Upload a JavaScript bundle and optional CSS from a trusted server or CI job."
         }
     },
     "HealthEndpointPage": {
@@ -2242,19 +2415,80 @@
             "page": "Page {page} of {totalPages}"
         }
     },
+    "faqPage": {
+        "eyebrow": "A little clarity",
+        "title": "Your questions, answered.",
+        "description": "What to know before choosing a system, completing a purchase, and getting your team started.",
+        "topicsTitle": "Browse by topic",
+        "groups": {
+            "choosing": "Choosing your system",
+            "purchases": "Purchases & payments",
+            "workspaces": "Your workspace & team"
+        },
+        "items": {
+            "platform": {
+                "question": "What can I do with Graphood?",
+                "answer": "Graphood is a marketplace for business systems. Explore the available systems, compare their features and license terms, and choose what fits your work. Your account also gives you access to your orders and the workspaces linked to your systems."
+            },
+            "licensing": {
+                "question": "Which license should I choose?",
+                "answer": "Depending on the system, you may find a recurring subscription, a purchase with resale rights, or an exclusive purchase. Each option has its own price, scope, and terms. Review the options offered on the system page and what each includes before ordering; every system does not necessarily offer all three."
+            },
+            "preview": {
+                "question": "Can I try a system before buying?",
+                "answer": "Check the selected system page for a demo, preview, or trial and its conditions. Availability and terms depend on the system. If you need to confirm whether it fits your workflow before purchasing, contact us with the system name and your requirements."
+            },
+            "payment": {
+                "question": "Where can I check the price and payment terms?",
+                "answer": "Review the selected system, license, and plan before checkout. Check the price, currency, billing cycle, and included features and limits. Payment options are shown during checkout. If anything is unclear, contact support before completing your purchase."
+            },
+            "activation": {
+                "question": "How do I access my system after payment?",
+                "answer": "Once payment is confirmed and your order is activated, open the workspace linked to your system from your account. If payment or activation is still pending, check the order status. Contact support with your order reference if you need help."
+            },
+            "refunds": {
+                "question": "Can I cancel a subscription or request a refund?",
+                "answer": "Monthly subscriptions are non-refundable for the current month and can be cancelled before the next billing cycle. One-time purchases are eligible for a full refund within 14 days; custom domains and setup fees are non-refundable. Read the full refund and cancellation policy for the conditions and processing details."
+            },
+            "workspace": {
+                "question": "Is my workspace linked to a particular system?",
+                "answer": "Yes. Each workspace is linked to its own system and has its own members, roles, and access settings. If you belong to more than one workspace, choose the relevant workspace from your account to access that system and its settings."
+            },
+            "team": {
+                "question": "Can I invite my team and manage their access?",
+                "answer": "Workspace owners and members with the required permissions can invite teammates and manage roles from the workspace dashboard. Available member limits and capabilities depend on the plan. Review those limits before choosing a plan for your team."
+            },
+            "domains": {
+                "question": "Can I use my own domain?",
+                "answer": "Custom-domain availability and setup depend on the selected system and its deployment. Contact us before purchasing to confirm support, any setup requirements, and applicable fees. Custom-domain and setup fees are non-refundable under the refund policy."
+            }
+        },
+        "refundLink": "Read the refund policy",
+        "support": {
+            "title": "Still have a question?",
+            "description": "Tell us which system you are considering or share your order reference so we can help with your next step.",
+            "contact": "Contact us",
+            "explore": "Explore the marketplace"
+        }
+    },
     "refundPolicy": {
         "title": "Refund & Cancellation Policy",
-        "subtitle": "Clear terms for every Graphood purchase and subscription.",
-        "testModeTitle": "Test Mode",
+        "subtitle": "Check what can be refunded, when to cancel your subscription, and how to request help with a purchase.",
+        "eyebrow": "Before you buy",
+        "contentsTitle": "On this page",
+        "requestHint": "Include your order reference and the email address used for your purchase to help us review your request.",
+        "contactSupport": "Contact support",
+        "emailSupport": "Email us",
+        "testModeTitle": "Preview before you buy",
         "testModeBadge": "Free preview",
         "oneTimeTitle": "One-time purchases",
         "oneTimeBadge": "100% refund · 14 days",
         "monthlyTitle": "Monthly subscriptions",
         "monthlyBadge": "Cancel before renewal",
-        "exclusionsTitle": "Exclusions",
+        "exclusionsTitle": "Non-refundable charges",
         "exclusionsBadge": "Strictly non-refundable",
-        "manualTitle": "Manual processing",
-        "manualBadge": "5-10 business days",
+        "manualTitle": "Request a refund",
+        "manualBadge": "After approval · 5-10 business days",
         "testModeClause": "Before buying, you can use Test Mode to preview the full experience free of charge.",
         "oneTimePurchase": "One-time purchases are eligible for a 100% full refund within 14 days. After 14 days, one-time purchases are non-refundable.",
         "monthlySubscriptions": "Monthly subscriptions are non-refundable for the current month. You may cancel at any time before the next billing cycle. Annual plans are not offered.",

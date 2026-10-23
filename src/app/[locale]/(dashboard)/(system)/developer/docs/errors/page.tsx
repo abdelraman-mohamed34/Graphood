@@ -61,6 +61,25 @@ export default function ErrorsPage() {
                 />
             </section>
 
+            <section className="space-y-4 border border-primary/20 bg-primary/5 p-6 sm:p-8">
+                <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("sdkErrors.title")}</h2>
+                <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t("sdkErrors.description")}</p>
+                <CodeBlock
+                    language="typescript"
+                    code={`import { GraphoodAPIError, GraphoodNetworkError } from "@graphood/sdk";
+
+try {
+  await graphood.getTenant();
+} catch (error) {
+  if (error instanceof GraphoodAPIError) {
+    console.error(error.code, error.statusCode, error.message);
+  } else if (error instanceof GraphoodNetworkError) {
+    console.error(error.message);
+  }
+}`}
+                />
+            </section>
+
             {/* HTTP Status Codes */}
             <section className="space-y-4">
                 <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">

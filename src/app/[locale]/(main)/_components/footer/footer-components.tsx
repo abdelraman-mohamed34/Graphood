@@ -3,8 +3,10 @@
 import Image from "next/image";
 
 import { Link } from "@/i18n/navigation";
+import RollingText from "@/shared/_components/rolling-text";
 import { IconBrandInstagram } from "@tabler/icons-react";
 import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
+import { useLocale } from "next-intl";
 
 export interface SocialLink {
     label: string;
@@ -82,6 +84,8 @@ interface FooterColumnProps {
 }
 
 export function FooterColumn({ title, links }: FooterColumnProps) {
+    const locale = useLocale();
+
     return (
         <nav aria-label={title} className="w-full min-w-0 space-y-8 sm:space-y-12 lg:w-auto lg:max-w-[24%]">
             <h2 className="font-mono text-base font-medium uppercase leading-6 tracking-tight text-neutral-400 sm:text-lg rtl:font-sans">
@@ -90,7 +94,7 @@ export function FooterColumn({ title, links }: FooterColumnProps) {
             <ul className="space-y-5">
                 {links.map((link) => {
                     const isExternal = /^https?:\/\//.test(link.href);
-                    const linkClassName = "group inline-flex max-w-full items-center gap-3 text-lg leading-7 tracking-tight text-neutral-100 transition-colors duration-300 hover:text-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:text-xl";
+                    const linkClassName = "group inline-flex max-w-full items-center gap-3 text-lg leading-7 tracking-tight text-neutral-100 transition-colors duration-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:text-xl";
 
                     return (
                         <li key={`${link.href}-${link.label}`}>
@@ -99,9 +103,10 @@ export function FooterColumn({ title, links }: FooterColumnProps) {
                                     href={link.href}
                                     target={link.href.startsWith("https://mail.google.com/") ? "_self" : "_blank"}
                                     rel="noopener noreferrer"
+                                    data-wave-link
                                     className={linkClassName}
                                 >
-                                    <span>{link.label}</span>
+                                    <RollingText text={link.label} words={locale === "ar"} />
                                     <ArrowUpRight
                                         aria-hidden="true"
                                         strokeWidth={1.8}
@@ -109,8 +114,8 @@ export function FooterColumn({ title, links }: FooterColumnProps) {
                                     />
                                 </a>
                             ) : (
-                                <Link href={link.href} className={linkClassName}>
-                                    {link.label}
+                                <Link href={link.href} data-wave-link className={linkClassName}>
+                                    <RollingText text={link.label} words={locale === "ar"} />
                                 </Link>
                             )}
                         </li>

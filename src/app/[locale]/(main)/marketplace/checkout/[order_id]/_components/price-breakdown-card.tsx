@@ -15,11 +15,11 @@ export function PriceBreakdownCard({ pricing, formatMoney }: PriceBreakdownCardP
     const t = useTranslations("checkout");
 
     return (
-        <section className="rounded-sm border border-neutral-300 bg-white p-6">
+        <section className="rounded-sm border border-border bg-card p-6 text-foreground">
             <h2 className="mb-4 text-xl font-semibold">{t("orderSummary")}</h2>
             <div className="space-y-2">
                 <div className="flex justify-between"><span>{t("subtotal")}</span><span>{formatMoney(pricing.subtotal)}</span></div>
-                <div className="flex justify-between text-green-600 dark:text-green-500">
+                <div className="flex justify-between text-primary">
                     <span>
                         {pricing.discountPercentage == null
                             ? t("discount")

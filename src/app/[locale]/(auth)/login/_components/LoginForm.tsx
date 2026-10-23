@@ -42,9 +42,15 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
   const params = useSearchParams();
   const token = params.get("token");
   const tenant = params.get("tenant");
-  const registerHref = token && tenant
-    ? { pathname: "/register", query: { token, tenant } }
-    : "/register";
+  const next = params.get("next");
+  const registerQuery = new URLSearchParams();
+  if (token && tenant) {
+    registerQuery.set("token", token);
+    registerQuery.set("tenant", tenant);
+  }
+  if (next) registerQuery.set("next", next);
+  const registerQueryString = registerQuery.toString();
+  const registerHref = registerQueryString ? `/register?${registerQueryString}` : "/register";
   const inputClassName = "h-11 rounded-sm bg-background px-4 text-base md:text-base focus-visible:ring-2 focus-visible:ring-ring";
 
   return (

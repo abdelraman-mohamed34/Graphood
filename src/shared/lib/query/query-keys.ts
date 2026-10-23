@@ -25,6 +25,8 @@ export const queryKeys = {
         public: () => ["systems", "public"] as const,
         owned: () => ["systems", "owned"] as const,
         detail: (systemId?: string) => ["systems", "detail", systemId] as const,
+        feedback: (systemId: string) => ["systems", systemId, "feedback"] as const,
+        marketplaceAccess: (systemId: string, userId?: string) => ["marketplace", "access", systemId, userId] as const,
         apiKeys: (systemId?: string) => ["systems", "detail", systemId, "api-keys"] as const,
         coupons: (systemId?: string) => ["systems", "detail", systemId, "coupons"] as const,
     },
@@ -54,6 +56,13 @@ export const queryKeys = {
 } as const;
 
 export const mutationKeys = {
+    contact: {
+        submit: () => ["contact", "submit"] as const,
+    },
+    systems: {
+        review: (systemId: string) => ["systems", systemId, "review"] as const,
+        like: (systemId: string) => ["systems", systemId, "like"] as const,
+    },
     tenants: {
         update: (tenantSlug: string) => ["tenants", tenantSlug, "update"] as const,
         removeMember: (tenantSlug: string) => ["tenants", tenantSlug, "memberships", "remove"] as const,

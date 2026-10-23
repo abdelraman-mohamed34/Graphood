@@ -62,14 +62,14 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
         <div
             dir="ltr"
             className={cn(
-                "group min-w-0 max-w-full gap-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50/70 transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:border-zinc-700",
+                "group min-w-0 max-w-full gap-0 overflow-hidden rounded-sm border border-[#383838] bg-[#181818] transition-colors hover:border-primary/60",
                 className,
             )}
         >
             <div
                 role="tablist"
                 aria-label="Package manager"
-                className="flex h-10 w-full items-center justify-start rounded-none border-b border-gray-200 bg-zinc-100/80 p-0 px-1 dark:border-gray-800 dark:bg-zinc-900/80"
+                className="flex h-10 w-full items-center justify-start rounded-none border-b border-[#383838] bg-[#202020] p-0 px-1"
             >
                 {tabs.map((tab, index) => {
                     const isActive = index === activeTab;
@@ -88,8 +88,8 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
                             }}
                             onKeyDown={(event) => handleTabKeyDown(event, index)}
                             className={cn(
-                                "h-10 min-w-16 flex-none rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-4 text-xs font-medium tracking-wide text-zinc-500 shadow-none after:hidden hover:text-zinc-900 focus-visible:z-10 dark:bg-transparent dark:text-zinc-500 dark:hover:text-zinc-100",
-                                isActive && "border-b-primary bg-white/70 text-zinc-950 dark:bg-zinc-800/70 dark:text-zinc-50",
+                                "h-10 min-w-16 flex-none rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-4 text-xs font-medium tracking-wide text-[#9a9a9a] shadow-none after:hidden hover:text-white focus-visible:z-10",
+                                isActive && "border-b-primary bg-[#181818] text-white",
                             )}
                         >
                             {tab.label}
@@ -102,11 +102,11 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
                 <button
                     type="button"
                     onClick={handleCopy}
-                    className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white/90 text-zinc-600 opacity-0 shadow-sm transition-all hover:bg-zinc-100 hover:text-zinc-900 focus-visible:opacity-100 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                    className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-sm border border-[#383838] bg-[#202020] text-[#b3b3b3] opacity-0 transition-all hover:bg-[#2a2a2a] hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
                     aria-label="Copy code"
                 >
                     {copied ? (
-                        <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-primary" />
                     ) : (
                         <Copy className="h-4 w-4" />
                     )}
@@ -115,7 +115,7 @@ export function TabbedCodeBlock({ tabs, className }: TabbedCodeBlockProps) {
                 <pre
                     role="tabpanel"
                     aria-live="polite"
-                    className="!m-0 !max-w-full overflow-x-auto overscroll-x-contain !bg-transparent !p-4 pe-12 font-mono text-xs leading-relaxed text-zinc-800 [scrollbar-color:theme(colors.zinc.300)_transparent] [scrollbar-width:thin] sm:text-sm dark:text-zinc-200 dark:[scrollbar-color:theme(colors.zinc.700)_transparent]"
+                    className="!m-0 !max-w-full overflow-x-auto overscroll-x-contain !bg-transparent !p-4 pe-12 font-mono text-xs leading-relaxed text-[#e6e6e6] [scrollbar-color:#555_transparent] [scrollbar-width:thin] sm:text-sm"
                 >
                     <code key={selectedTab.label} className="animate-in fade-in duration-150">
                         <span className={selectedTab.commandNameClassName}>

@@ -1,0 +1,37 @@
+.reveal {
+  min-width: 0;
+  --reveal-distance: 20px;
+}
+
+.reveal[data-reveal="running"][data-reveal-mode="section"] {
+  animation: reveal-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0s) both;
+}
+
+.reveal[data-reveal="running"][data-reveal-mode="words"] [data-scroll-reveal-word] {
+  animation: reveal-word-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0s) + var(--reveal-word-delay, 0s)) both;
+}
+
+@keyframes reveal-enter {
+  from { opacity: 0; transform: translateY(var(--reveal-distance)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reveal-word-enter {
+  from { opacity: 0; transform: translateY(0.4em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .reveal { --reveal-distance: 10px; }
+  .reveal[data-reveal="running"][data-reveal-mode="section"],
+  .reveal[data-reveal="running"][data-reveal-mode="words"] [data-scroll-reveal-word] {
+    animation-duration: 400ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal="running"][data-reveal-mode="section"],
+  .reveal[data-reveal="running"][data-reveal-mode="words"] [data-scroll-reveal-word] {
+    animation: none;
+  }
+}

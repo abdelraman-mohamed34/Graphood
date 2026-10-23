@@ -4,7 +4,6 @@ import Footer from "../../(main)/_components/footer/Footer";
 import Hero from "../../(main)/_components/hero";
 import HomeHeader from "./_components/home-header";
 import AboutSection from "../../(main)/_components/about/about-section";
-import HomeBottomBlur from "./_components/home-bottom-blur";
 import Testimony from "./_components/testimony";
 import AllSystems from "./_components/all-systems";
 import AllSystemsLink from "./_components/all-systems-link";
@@ -49,7 +48,6 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
       <Sponsors />
 
       <Footer />
-      <HomeBottomBlur />
     </main>
   );
 }

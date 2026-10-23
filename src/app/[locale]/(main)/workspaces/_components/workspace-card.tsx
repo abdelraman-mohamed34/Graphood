@@ -28,8 +28,8 @@ export function WorkspaceCard({
 }: WorkspaceCardProps) {
     return (
         <Link href={href} className="block">
-            <Card className="group overflow-hidden pt-0 transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl">
-                <div className="relative aspect-video overflow-hidden">
+            <Card className="group overflow-hidden rounded-none border border-border bg-[#191919] pt-0 text-foreground ring-0 transition-colors duration-300 hover:border-primary/60">
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-border">
                     <Image
                         src={image || "/images/branding/icon.png"}
                         alt={title}
@@ -37,13 +37,13 @@ export function WorkspaceCard({
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover brightness-60 grayscale transition-all duration-300 group-hover:scale-105 group-hover:brightness-75 dark:brightness-40"
                     />
-                    <div className="absolute inset-0 bg-black/30 transition-colors duration-300 group-hover:bg-black/20" />
+                    <div className="absolute inset-0 bg-black/35 transition-colors duration-300 group-hover:bg-black/20" />
                 </div>
 
-                <CardHeader className="space-y-3">
+                <CardHeader className="space-y-3 rounded-none p-5">
                     {role && (
                         <CardAction>
-                            <Badge variant="secondary">
+                            <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary">
                                 {role}
                             </Badge>
                         </CardAction>

@@ -1,240 +1,209 @@
-'use client';
+"use client";
 
+import { ArrowDown, ArrowUpRight, Check, Code2, Layers3, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
+
+import { Link } from "@/i18n/navigation";
 import { CodeBlock } from "@/shared/_components/code-block";
 import { TabbedCodeBlock } from "@/shared/_components/tabbed-code-block";
-import {
-    DEVELOPER_API_BASE_URL,
-    DEVELOPER_SANDBOX_API_BASE_URL,
-} from "@/shared/lib/api/developer/base-url";
 
 export default function QuickStartPage() {
     const t = useTranslations("QuickStartPage");
 
     return (
-        <div className="w-full max-w-4xl space-y-10 py-6 px-4 sm:px-6">
-            {/* Header */}
-            <header className="space-y-3">
-                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="w-full max-w-5xl space-y-12 py-6 sm:space-y-16 sm:py-10">
+            <header className="max-w-3xl space-y-5">
+                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                    <span className="size-1.5 rounded-full bg-primary" />
                     {t("title")}
-                </h1>
-
-                <div className="text-base text-muted-foreground sm:text-lg">
-                    {t("description")}
                 </div>
+                <h1 className="text-4xl font-medium leading-[1.05] tracking-[-0.055em] sm:text-6xl">{t("title")}</h1>
+                <p className="text-base leading-7 text-muted-foreground sm:text-lg">{t("description")}</p>
             </header>
 
-            {/* Create a Graphood app */}
-            <section className="space-y-4">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                        {t("cli.title")}
-                    </h2>
+            <section className="grid gap-px overflow-hidden border border-border bg-border md:grid-cols-3">
+                {[
+                    { icon: Server, title: t("ui.serverTitle"), text: t("ui.serverDescription") },
+                    { icon: Code2, title: t("ui.reactTitle"), text: t("ui.reactDescription") },
+                    { icon: Layers3, title: t("ui.editorTitle"), text: t("ui.editorDescription") },
+                ].map(({ icon: Icon, title, text }) => (
+                    <article key={title} className="bg-card p-5 sm:p-6">
+                        <Icon className="mb-8 size-5 text-primary" />
+                        <h2 className="font-medium">{title}</h2>
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">{text}</p>
+                    </article>
+                ))}
+            </section>
 
-                    <div className="text-sm text-muted-foreground sm:text-base">
-                        {t("cli.description")}
+            <section className="space-y-5">
+                <div className="flex items-center gap-3">
+                    <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">1</span>
+                    <div>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("cli.title")}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">{t("cli.description")}</p>
                     </div>
                 </div>
-
                 <TabbedCodeBlock
                     tabs={[
-                        {
-                            label: "npm",
-                            command: "npx create-graphood-app <project-name>",
-                            commandName: "npx",
-                            commandNameClassName: "font-semibold text-red-600 dark:text-red-400",
-                        },
-                        {
-                            label: "pnpm",
-                            command: "pnpm dlx create-graphood-app <project-name>",
-                            commandName: "pnpm",
-                            commandNameClassName: "font-semibold text-amber-600 dark:text-amber-400",
-                        },
-                        {
-                            label: "yarn",
-                            command: "yarn create graphood-app <project-name>",
-                            commandName: "yarn",
-                            commandNameClassName: "font-semibold text-sky-600 dark:text-sky-400",
-                        },
+                        { label: "npm", command: "npm i @graphood/sdk", commandName: "npm", commandNameClassName: "text-primary" },
+                        { label: "pnpm", command: "pnpm add @graphood/sdk", commandName: "pnpm", commandNameClassName: "text-primary" },
+                        { label: "yarn", command: "yarn add @graphood/sdk", commandName: "yarn", commandNameClassName: "text-primary" },
                     ]}
                 />
+                <ul className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
+                    {[t("prerequisites.item1"), t("ui.node"), t("ui.reactPeer")].map((item) => (
+                        <li key={item} className="flex items-start gap-2 border border-border bg-background p-3">
+                            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                            {item}
+                        </li>
+                    ))}
+                </ul>
+            </section>
 
-                <div className="space-y-2 pt-2">
-                    <h3 className="font-semibold text-foreground">
-                        {t("cli.run.title")}
-                    </h3>
-                    <div className="text-sm text-muted-foreground sm:text-base">
-                        {t("cli.run.description")}
+            <section className="space-y-5">
+                <div className="flex items-center gap-3">
+                    <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">2</span>
+                    <div>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("firstRequest.title")}</h2>
+                        <p className="mt-1 text-sm text-muted-foreground">{t("firstRequest.description")}</p>
                     </div>
+                </div>
+                <CodeBlock
+                    language="typescript"
+                    className="border-border bg-zinc-950 dark:bg-zinc-950"
+                    code={`import { Graphood } from "@graphood/sdk";
+
+const graphood = new Graphood({
+  apiKey: process.env.GRAPHOOD_API_KEY!,
+  tenantSlug: "your-workspace",
+});
+
+const tenant = await graphood.getTenant();
+const { subscription, capabilities } = await graphood.getSubscription();
+
+console.log(tenant.name, subscription.plan, capabilities.api);`}
+                />
+            </section>
+
+            <section id="render" className="grid gap-6 scroll-mt-24">
+                <div className="space-y-4 border border-border bg-card p-5 sm:p-7">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">3</span>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("ui.browserTitle")}</h2>
+                    </div>
+                    <p className="text-sm leading-6 text-muted-foreground">{t("ui.browserDescription")}</p>
                     <CodeBlock
-                        language="bash"
-                        code={"cd <project-name>\nnpm run dev"}
+                        language="typescript"
+                        className="border-border bg-zinc-950 dark:bg-zinc-950"
+                        code={`import { Graphood } from "@graphood/sdk";
+
+const graphood = new Graphood({
+  proxyUrl: "/api/graphood",
+});
+
+const tenant = await graphood.getTenant();`}
+                    />
+                    <p className="text-xs leading-5 text-muted-foreground">{t("ui.browserNote")}</p>
+                </div>
+
+                <div className="space-y-4 border border-border bg-card p-5 sm:p-7">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">4</span>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("ui.renderTitle")}</h2>
+                    </div>
+                    <p className="text-sm leading-6 text-muted-foreground">{t("ui.renderDescription")}</p>
+                    <CodeBlock
+                        language="tsx"
+                        className="border-border bg-zinc-950 dark:bg-zinc-950"
+                        code={`import { Render } from "@graphood/sdk/react";
+import type { SiteData } from "@graphood/sdk";
+import config from "./graphood.config";
+
+export function PublishedPage({ data }: { data: SiteData }) {
+  return <Render config={config} data={data} />;
+}`}
                     />
                 </div>
             </section>
 
-            {/* Prerequisites */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("prerequisites.title")}
-                </h2>
-
-                <ul className="list-disc space-y-2 ps-6 text-sm text-muted-foreground sm:text-base">
-                    <li>{t("prerequisites.item1")}</li>
-                    <li>{t("prerequisites.item2")}</li>
-                    <li>{t("prerequisites.item3")}</li>
-                    <li>{t("prerequisites.item4")}</li>
-                </ul>
-            </section>
-
-            {/* Environments and base URLs */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("environments.title")}
-                </h2>
-
-                <div className="text-sm text-muted-foreground sm:text-base">
-                    {t("environments.description")}
-                </div>
-
-                <div className="overflow-hidden rounded-xl border bg-card">
-                    <table className="w-full text-start text-sm">
-                        <thead className="border-b bg-muted/50 text-muted-foreground">
-                            <tr>
-                                <th className="px-5 py-3.5 text-start font-medium">{t("environments.table.environment")}</th>
-                                <th className="px-5 py-3.5 text-start font-medium">{t("environments.table.baseUrl")}</th>
-                                <th className="px-5 py-3.5 text-start font-medium">{t("environments.table.keyPrefix")}</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                            <tr>
-                                <td className="px-5 py-4 font-medium">{t("environments.production")}</td>
-                                <td className="px-5 py-4 font-mono text-xs sm:text-sm">{DEVELOPER_API_BASE_URL}</td>
-                                <td className="px-5 py-4 font-mono text-xs text-emerald-600 dark:text-emerald-400">gh_live_...</td>
-                            </tr>
-                            <tr>
-                                <td className="px-5 py-4 font-medium">{t("environments.sandbox")}</td>
-                                <td className="px-5 py-4 font-mono text-xs sm:text-sm">{DEVELOPER_SANDBOX_API_BASE_URL}</td>
-                                <td className="px-5 py-4 font-mono text-xs text-sky-600 dark:text-sky-400">gh_test_...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-5 dark:bg-sky-500/10">
-                    <h3 className="font-semibold text-foreground">{t("environments.note.title")}</h3>
-                    <div className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                        {t("environments.note.description")}
+            <section id="editor" className="space-y-6 scroll-mt-24">
+                <div className="max-w-2xl space-y-2">
+                    <div className="flex items-center gap-3">
+                        <span className="grid size-8 place-items-center rounded-full bg-primary font-mono text-sm text-primary-foreground">5</span>
+                        <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("ui.editorTitle")}</h2>
                     </div>
+                    <p className="text-sm leading-6 text-muted-foreground">{t("ui.editorDescription")}</p>
                 </div>
+                <div className="grid gap-px overflow-hidden border border-border bg-border lg:grid-cols-2">
+                    <article className="space-y-4 bg-card p-5 sm:p-7">
+                        <div className="flex items-center gap-2">
+                            <Layers3 className="size-4 text-primary" />
+                            <h3 className="font-medium">{t("ui.editorWorkspaceTitle")}</h3>
+                        </div>
+                        <p className="text-sm leading-6 text-muted-foreground">{t("ui.editorWorkspaceDescription")}</p>
+                        <CodeBlock
+                            language="tsx"
+                            className="border-border bg-zinc-950 dark:bg-zinc-950"
+                            code={`"use client";
 
-                <CodeBlock
-                    language="bash"
-                    code={`curl --request GET \\
-  --url ${DEVELOPER_SANDBOX_API_BASE_URL}/me?tenantSlug=sandbox \\
-  --header "Authorization: Bearer gh_test_YOUR_API_KEY"`}
-                />
+import { Editor } from "@graphood/sdk/react";
+import "@graphood/sdk/react.css";
+import config from "./graphood.config";
+import type { SiteData } from "@graphood/sdk";
 
-            </section>
-
-            {/* Authentication */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("auth.title")}
-                </h2>
-
-                <div className="text-sm text-muted-foreground sm:text-base">
-                    {t("auth.description")}
-                </div>
-
-                <CodeBlock language="text" code="Authorization: Bearer YOUR_API_KEY" />
-            </section>
-
-            {/* Your First Request */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("firstRequest.title")}
-                </h2>
-
-                <div className="text-sm text-muted-foreground sm:text-base">
-                    {t("firstRequest.description")}
-                </div>
-
-                <CodeBlock
-                    language="bash"
-                    code={`curl --request GET \\
-  --url ${DEVELOPER_API_BASE_URL}/me?tenantSlug=workspace-slug \\
-  --header "Authorization: Bearer YOUR_API_KEY"`}
-                />
-            </section>
-
-            {/* Example Response */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("exampleResponse.title")}
-                </h2>
-
-                <CodeBlock
-                    language="json"
-                    code={`{
-  "success": true,
-  "data": {
-    "name": "Graphood Developer API",
-    "version": "v1",
-    "status": "ok",
-    "message": "Welcome to the Graphood Developer API.",
-    "links": {
-      "documentation": "/developer/docs",
-      "health": "/api/developer/v1/health"
-    }
-  }
+export function PageEditor({ draft }: { draft: SiteData | null }) {
+  return (
+    <Editor
+      config={config}
+      data={draft}
+      title="Graphood editor"
+      onChange={(nextDraft) => saveDraft(nextDraft)}
+      onPublish={(published) => publishPage(published)}
+    />
+  );
 }`}
-                />
+                        />
+                    </article>
+                    <article className="space-y-4 bg-card p-5 sm:p-7">
+                        <div className="flex items-center gap-2">
+                            <Code2 className="size-4 text-primary" />
+                            <h3 className="font-medium">{t("ui.previewTitle")}</h3>
+                        </div>
+                        <p className="text-sm leading-6 text-muted-foreground">{t("ui.previewDescription")}</p>
+                        <CodeBlock
+                            language="tsx"
+                            className="border-border bg-zinc-950 dark:bg-zinc-950"
+                            code={`"use client";
+
+import { Preview } from "@graphood/sdk/react";
+import config from "./graphood.config";
+
+export default function EditorPreview() {
+  return (
+    <Preview
+      config={config}
+      allowedEditorOrigin="https://graphood.com"
+    />
+  );
+}`}
+                        />
+                    </article>
+                </div>
             </section>
 
-            {/* Next Steps */}
-            <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {t("nextSteps.title")}
-                </h2>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-xl border bg-card p-5 transition-colors hover:bg-muted/30">
-                        <h3 className="font-semibold text-foreground">
-                            {t("nextSteps.items.auth.title")}
-                        </h3>
-                        <div className="mt-2 text-xs text-muted-foreground leading-relaxed sm:text-sm">
-                            {t("nextSteps.items.auth.description")}
-                        </div>
-                    </div>
-
-                    <div className="rounded-xl border bg-card p-5 transition-colors hover:bg-muted/30">
-                        <h3 className="font-semibold text-foreground">
-                            {t("nextSteps.items.endpoints.title")}
-                        </h3>
-                        <div className="mt-2 text-xs text-muted-foreground leading-relaxed sm:text-sm">
-                            {t("nextSteps.items.endpoints.description")}
-                        </div>
-                    </div>
-
-                    <div className="rounded-xl border bg-card p-5 transition-colors hover:bg-muted/30">
-                        <h3 className="font-semibold text-foreground">
-                            {t("nextSteps.items.responseFormat.title")}
-                        </h3>
-                        <div className="mt-2 text-xs text-muted-foreground leading-relaxed sm:text-sm">
-                            {t("nextSteps.items.responseFormat.description")}
-                        </div>
-                    </div>
-
-                    <div className="rounded-xl border bg-card p-5 transition-colors hover:bg-muted/30">
-                        <h3 className="font-semibold text-foreground">
-                            {t("nextSteps.items.errors.title")}
-                        </h3>
-                        <div className="mt-2 text-xs text-muted-foreground leading-relaxed sm:text-sm">
-                            {t("nextSteps.items.errors.description")}
-                        </div>
-                    </div>
+            <section id="build" className="space-y-5 border-t border-border pt-8 scroll-mt-24">
+                <div className="flex items-center gap-3">
+                    <ArrowDown className="size-4 text-primary" />
+                    <h2 className="text-2xl font-medium tracking-[-0.04em]">{t("cli.run.title")}</h2>
                 </div>
+                <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{t("cli.run.description")}</p>
+                <CodeBlock language="bash" code={`npx graphood build --config ./graphood.config.tsx --out-dir ./graphood-build --version 1.0.0
+
+# Upload an immutable editor bundle from CI
+GRAPHOOD_API_KEY=gh_live_... npx graphood push --config ./graphood.config.tsx --version 1.0.0`} />
+                <Link href="/developer/docs/authentication" className="inline-flex items-center gap-2 text-sm text-primary hover:underline">
+                    {t("ui.continueAuth")} <ArrowUpRight className="size-4" />
+                </Link>
             </section>
         </div>
     );

@@ -30,7 +30,6 @@ export function Footer() {
             title: t("categories.company"),
             links: [
                 { label: t("links.about"), href: "/about" },
-                { label: t("links.changelog"), href: "/developer/docs/changelog" },
                 { label: t("links.support"), href: "/contact" },
                 { label: t("links.faq"), href: "/faq" },
                 { label: t("refundPolicy"), href: "/refund-policy" },
@@ -60,7 +59,7 @@ export function Footer() {
     const year = date.getFullYear()
 
     return (
-        <footer className="w-full px-6 pt-16 text-white sm:pt-24 mt-20">
+        <footer className="mt-20 w-full min-w-0 px-4 pt-16 pb-6 text-white sm:px-6 sm:pt-24 sm:pb-8">
             <div className="grid w-full grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:flex lg:items-start lg:justify-between">
                 {footerSections.map((section) => (
                     <FooterColumn
@@ -71,13 +70,15 @@ export function Footer() {
                 ))}
             </div>
 
-            <div className="flex flex-col gap-4 pt-16 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between sm:pt-24 lg:pt-30">
-                <p>© {year} Graphood. {t("rights")}</p>
-                <div className="flex items-center gap-4">
-                    <LanguageMenu />
+            <div className="flex items-center justify-between gap-3 pt-12 text-xs text-white/60 sm:gap-6 sm:pt-24 sm:text-sm lg:pt-30">
+                <p className="min-w-0 flex-1 leading-5">© {year} <bdi dir="ltr">Graphood.</bdi> {t("rights")}</p>
+                <div className="shrink-0">
+                    <LanguageMenu showLabel side="top" />
                 </div>
             </div>
-            <p className="text-[clamp(3rem,15vw,12rem)] font-extrabold leading-none tracking-tight">Graphood</p>
+            <div className="mt-6 overflow-x-clip [container-type:inline-size] sm:mt-8">
+                <p dir="ltr" className="whitespace-nowrap text-start font-sans text-[clamp(2rem,20cqw,12rem)] font-extrabold leading-none tracking-[-0.055em]">Graphood</p>
+            </div>
         </footer>
     );
 }

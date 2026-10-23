@@ -6,10 +6,11 @@ import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-// استيراد الثيم الفاتح
-import "prismjs/themes/prism.css";
 import "prismjs/components/prism-json";
 import "prismjs/components/prism-bash";
+import "prismjs/components/prism-typescript";
+import "prismjs/components/prism-jsx";
+import "prismjs/components/prism-tsx";
 
 import { cn } from "@/lib/utils";
 
@@ -39,10 +40,10 @@ export function CodeBlock({
     };
 
     return (
-        <div dir="ltr" className={cn("relative group min-w-0 max-w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50/70 p-1 transition-colors hover:border-zinc-300", className)}>
+        <div dir="ltr" className={cn("docs-code group relative min-w-0 max-w-full overflow-hidden rounded-sm border border-border bg-[#101214] p-1 text-zinc-100 transition-colors hover:border-primary/50", className)}>
             <button
                 onClick={handleCopy}
-                className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white/90 text-zinc-600 opacity-0 shadow-sm transition-all hover:bg-zinc-100 hover:text-zinc-900 group-hover:opacity-100"
+                className="absolute end-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-sm border border-zinc-700 bg-zinc-900/90 text-zinc-300 opacity-0 transition-all hover:bg-zinc-800 hover:text-white group-hover:opacity-100 focus-visible:opacity-100"
                 aria-label="Copy code"
             >
                 {copied ? (
@@ -52,8 +53,8 @@ export function CodeBlock({
                 )}
             </button>
 
-            <pre className="!m-0 !max-w-full !bg-transparent !p-4 font-mono text-xs sm:text-sm overflow-x-auto overscroll-x-contain leading-relaxed [scrollbar-color:theme(colors.zinc.300)_transparent] [scrollbar-width:thin]">
-                <code className={`language-${language}`}>
+            <pre className="!m-0 !max-w-full !bg-transparent !p-4 font-mono text-xs leading-relaxed text-zinc-100 sm:text-sm overflow-x-auto overscroll-x-contain [scrollbar-color:theme(colors.zinc.700)_transparent] [scrollbar-width:thin]">
+                <code className={`language-${language} text-zinc-100`}>
                     {code.trim()}
                 </code>
             </pre>

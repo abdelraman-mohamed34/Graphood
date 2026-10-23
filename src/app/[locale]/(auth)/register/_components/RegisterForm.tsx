@@ -40,7 +40,15 @@ export default function RegisterForm() {
   const params = useSearchParams();
   const token = params.get("token");
   const tenant = params.get("tenant");
-  const loginHref = token && tenant ? { pathname: "/login", query: { token, tenant } } : "/login";
+  const next = params.get("next");
+  const loginQuery = new URLSearchParams();
+  if (token && tenant) {
+    loginQuery.set("token", token);
+    loginQuery.set("tenant", tenant);
+  }
+  if (next) loginQuery.set("next", next);
+  const loginQueryString = loginQuery.toString();
+  const loginHref = loginQueryString ? `/login?${loginQueryString}` : "/login";
   const inputClassName = "h-11 rounded-sm bg-background px-4 text-base md:text-base focus-visible:ring-2 focus-visible:ring-ring";
 
   const onSubmit = async ({ first_name, last_name, email, password }: RegisterFormValues) => {

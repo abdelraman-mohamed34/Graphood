@@ -40,15 +40,15 @@ export default async function Page({ params, searchParams }: PageProps) {
     if (!invitation) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-background p-4">
-                <div className="max-w-md w-full rounded-lg border border-red-200 bg-white p-6 shadow-sm text-center">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 mb-4">
-                        <span className="text-red-600 text-xl font-bold">!</span>
+                <div className="w-full max-w-md border border-destructive/40 bg-card p-6 text-center">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
+                        <span className="text-xl font-bold text-destructive">!</span>
                     </div>
-                    <h1 className="text-xl font-bold text-slate-900 mb-2">{t('invalidTitle')}</h1>
-                    <p className="text-sm text-slate-600 mb-6">
+                    <h1 className="mb-2 text-xl font-bold text-foreground">{t('invalidTitle')}</h1>
+                    <p className="mb-6 text-sm text-muted-foreground">
                         {t('invalidDescription')}
                     </p>
-                    <a href={`/${locale}`} className="inline-block w-full rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-900 transition-colors">
+                    <a href={`/${locale}`} className="inline-block w-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover">
                         {t('goHome')}
                     </a>
                 </div>
@@ -67,30 +67,30 @@ export default async function Page({ params, searchParams }: PageProps) {
 
     if (!tenantRecord || (tenant !== tenantRecord.id && tenant !== tenantRecord.slug)) {
         console.error('Invitation Validation Error:', new Error('Tenant identifier does not match invitation'))
-        return <div className="flex min-h-screen items-center justify-center bg-background p-4"><div className="max-w-md w-full rounded-lg border border-red-200 bg-white p-6 shadow-sm text-center"><h1 className="text-xl font-bold text-slate-900 mb-2">{t('invalidTitle')}</h1><p className="text-sm text-slate-600 mb-6">{t('invalidDescription')}</p><a href={`/${locale}`} className="inline-block w-full rounded-md bg-slate-800 px-4 py-2 text-sm font-semibold text-white">{t('goHome')}</a></div></div>
+        return <div className="flex min-h-screen items-center justify-center bg-background p-4"><div className="w-full max-w-md border border-destructive/40 bg-card p-6 text-center"><h1 className="mb-2 text-xl font-bold text-foreground">{t('invalidTitle')}</h1><p className="mb-6 text-sm text-muted-foreground">{t('invalidDescription')}</p><a href={`/${locale}`} className="inline-block w-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover">{t('goHome')}</a></div></div>
     }
     const tenantSlug = tenantRecord.slug
 
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-background p-4">
-            <div className="max-w-md w-full rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="w-full max-w-md border border-border bg-card p-6">
                 <div className="text-center mb-6">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-sm bg-accent">
-                        <span className="text-lg text-teal">✉️</span>
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-sm bg-primary/10">
+                        <span className="text-lg text-primary">✉️</span>
                     </div>
-                    <h1 className="text-2xl font-bold text-slate-900">{t('title')}</h1>
-                    <p className="text-sm text-slate-500 mt-1">{t('subtitle')}</p>
+                    <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
                 </div>
 
                 <div className="mb-6 rounded-sm border border-border bg-muted p-4">
-                    <p className="text-sm text-slate-600">
-                        <span className="font-semibold text-slate-800">{inviter?.first_name + ' ' + inviter?.last_name}</span> {t('invitedBy')}
+                    <p className="text-sm text-muted-foreground">
+                        <span className="font-semibold text-foreground">{inviter?.first_name + ' ' + inviter?.last_name}</span> {t('invitedBy')}
                     </p>
                     <div className="mt-3 flex items-center justify-between">
                         <div>
-                            <p className="text-base font-bold text-slate-900">{tenantRecord.name}</p>
-                            <p className="text-xs text-slate-500">{t('role')}: {invitation.role}</p>
+                            <p className="text-base font-bold text-foreground">{tenantRecord.name}</p>
+                            <p className="text-xs text-muted-foreground">{t('role')}: {invitation.role}</p>
                         </div>
                     </div>
                 </div>

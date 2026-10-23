@@ -69,31 +69,31 @@ export default function WorkspaceSelectionPage() {
         <>
             <Dir />
 
-            <main className="min-h-screen w-full bg-background p-4 sm:p-8 md:p-12">
+            <main className="workspace-selection-surface min-h-screen w-full bg-background px-4 py-8 text-foreground sm:px-8 sm:py-10 lg:px-12 lg:py-14">
                 <motion.div
                     variants={containerVariants}
                     initial={reduceMotion ? false : "hidden"}
                     animate="show"
-                    className="mx-auto w-full max-w-5xl space-y-8"
+                    className="mx-auto w-full max-w-6xl space-y-10"
                 >
                     <motion.div
                         variants={itemVariants}
-                        className="space-y-2"
+                        className="border-b border-border pb-7"
                     >
-                        <h1 className="text-3xl font-extrabold tracking-tight text-foreground md:text-4xl">
+                        <h1 className="text-[clamp(2rem,4vw,3.5rem)] font-medium leading-tight tracking-tight">
                             {t("greeting")}{" "}
                             {user?.first_name ??
                                 t("defaultUserName")}
                         </h1>
 
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
                             {t("subtitle")}
                         </p>
                     </motion.div>
 
                     <motion.div
                         variants={containerVariants}
-                        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         {memberships.map((membership) => (
                             <motion.div

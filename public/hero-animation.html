@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graphood Hero Animation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --surface-0: #FAFBFC;
+      --surface-1: #F4F6F8;
+      --surface-2: #EDF0F4;
+      --accent: #3B6DFF;
+      --accent-muted: #6B8FFF;
+      --text-primary: #0F131C;
+      --text-secondary: #4A5568;
+      --shadow-color: 210 25% 45%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FAFBFC 0%, #EDF0F4 50%, #E5E9F0 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Cairo', sans-serif;
+      position: relative;
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Ambient particles */
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: radial-gradient(circle, rgba(59, 109, 255, 0.4) 0%, transparent 70%);
+      border-radius: 999px;
+      pointer-events: none;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      50% { transform: translateY(-100px) translateX(50px); opacity: 0.8; }
+      90% { opacity: 0.6; }
+    }
+
+    /* Logo overlay */
+    .logo-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 800;
+      color: rgba(15, 19, 28, 0.08);
+      letter-spacing: -0.02em;
+      pointer-events: none;
+      z-index: 1;
+      animation: pulse 4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.08; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 0.12; transform: translate(-50%, -50%) scale(1.02); }
+    }
+
+    /* Loading indicator */
+    .loading {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      opacity: 0;
+      animation: fadeInOut 2s ease-in-out;
+    }
+
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-overlay">Graphood</div>
+  <div id="canvas-container">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+  <div class="loading">جاري التحميل...</div>
+
+  <!-- Ambient particles -->
+  <script>
+    for (let i = 0; i < 12; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.top = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 20 + 's';
+      particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+      document.body.appendChild(particle);
+    }
+  </script>
+
+  <script>
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, centerX, centerY;
+    let frame = 0;
+    let systems = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      centerX = width / 2;
+      centerY = height / 2;
+    }
+
+    // Dashboard mockup data structure
+    class DashboardSystem {
+      constructor(x, y, z, rotationSpeed, delay = 0) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.rotation = 0;
+        this.rotationSpeed = rotationSpeed;
+        this.scale = 1;
+        this.opacity = 0;
+        this.delay = delay;
+        this.active = false;
+      }
+
+      update(frame) {
+        // Entrance animation
+        if (frame > this.delay && this.opacity < 1) {
+          this.opacity += 0.02;
+          this.scale = 0.5 + (this.opacity * 0.5);
+        }
+
+        // Rotation
+        this.rotation += this.rotationSpeed;
+
+        // Gentle floating
+        this.y += Math.sin(frame * 0.01 + this.delay) * 0.3;
+      }
+
+      draw(ctx, cameraPhase) {
+        if (this.opacity <= 0) return;
+
+        ctx.save();
+        ctx.globalAlpha = this.opacity;
+
+        // 3D perspective transform
+        const perspective = 800;
+        const scale = perspective / (perspective + this.z);
+        const screenX = centerX + (this.x * scale);
+        const screenY = centerY + (this.y * scale);
+
+        ctx.translate(screenX, screenY);
+        ctx.rotate(this.rotation);
+        ctx.scale(this.scale * scale, this.scale * scale);
+
+        // Frame (glass morphism)
+        const frameWidth = 400;
+        const frameHeight = 280;
+        const radius = 20;
+
+        // Shadow
+        ctx.shadowColor = 'rgba(59, 109, 255, 0.25)';
+        ctx.shadowBlur = 40 * scale;
+        ctx.shadowOffsetY = 20 * scale;
+
+        // Frame background
+        this.roundRect(ctx, -frameWidth/2, -frameHeight/2, frameWidth, frameHeight, radius);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.fill();
+
+        // Frame border
+        ctx.strokeStyle = 'rgba(59, 109, 255, 0.15)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Screen content
+        ctx.save();
+        ctx.clip();
+        this.drawUI(ctx, frameWidth, frameHeight, cameraPhase);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      drawUI(ctx, w, h, phase) {
+        const padding = 20;
+        const innerW = w - padding * 2;
+        const innerH = h - padding * 2;
+
+        // Top bar
+        ctx.fillStyle = '#3B6DFF';
+        this.roundRect(ctx, -w/2 + padding, -h/2 + padding, innerW, 40, 8);
+        ctx.fill();
+
+        // Charts and cards
+        const cardY = -h/2 + padding + 60;
+        const cardH = 60;
+        const gap = 10;
+
+        for (let i = 0; i < 3; i++) {
+          const animOffset = Math.sin(phase * 0.02 + i * 0.5) * 5;
+
+          // Card background
+          ctx.fillStyle = 'rgba(244, 246, 248, 0.8)';
+          this.roundRect(ctx, -w/2 + padding, cardY + i * (cardH + gap) + animOffset, innerW, cardH, 8);
+          ctx.fill();
+
+          // Animated bar
+          const barWidth = (innerW - 40) * (0.4 + Math.sin(phase * 0.03 + i) * 0.3);
+          ctx.fillStyle = i === 0 ? '#3B6DFF' : i === 1 ? '#6B8FFF' : '#9BB5FF';
+          this.roundRect(ctx, -w/2 + padding + 20, cardY + i * (cardH + gap) + 20 + animOffset, barWidth, 20, 10);
+          ctx.fill();
+        }
+      }
+
+      roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+    }
+
+    // Initialize systems
+    function initSystems() {
+      // Hero system (center)
+      systems.push(new DashboardSystem(0, -50, 0, 0.002, 0));
+
+      // Supporting systems (background formation)
+      systems.push(new DashboardSystem(-350, -30, 200, 0.0015, 180));
+      systems.push(new DashboardSystem(350, -30, 200, 0.0018, 220));
+      systems.push(new DashboardSystem(-200, 80, 300, 0.0012, 260));
+      systems.push(new DashboardSystem(200, 80, 300, 0.0016, 300));
+    }
+
+    // Camera phases
+    function getCameraPhase(frame) {
+      if (frame < 120) {
+        // Phase 1: Descent and approach
+        return { zoom: 1 + (frame / 120) * 0.2, focusY: -50 - (60 - frame/2) };
+      } else if (frame < 240) {
+        // Phase 2: Focus on hero system
+        return { zoom: 1.2, focusY: -50 };
+      } else if (frame < 360) {
+        // Phase 3: Zoom out to reveal all
+        const progress = (frame - 240) / 120;
+        return { zoom: 1.2 - progress * 0.2, focusY: -50 + progress * 20 };
+      } else {
+        // Phase 4: Orbit loop
+        return { zoom: 1, focusY: -30 };
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      const camera = getCameraPhase(frame);
+
+      // Update and draw all systems (back to front)
+      systems.sort((a, b) => b.z - a.z);
+
+      systems.forEach(system => {
+        system.update(frame);
+        system.draw(ctx, frame);
+      });
+
+      frame++;
+      requestAnimationFrame(animate);
+    }
+
+    // Init
+    window.addEventListener('resize', resize);
+    resize();
+    initSystems();
+    animate();
+
+    // Remove loading indicator
+    setTimeout(() => {
+      document.querySelector('.loading').style.display = 'none';
+    }, 2000);
+  </script>
+</body>
+</html>

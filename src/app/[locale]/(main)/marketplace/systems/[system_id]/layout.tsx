@@ -75,7 +75,7 @@ export default async function SystemDetailsLayout({
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
             {productSchema ? <JsonLd data={breadcrumbSchema ? [productSchema, breadcrumbSchema] : productSchema} /> : null}
-            <Dir unroutableSegments={["systems"]} />
+            <Dir unroutableSegments={["systems"]} customLabels={system?.name ? { [system_id]: system.name } : undefined} />
             {children}
         </HydrationBoundary>
     );

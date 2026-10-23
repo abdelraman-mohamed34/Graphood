@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import type { Database } from "@/shared/types/database.types";
 import { sendSystemEmail } from "@/shared/lib/email/send-system-email";
+import { sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 type CookieToSet = {
     name: string;
@@ -14,12 +15,11 @@ export async function GET(request: NextRequest) {
     const { searchParams, origin } = request.nextUrl;
 
     const code = searchParams.get("code");
-    const next = sanitizeRedirect(searchParams.get("next"));
+    const callbackLocale = request.nextUrl.pathname.split("/")[1] === "ar" ? "ar" : "en";
+    const next = sanitizeNextPath(searchParams.get("next"), `/${callbackLocale}/marketplace`);
 
     if (!code) {
-        return NextResponse.redirect(
-            new URL("/en/login?error=missing_code", origin)
-        );
+        return NextResponse.redirect(loginErrorUrl(origin, callbackLocale, "missing_code", next));
     }
 
     const cookieStore = await cookies();
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
         if (error) {
             console.error("[AUTH_CALLBACK]", error);
             return redirectWithCookies(
-                new URL("/en/login?error=auth_failed", origin),
+                loginErrorUrl(origin, callbackLocale, "auth_failed", next),
                 cookiesToSetInResponse
             );
         }
@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
         if (!user) {
             console.error("[AUTH_CALLBACK] Session exchange returned no user");
             return redirectWithCookies(
-                new URL("/en/login?error=auth_failed", origin),
+                loginErrorUrl(origin, callbackLocale, "auth_failed", next),
                 cookiesToSetInResponse
             );
         }
@@ -68,7 +68,6 @@ export async function GET(request: NextRequest) {
         const { firstName, lastName, avatarUrl } = parseGoogleMetadata(
             user.user_metadata
         );
-        const callbackLocale = request.nextUrl.pathname.split("/")[1] === "ar" ? "ar" : "en";
         const isGoogleOAuth = user.app_metadata?.provider === "google" || user.identities?.some((identity) => identity.provider === "google");
         let isFirstProfile = false;
 
@@ -101,7 +100,7 @@ export async function GET(request: NextRequest) {
         if (profileError) {
             console.error("[AUTH_CALLBACK_PROFILE_UPSERT]", profileError);
             return redirectWithCookies(
-                new URL("/en/login?error=profile_sync_failed", origin),
+                loginErrorUrl(origin, callbackLocale, "profile_sync_failed", next),
                 cookiesToSetInResponse
             );
         }
@@ -161,22 +160,17 @@ export async function GET(request: NextRequest) {
     } catch (error) {
         console.error("[AUTH_CALLBACK_UNEXPECTED]", error);
         return redirectWithCookies(
-            new URL("/en/login?error=server_error", origin),
+            loginErrorUrl(origin, callbackLocale, "server_error", next),
             cookiesToSetInResponse
         );
     }
 }
 
-function sanitizeRedirect(next: string | null): string {
-    if (!next) {
-        return "/en/marketplace";
-    }
-
-    if (!next.startsWith("/") || next.startsWith("//")) {
-        return "/en/marketplace";
-    }
-
-    return next;
+function loginErrorUrl(origin: string, locale: string, error: string, next: string): URL {
+    const url = new URL(`/${locale}/login`, origin);
+    url.searchParams.set("error", error);
+    url.searchParams.set("next", next);
+    return url;
 }
 
 function addWelcomeParams(next: string, { firstTime, name }: { firstTime: boolean; name: string }): string {

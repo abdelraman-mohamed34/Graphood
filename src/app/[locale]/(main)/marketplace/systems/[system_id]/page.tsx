@@ -1,203 +1,114 @@
-'use client'
+"use client";
 
-import { useMemo } from 'react'
-import Image from 'next/image'
-import dynamic from 'next/dynamic'
-import { useParams } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
-import { Building2, CalendarDays, Globe2, Tag } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import dynamic from "next/dynamic";
+import { useParams } from "next/navigation";
+import { ArrowLeft, CalendarDays, Globe2, RotateCcw } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useTags } from '@/shared/lib/hooks/tags/use-tag'
-import { createClient } from '@/shared/lib/supabase/client'
-import { getSystemById } from '@/shared/lib/supabase/services/systems'
+import { Link } from "@/i18n/navigation";
+import { useTags } from "@/shared/lib/hooks/tags/use-tag";
+import { useMarketplaceSystem } from "@/shared/lib/hooks/systems/use-marketplace-system";
+import CheckoutButton from "./_components/check-out-btn";
+import SystemFeedback from "./_components/system-feedback";
+import SystemPreview from "./_components/system-preview";
+import SystemDetailsSkeleton from "./_components/system-details-skeleton";
+import styles from "./_components/system-details.module.css";
 
-import CheckoutButton from './_components/check-out-btn'
-import SystemFeedback from './_components/system-feedback'
-import { queryKeys } from '@/shared/lib/query'
-
-const MarkdownRenderer = dynamic(
-    () => import('@/shared/_components/markdown-renderer').then((module) => module.MarkdownRenderer),
-    {
-        loading: () => <div className="min-h-48 rounded-none border border-border bg-muted" aria-hidden="true" />,
-    },
-)
+const MarkdownRenderer = dynamic(() => import("@/shared/_components/markdown-renderer").then((module) => module.MarkdownRenderer), {
+    loading: () => <div className="min-h-48 animate-pulse border border-border bg-muted motion-reduce:animate-none" aria-hidden="true" />,
+});
 
 export default function Page() {
-    const params = useParams<{ system_id: string }>()
-    const systemId = params.system_id
-    const locale = useLocale()
-    const t = useTranslations('marketplace.details')
-    const label = (key: string, english: string, arabic: string) => t.has(key) ? t(key) : locale === 'ar' ? arabic : english
-    const { data: availableTags = [] } = useTags()
-    const supabase = useMemo(() => createClient(), [])
+    const { system_id: systemId } = useParams<{ system_id: string }>();
+    const locale = useLocale();
+    const t = useTranslations("marketplace.details");
+    const { data: availableTags = [], error: tagsError } = useTags();
+    const { data: system, isLoading, error, refetch, isFetching } = useMarketplaceSystem(systemId);
 
-    const { data: system, isLoading, error } = useQuery({
-        queryKey: queryKeys.systems.detail(systemId),
-        queryFn: () => getSystemById(systemId, supabase),
-        enabled: Boolean(systemId),
-    })
-
-    if (isLoading) {
-        return (
-            <div
-                className="flex min-h-[60vh] items-center justify-center"
-                role="status"
-                aria-label={label('loading', 'Loading system details', 'جارٍ تحميل تفاصيل النظام')}
-            >
-                <div className="size-9 animate-spin rounded-full border-2 border-primary border-t-primary" />
-            </div>
-        )
-    }
+    if (isLoading) return <SystemDetailsSkeleton label={t("loading")} />;
 
     if (error || !system) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center px-4 text-center text-destructive">
-                <p>{label('error', 'The system could not be loaded.', 'تعذر تحميل النظام.')}</p>
-            </div>
-        )
+            <main className={`${styles.page} flex min-h-[50svh] flex-col items-center justify-center gap-5 bg-background px-4 text-center text-foreground`}>
+                <p role="alert" className="text-lg">{t("error")}</p>
+                <button type="button" disabled={isFetching} onClick={() => void refetch()} className="inline-flex min-h-11 items-center gap-2 border border-white px-5 text-sm hover:bg-white hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-50"><RotateCcw aria-hidden="true" className="size-4" />{t("retry")}</button>
+                <Link href="/marketplace" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />{t("backToMarketplace")}</Link>
+            </main>
+        );
     }
 
-    const systemTags = availableTags.filter((tag) => system.tags?.includes(tag.id))
-    const currency = system.currency || 'EGP'
-    const price = system.starter_price ?? 0
-    let formattedPrice: string
-
-    try {
-        formattedPrice = new Intl.NumberFormat(locale, {
-            style: 'currency',
-            currency,
-            maximumFractionDigits: 2,
-        }).format(price)
-    } catch {
-        formattedPrice = `${new Intl.NumberFormat(locale).format(price)} ${currency}`
+    const systemTags = availableTags.filter((tag) => system.tags?.includes(tag.id));
+    const currency = system.currency || "EGP";
+    let formattedPrice = t("priceUnavailable");
+    const hasStarterPrice = typeof system.starter_price === "number" && Number.isFinite(system.starter_price);
+    if (hasStarterPrice) {
+        try {
+            formattedPrice = new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 2 }).format(system.starter_price);
+        } catch {
+            formattedPrice = `${new Intl.NumberFormat(locale).format(system.starter_price)} ${currency}`;
+        }
     }
+    const createdAt = system.created_at ? new Date(system.created_at) : null;
+    const validCreatedAt = createdAt && !Number.isNaN(createdAt.getTime());
 
     return (
-        <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-8 text-start sm:px-6 lg:px-8 lg:py-12">
-            <section className="overflow-hidden rounded-sm border border-border bg-white">
-                <div className="relative sm:aspect-[21/8] min-h-48 border-b border-border bg-muted">
-                    {system.image_url ? (
-                        <Image src={system.image_url} alt={t('imageAlt', { name: system.name })} fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" priority />
-                    ) : (
-                        <div className="flex absolute w-full h-full items-center justify-center backdrop-blur-sm">
-                            <Building2 className="size-10 text-muted-foreground" aria-hidden="true" />
-                        </div>
-                    )}
-                </div>
-                <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:gap-6 sm:p-8">
-                    <div className="group relative flex size-20 shrink-0 items-center justify-center overflow-hidden border bg-background/95 transition-shadow hover:shadow-md sm:size-24 md:bg-background/80 md:backdrop-blur">
-                        {system.icon_url ? (
-                            <Image
-                                src={system.icon_url}
-                                alt=""
-                                fill
-                                sizes="(max-width: 640px) 80px, 96px"
-                                className="object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none"
-                            />
-                        ) : (
-                            <Building2 className="size-10 text-muted-foreground sm:size-11" aria-hidden="true" />
-                        )}
+        <main className={`${styles.page} mx-auto w-full max-w-[1440px] min-w-0 bg-background px-4 py-8 text-start text-foreground sm:px-8 lg:px-12 lg:py-12`}>
+            <header className="mb-8 border-b border-border pb-8 sm:mb-10 sm:pb-10">
+                <p className="mb-5 text-xs uppercase tracking-[0.12em] text-muted-foreground rtl:tracking-normal">{t("systemOverview")}</p>
+                <div className="flex items-start gap-4 sm:items-center sm:gap-6">
+                    <div className="relative size-16 shrink-0 overflow-hidden border border-border bg-card">
+                        <SystemPreview key={system.icon_url} src={system.icon_url} alt="" compact />
                     </div>
-
-                    <div className="min-w-0 flex-1 space-y-2 text-start">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="min-w-0 break-words text-2xl font-bold tracking-tight text-maroon sm:text-3xl">
-                                {system.name}
-                            </h1>
-                        </div>
-                        <p className="break-all font-mono text-xs text-muted-foreground sm:text-sm">
-                            <span className="font-sans font-medium">{label('slug', 'Slug', 'الرابط المختصر')}:</span>{' '}
-                            <bdi>{system.slug}</bdi>
-                        </p>
+                    <div className="min-w-0">
+                        <h1 className="break-words text-[clamp(2rem,4vw,4rem)] font-bold leading-[1.1] tracking-[-0.045em] [overflow-wrap:anywhere] rtl:leading-[1.3] rtl:tracking-normal"><bdi>{system.name}</bdi></h1>
+                        <p className="mt-2 text-xs text-muted-foreground sm:text-sm"><span>{t("slug")}: </span><bdi className="break-all font-mono">{system.slug}</bdi></p>
                     </div>
                 </div>
-            </section>
+                {system.description && <p className="mt-6 max-w-3xl break-words text-base leading-8 text-muted-foreground sm:text-lg">{system.description}</p>}
+            </header>
 
-            <div className="mt-8 grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_24rem] gap-4">
-                <div className="min-w-0">
-                    <Card className="overflow-hidden border-border/70 bg-card pt-0 rounded">
-                        <CardHeader className="border-b bg-muted/80 px-6 py-5 sm:px-8 rounded-t">
-                            <CardTitle className="text-lg font-semibold">
-                                {label('readme', 'README', 'نظرة عامة')}
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-6 sm:p-8">
-                            {system.readme?.trim() ? (
-                                <MarkdownRenderer markdown={system.readme} />
-                            ) : (
-                                <div className="rounded border border-dashed p-8 text-center text-sm text-muted-foreground">
-                                    {label('noReadme', 'No README documentation has been provided yet.', 'لم تتم إضافة توثيق README بعد.')}
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
+            <div className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+                <div className="contents min-w-0 lg:block lg:space-y-12">
+                    <section className="relative order-1 aspect-[16/9] min-w-0 overflow-hidden border border-border bg-card" aria-label={t("imageAlt", { name: system.name })}>
+                        <SystemPreview key={system.image_url} src={system.image_url} alt={t("imageAlt", { name: system.name })} fallbackLabel={t("imageFallback")} />
+                    </section>
+
+                    <section className={`${styles.documentation} order-3 min-w-0 border-t border-border pt-8`} aria-labelledby="system-readme-heading">
+                        <div className="mb-6 flex items-center gap-4">
+                            <span aria-hidden="true" className="text-xs text-muted-foreground">01</span>
+                            <h2 id="system-readme-heading" className="text-2xl font-medium tracking-tight rtl:tracking-normal sm:text-3xl">{t("readme")}</h2>
+                        </div>
+                        {system.readme?.trim() ? <MarkdownRenderer markdown={system.readme} /> : <p className="border border-dashed border-border px-6 py-10 text-sm leading-7 text-muted-foreground">{t("noReadme")}</p>}
+                    </section>
+
+                    <SystemFeedback systemId={systemId} />
                 </div>
 
-                <aside className="min-w-0 space-y-4 lg:sticky lg:top-8">
-                    <Card className="overflow-hidden border-primary rounded">
-                        <CardContent className="space-y-5 p-6 text-start">
-                            <div className="space-y-1">
-                                <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                    {label('price', 'Price', 'السعر')}
-                                </p>
-                                <p className="text-3xl font-bold tracking-tight text-foreground" dir="ltr">
-                                    {formattedPrice}
-                                </p>
-                            </div>
-                            <CheckoutButton systemId={systemId} />
-                        </CardContent>
-                    </Card>
+                <aside className="order-2 min-w-0 border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="system-price-heading">
+                    <p id="system-price-heading" className="text-xs uppercase tracking-[0.1em] text-muted-foreground rtl:tracking-normal">{t("starterPlan")}</p>
+                    <p className="mt-4 break-words text-4xl font-medium leading-tight tracking-tight rtl:tracking-normal"><bdi>{formattedPrice}</bdi></p>
+                    {hasStarterPrice && <p className="mt-2 text-sm text-muted-foreground">{t("perMonth")}</p>}
+                    <div className="mt-6"><CheckoutButton systemId={systemId} /></div>
+                    <p className="mt-4 text-sm leading-6 text-muted-foreground">{t("pricingNote")}</p>
 
-                    <Card className="overflow-hidden border-border/70 lg:flex hidden rounded">
-                        <CardContent className="divide-y p-0 text-start text-sm">
-                            <div className="space-y-3 p-5">
-                                <div className="flex min-w-0 items-center gap-2 text-xs font-medium text-muted-foreground">
-                                    <Tag className="size-4 shrink-0" aria-hidden="true" />
-                                    <span className="break-words">{label('categories', 'Categories', 'التصنيفات')}</span>
-                                </div>
-                                <div className="flex flex-wrap gap-2">
-                                    {systemTags.length > 0 ? systemTags.map((tag) => (
-                                        <Badge key={tag.id} variant="secondary" className="max-w-full whitespace-normal break-words rounded px-2.5 py-1 text-start text-xs font-medium">
-                                            {locale === 'ar' ? tag.name_ar : tag.name_en}
-                                        </Badge>
-                                    )) : (
-                                        <span className="text-xs text-muted-foreground">
-                                            {label('noCategories', 'No categories', 'لا توجد تصنيفات')}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5">
-                                <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                                    <Globe2 className="size-4 shrink-0" aria-hidden="true" />
-                                    <span className="break-words">{label('accessStatus', 'Access status', 'حالة الوصول')}</span>
-                                </span>
-                                <Badge variant="outline" className="max-w-36 shrink-0 whitespace-normal text-center text-xs font-medium leading-5">
-                                    {system.is_public
-                                        ? label('publicAccess', 'Public access', 'وصول عام')
-                                        : label('privateAccess', 'Private access', 'وصول خاص')}
-                                </Badge>
-                            </div>
-
-                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-5">
-                                <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                                    <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
-                                    <span className="break-words">{label('createdAt', 'Created at', 'تاريخ الإنشاء')}</span>
-                                </span>
-                                <time dateTime={system.created_at} className="shrink-0 text-xs font-medium text-foreground">
-                                    {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(system.created_at))}
-                                </time>
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <dl className="mt-6 border-t border-border text-sm">
+                        <div className="border-b border-border py-5">
+                            <dt className="mb-3 text-muted-foreground">{t("categories")}</dt>
+                            <dd className="flex flex-wrap gap-2">
+                                {tagsError ? <p className="text-muted-foreground">{t("categoriesUnavailable")}</p> : systemTags.length ? systemTags.map((tag) => <span key={tag.id} className="max-w-full break-words border border-border px-2.5 py-1.5 text-xs">{locale === "ar" ? tag.name_ar : tag.name_en}</span>) : <span className="text-muted-foreground">{t("noCategories")}</span>}
+                            </dd>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-5">
+                            <dt className="inline-flex items-center gap-2 text-muted-foreground"><Globe2 aria-hidden="true" className="size-4" />{t("accessStatus")}</dt>
+                            <dd>{t(system.is_public ? "publicAccess" : "privateAccess")}</dd>
+                        </div>
+                        {validCreatedAt && <div className="flex flex-wrap items-center justify-between gap-3 pt-5">
+                            <dt className="inline-flex items-center gap-2 text-muted-foreground"><CalendarDays aria-hidden="true" className="size-4" />{t("createdAt")}</dt>
+                            <dd><time dateTime={system.created_at!}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(createdAt!)}</time></dd>
+                        </div>}
+                    </dl>
                 </aside>
             </div>
-
-            <SystemFeedback systemId={systemId} />
         </main>
-    )
+    );
 }

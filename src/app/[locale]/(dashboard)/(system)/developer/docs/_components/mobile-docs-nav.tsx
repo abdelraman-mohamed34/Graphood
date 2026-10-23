@@ -17,16 +17,16 @@ export default function MobileDocsNav() {
     const [open, setOpen] = useState(false);
 
     return (
-        <div className="sticky top-0 z-40 flex w-full items-center border-b bg-background px-4 py-3 md:hidden">
+        <div className="sticky top-0 z-40 flex w-full items-center border-b border-[#383838] bg-[#141414] px-4 py-3 text-[#e6e6e6] md:hidden">
             <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon" aria-label="Open documentation navigation">
                         <Menu className="h-5 w-5" />
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[min(20rem,85vw)] gap-0 p-0">
-                    <SheetHeader className="border-b px-5 py-4">
-                        <SheetTitle>Developer Documentation</SheetTitle>
+                <SheetContent side="left" className="w-[min(20rem,85vw)] gap-0 border-[#383838] bg-[#141414] p-0 text-[#e6e6e6]">
+                    <SheetHeader className="border-b border-[#383838] bg-[#141414] px-5 py-4 text-[#e6e6e6]">
+                    <SheetTitle>Developer Documentation</SheetTitle>
                     </SheetHeader>
                     <div
                         className="min-h-0 flex-1"

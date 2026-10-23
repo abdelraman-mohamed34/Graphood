@@ -1,0 +1,123 @@
+.page {
+  color-scheme: dark;
+  --background: #141414;
+  --foreground: #ffffff;
+  --muted: #252525;
+  --muted-foreground: #b3b3b3;
+  --border: #383838;
+  --ring: var(--primary-light);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  min-width: 0;
+  padding: 32px 16px;
+}
+
+.sidebar {
+  display: none;
+  min-width: 0;
+}
+
+.question {
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.answer {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@supports selector(::details-content) {
+  .question::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 250ms ease,
+      content-visibility 350ms allow-discrete;
+  }
+
+  .question[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding-block: 20px;
+  cursor: pointer;
+  list-style: none;
+  transition: color 180ms ease;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:hover,
+.question[open] > .summary {
+  color: var(--primary-light);
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 4px;
+}
+
+.chevron {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 200ms ease;
+}
+
+.question[open] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 640px) {
+  .layout {
+    padding: 40px 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 48px;
+    padding: 48px;
+  }
+
+  .sidebar {
+    display: block;
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary,
+  .chevron {
+    transition: none;
+  }
+
+  .question::details-content {
+    transition: none;
+  }
+}

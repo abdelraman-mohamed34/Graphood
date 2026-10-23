@@ -108,6 +108,29 @@
     text-transform: lowercase;
 }
 
+.notion,
+.linear,
+.shopify,
+.airtable,
+.stripe,
+.figma,
+.asana,
+.slack {
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.notion,
+.linear,
+.airtable {
+    text-transform: lowercase;
+}
+
+.shopify,
+.stripe {
+    font-weight: 600;
+}
+
 @media (hover: hover) {
 
     .card:hover::before,

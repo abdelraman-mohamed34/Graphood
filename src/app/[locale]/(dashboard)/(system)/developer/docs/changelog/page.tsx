@@ -20,23 +20,25 @@ export default function ChangelogPage() {
 
     const releases: ReleaseLog[] = [
         {
-            version: "v1.0.0",
-            date: t("releases.v1_0_0.date"),
+            version: "v1.1.1",
+            date: t("releases.v1_1_1.date"),
             isLatest: true,
             changes: [
                 {
                     type: "feature",
-                    text: t("releases.v1_0_0.changes.initial"),
-                },
-                {
-                    type: "feature",
-                    text: t.rich("releases.v1_0_0.changes.meEndpoint", {
+                    text: t.rich("releases.v1_1_1.changes.initial", {
                         code1: (chunks) => <InlineCode>{chunks}</InlineCode>,
                     }),
                 },
                 {
                     type: "feature",
-                    text: t.rich("releases.v1_0_0.changes.coreEndpoints", {
+                    text: t.rich("releases.v1_1_1.changes.sdk", {
+                        code1: (chunks) => <InlineCode>{chunks}</InlineCode>,
+                    }),
+                },
+                {
+                    type: "feature",
+                    text: t.rich("releases.v1_1_1.changes.react", {
                         code1: (chunks) => <InlineCode>{chunks}</InlineCode>,
                         code2: (chunks) => <InlineCode>{chunks}</InlineCode>,
                         code3: (chunks) => <InlineCode>{chunks}</InlineCode>,
@@ -44,17 +46,18 @@ export default function ChangelogPage() {
                 },
                 {
                     type: "feature",
-                    text: t.rich("releases.v1_0_0.changes.healthEndpoint", {
+                    text: t("releases.v1_1_1.changes.editor"),
+                },
+                {
+                    type: "improvement",
+                    text: t.rich("releases.v1_1_1.changes.cli", {
                         code1: (chunks) => <InlineCode>{chunks}</InlineCode>,
+                        code2: (chunks) => <InlineCode>{chunks}</InlineCode>,
                     }),
                 },
                 {
                     type: "improvement",
-                    text: t("releases.v1_0_0.changes.auth"),
-                },
-                {
-                    type: "improvement",
-                    text: t("releases.v1_0_0.changes.schema"),
+                    text: t("releases.v1_1_1.changes.security"),
                 },
             ],
         },

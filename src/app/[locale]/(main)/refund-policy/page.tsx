@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Ban, CalendarClock, FlaskConical, Mail, ReceiptText, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Ban, CalendarClock, FlaskConical, Mail, ReceiptText } from "lucide-react";
 import { isAppLocale, publicMetadata } from "@/shared/lib/seo";
+import AnimatedCta from "@/shared/_components/animated-cta";
+import RollingText from "@/shared/_components/rolling-text";
+import ScrollReveal from "@/shared/_components/scroll-reveal";
+import styles from "./refund-policy.module.css";
+import SectionContents from "@/shared/_components/section-contents";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
@@ -12,43 +17,63 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function RefundPolicyPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
-    const t = await getTranslations("refundPolicy");
+    const t = await getTranslations({ locale, namespace: "refundPolicy" });
     const sections = [
-        { icon: FlaskConical, title: t("testModeTitle"), text: t("testModeClause"), badge: t("testModeBadge") },
-        { icon: ReceiptText, title: t("oneTimeTitle"), text: t("oneTimePurchase"), badge: t("oneTimeBadge") },
-        { icon: CalendarClock, title: t("monthlyTitle"), text: t("monthlySubscriptions"), badge: t("monthlyBadge") },
-        { icon: Ban, title: t("exclusionsTitle"), text: t("exclusions"), badge: t("exclusionsBadge") },
-        { icon: Mail, title: t("manualTitle"), text: t("manualProcessing"), badge: t("manualBadge") },
+        { id: "one-time-purchases", icon: ReceiptText, title: t("oneTimeTitle"), text: t("oneTimePurchase"), badge: t("oneTimeBadge") },
+        { id: "monthly-subscriptions", icon: CalendarClock, title: t("monthlyTitle"), text: t("monthlySubscriptions"), badge: t("monthlyBadge") },
+        { id: "exclusions", icon: Ban, title: t("exclusionsTitle"), text: t("exclusions"), badge: t("exclusionsBadge") },
+        { id: "test-mode", icon: FlaskConical, title: t("testModeTitle"), text: t("testModeClause"), badge: t("testModeBadge") },
+        { id: "refund-requests", icon: Mail, title: t("manualTitle"), text: t("manualProcessing"), badge: t("manualBadge") },
     ];
+
     return (
-        <main dir={locale === "ar" ? "rtl" : "ltr"} className="mx-auto w-full text-start sm:pb-16">
-            <section className="overflow-hidden">
-                <div className="border-b border-border bg-maroon px-6 py-8 text-white sm:px-10">
-                    <div className="sm:flex gap-3">
-                        <span className="mb-3 inline-flex size-10 items-center justify-center rounded-lg bg-white/10"><ShieldCheck className="size-5" /></span>
-                        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("title")}</h1>
-                    </div>
-                    <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">{t("subtitle")}</p>
-                </div>
-                <div className="flex justify-center">
-                    <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-6 max-w-4xl">
-                        {sections.map(({ icon: Icon, title, text, badge }) => (
-                            <article key={title} className="rounded-lg border border-border bg-background p-5 transition-colors hover:border-teal/60">
-                                <div className="flex flex-col items-start gap-3">
-                                    <div className="flex flex-row items-center gap-3 rtl:flex-row-reverse">
-                                        <h2 className="font-semibold text-foreground">{title}</h2>
-                                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-teal/10 text-teal">
-                                            <Icon className="size-4" />
+        <main dir={locale === "ar" ? "rtl" : "ltr"} className={`${styles.page} min-w-0 bg-background text-start text-foreground`}>
+            <header className="border-b border-border px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
+                <ScrollReveal>
+                    <p className="mb-6 text-xs uppercase tracking-[0.12em] text-muted-foreground rtl:tracking-normal">{t("eyebrow")}</p>
+                    <h1 className="text-[clamp(2.25rem,5.5vw,4.5rem)] font-medium leading-[1.08] tracking-[-0.045em] rtl:leading-[1.4] rtl:tracking-normal">{t("title")}</h1>
+                    <p className="mt-6 text-base leading-8 text-muted-foreground sm:text-lg">{t("subtitle")}</p>
+                </ScrollReveal>
+            </header>
+
+            <div className={styles.layout}>
+                <aside className={styles.sidebar}>
+                    <SectionContents title={t("contentsTitle")} items={sections.map(({ id, title }) => ({ id, title }))} />
+                </aside>
+
+                <div className="min-w-0">
+                    {sections.map(({ id, icon: Icon, title, text, badge }, index) => (
+                        <section key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`} className="scroll-mt-8 border-b border-border py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:py-7">
+                            <ScrollReveal>
+                                <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+                                    <div className="flex min-w-0 flex-1 items-center gap-3">
+                                        <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center border border-border bg-white/[0.025] text-neutral-300">
+                                            <Icon strokeWidth={1.5} className="size-[18px]" />
                                         </span>
+                                        <h2 id={`${id}-title`} className="text-xl font-medium leading-snug tracking-[-0.015em] sm:text-[22px] rtl:leading-relaxed rtl:tracking-normal">{title}</h2>
                                     </div>
-                                    <span className="shrink-0 self-start rounded-full bg-teal/10 px-2.5 py-1 text-[11px] font-semibold text-teal">{badge}</span>
+                                    <span aria-hidden="true" className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
                                 </div>
-                                <p className="mt-4 text-sm leading-6 text-muted-foreground">{text}</p>
-                            </article>
-                        ))}
-                    </div>
+                                <p className="mt-4 inline-flex max-w-full rounded-sm border border-border bg-white/[0.035] px-2.5 py-1 text-xs font-medium leading-6 text-neutral-200">{badge}</p>
+                                <p className="mt-3 text-base leading-7 text-muted-foreground">{text}</p>
+
+                                {id === "refund-requests" && (
+                                    <div className="mt-4">
+                                        <p className="text-sm leading-7 text-muted-foreground">{t("requestHint")}</p>
+                                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                                            <AnimatedCta href="/contact" className="min-h-11 rounded-sm md:text-base">{t("contactSupport")}</AnimatedCta>
+                                            <a href="mailto:support@graphood.com" data-wave-link className="inline-flex min-h-11 max-w-full items-center gap-3 text-sm text-neutral-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                                                <RollingText text={t("emailSupport")} words={locale === "ar"} />
+                                                <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 rtl:-rotate-90" />
+                                            </a>
+                                        </div>
+                                    </div>
+                                )}
+                            </ScrollReveal>
+                        </section>
+                    ))}
                 </div>
-            </section>
+            </div>
         </main>
     );
 }

@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -18,9 +19,25 @@ const PUBLIC_ROUTES = [
   "/marketplace",
   "/about",
   "/contact",
+  "/faq",
+  "/refund-policy",
   "/invitations/accept",
   "/auth/callback",
+  "/developer/docs",
   "/auth/reset-password/callback",
+];
+
+// Match existing private pages, so an unknown URL reaches Next.js's 404 handler.
+// Authentication and permission checks remain enforced by the route/action boundaries.
+const PRIVATE_ROUTE_PATTERNS = [
+  /^\/(?:workspaces|onboarding|reset-password|forgot_password)\/?$/,
+  /^\/settings(?:\/[^/]+(?:\/_components\/profile)?)?\/?$/,
+  /^\/admin(?:\/(?:systems(?:\/[^/]+\/review)?|staff|logs))?\/?$/,
+  /^\/developer\/systems(?:\/[^/]+(?:\/(?:api-keys|coupons))?)?\/?$/,
+  /^\/marketplace\/checkout\/[^/]+\/?$/,
+  /^\/marketplace\/systems\/[^/]+\/get\/?$/,
+  /^\/[^/]+\/dashboard(?:\/(?:quickview|help|subscription|settings|members(?:\/invite)?))?\/?$/,
+  /^\/[^/]+\/edit(?:\/.*)?$/,
 ];
 
 const PLATFORM_HOSTS = new Set([
@@ -176,6 +193,10 @@ export async function proxy(req: NextRequest) {
   const locale = isLocaleInPath ? pathLocale : routing.defaultLocale;
 
   requestHeaders.set("x-graphood-locale", locale);
+  requestHeaders.set("x-graphood-pathname", cleanPath);
+  const localizedPath = `/${locale}${cleanPath === "/" ? "" : cleanPath}`;
+  const requestedPath = `${localizedPath}${req.nextUrl.search}`;
+  requestHeaders.set("x-graphood-next", requestedPath);
 
   const response = handleI18nRouting(new NextRequest(req, { headers: requestHeaders }));
 
@@ -184,6 +205,11 @@ export async function proxy(req: NextRequest) {
   }
 
   const isPublic = PUBLIC_ROUTES.some((route) => matchesPublicRoute(cleanPath, route));
+  const isPrivate = PRIVATE_ROUTE_PATTERNS.some((pattern) => pattern.test(cleanPath));
+
+  if (!isPublic && !isPrivate) {
+    return response;
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -219,18 +245,26 @@ export async function proxy(req: NextRequest) {
   }
 
   if (!isPublic && !user) {
+    const loginUrl = new URL(`/${locale}/login`, req.url);
+    loginUrl.searchParams.set("next", requestedPath);
+
     return createRedirect(
-      new URL(`/${locale}/login`, req.url),
+      loginUrl,
       response
     );
   }
 
   if (
     user &&
-    (cleanPath.startsWith("/login") || cleanPath.startsWith("/register"))
+    (cleanPath === "/login" || cleanPath === "/register")
   ) {
+    const next = sanitizeNextPath(
+      req.nextUrl.searchParams.get("next"),
+      `/${locale}/workspaces`,
+    );
+
     return createRedirect(
-      new URL(`/${locale}/workspaces`, req.url),
+      new URL(next, req.url),
       response
     );
   }

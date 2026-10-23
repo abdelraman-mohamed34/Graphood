@@ -10,14 +10,14 @@ const sponsorsList = [
     { name: "DoorDash", className: styles.doordash },
     { name: "Expensify", className: styles.expensify },
     { name: "Eventbrite", className: styles.eventbrite },
-    { name: "Eventbrite", className: styles.eventbrite },
-    { name: "DoorDash", className: styles.doordash },
-    { name: "Zoom", className: styles.zoom },
-    { name: "Zapier", className: styles.zapier },
-    { name: "Brex", className: styles.brex },
-    { name: "Eventbrite", className: styles.eventbrite },
-    { name: "Expensify", className: styles.expensify },
-    { name: "Eventbrite", className: styles.eventbrite },
+    { name: "Notion", className: styles.notion },
+    { name: "Linear", className: styles.linear },
+    { name: "Shopify", className: styles.shopify },
+    { name: "Airtable", className: styles.airtable },
+    { name: "Stripe", className: styles.stripe },
+    { name: "Figma", className: styles.figma },
+    { name: "Asana", className: styles.asana },
+    { name: "Slack", className: styles.slack },
 ];
 
 export default function Sponsors() {

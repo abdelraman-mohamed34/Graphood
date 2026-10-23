@@ -1,27 +1,15 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { Boxes } from "lucide-react";
-import Image from "next/image";
 
 export default function NavbarLogo() {
     return (
         <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 whitespace-nowrap md:gap-2.5"
+            className="shrink-0 text-2xl font-medium leading-none tracking-[-0.06em] text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             aria-label="Graphood"
         >
-            <Image
-                src="/images/branding/logo.png"
-                alt="Graphood Logo"
-                width={30}
-                height={30}
-                className="size-full object-contain"
-            />
-
-            <span className="whitespace-nowrap text-base font-bold leading-none text-maroon sm:text-lg">
-                Graphood
-            </span>
+            <bdi dir="ltr" className="font-sans">Graphood</bdi>
         </Link>
     );
 }

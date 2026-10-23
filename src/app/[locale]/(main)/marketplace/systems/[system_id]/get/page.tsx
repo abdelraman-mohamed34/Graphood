@@ -198,15 +198,15 @@ export default function Page() {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center min-h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-neutral-500" />
+            <div className="marketplace-purchase-surface flex min-h-[60vh] items-center justify-center bg-background">
+                <Loader2 className="size-8 animate-spin text-primary" />
             </div>
         );
     }
 
     if (error || !system) {
         return (
-            <div className="flex justify-center items-center min-h-[60vh] text-neutral-500 text-sm">
+            <div className="marketplace-purchase-surface flex min-h-[60vh] items-center justify-center bg-background text-sm text-muted-foreground">
                 {t("loadError")}
             </div>
         );
@@ -215,9 +215,9 @@ export default function Page() {
     const pendingOrder = pendingOrderQuery.data;
 
     return (
-        <div className="flex min-h-screen w-full justify-center bg-background pt-8 pb-16">
+        <div className="marketplace-purchase-surface flex min-h-screen w-full justify-center bg-background px-4 pb-16 pt-8 sm:px-6">
             <div className="w-full max-w-4xl mx-auto p-6 font-sans">
-                <h2 className="text-2xl font-bold text-neutral-900 mb-6">
+                <h2 className="mb-6 text-2xl font-bold text-foreground">
                     {t("title")}
                 </h2>
 
@@ -234,7 +234,7 @@ export default function Page() {
                             <Link href={`/marketplace/checkout/${pendingOrder.id}`}>
                                 <button
                                     type="button"
-                                    className="rounded bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                                    className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
                                 >
                                     {t("pendingOrder.resume")}
                                 </button>
@@ -253,7 +253,7 @@ export default function Page() {
 
                 {/* License Types Selection */}
                 <div className="mb-5">
-                    <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3">
+                    <h3 className="mb-3 text-sm font-semibold text-muted-foreground">
                         {t("chooseLicense")}
                     </h3>
 
@@ -268,15 +268,15 @@ export default function Page() {
                                         setSelectedLicense(type);
                                         clearCoupon();
                                     }}
-                                    className={`border rounded p-4 text-start transition-all bg-white ${isSelected
-                                        ? "border-neutral-900 dark:border-white dark:ring-white bg-neutral-50/50 dark:bg-neutral-900/50"
-                                        : "border-neutral-200 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700"
+                                    className={`rounded-sm border bg-card p-4 text-start transition-all ${isSelected
+                                        ? "border-primary bg-primary/5 ring-1 ring-primary"
+                                        : "border-border hover:border-primary/50"
                                         }`}
                                 >
-                                    <div className="font-semibold text-neutral-900 dark:text-white text-sm">
+                                    <div className="text-sm font-semibold text-foreground">
                                         {licenseLabel(type)}
                                     </div>
-                                    <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         {licenseShortDescription(type)}
                                     </p>
                                 </button>
@@ -287,7 +287,7 @@ export default function Page() {
 
                 {selectedLicense === "SUBSCRIPTION" && (
                     <div className="w-full my-5">
-                        <div className="grid grid-cols-1 md:grid-cols-3 border border-white/10 rounded overflow-visible shadow-sm bg-white">
+                        <div className="grid grid-cols-1 overflow-visible border border-border bg-card md:grid-cols-3">
                             {plans.map((plan, index) => {
                                 const isSelected = selectedPlan === plan.id;
                                 const features = getFeaturesList(plan.id);
@@ -301,12 +301,12 @@ export default function Page() {
                                         }}
                                         className={`relative cursor-pointer p-6 sm:p-8 transition-all duration-200 flex flex-col justify-between  ${isSelected
                                             ? "border-primary border-1"
-                                            : "bg-transparent hover:bg-white/[0.03]"
+                                            : "bg-transparent hover:bg-muted/40"
                                             }`}
                                     >
                                         <div>
                                             {/* Target Audience Pill */}
-                                            <div className="inline-block px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] text-neutral-600 font-medium mb-4">
+                                            <div className="mb-4 inline-block rounded-sm border border-border bg-muted/30 px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                                                 {plan.tagline || "For growing teams"}
                                             </div>
 
@@ -315,7 +315,7 @@ export default function Page() {
                                                 {plan.name}
                                             </h3>
 
-                                            <p className="text-xs text-neutral-400 font-light leading-relaxed min-h-[36px] mb-6">
+                                            <p className="mb-6 min-h-[36px] text-xs font-light leading-relaxed text-muted-foreground">
                                                 {plan.description || "Get started with interactive components and full ecosystem access."}
                                             </p>
 
@@ -324,9 +324,9 @@ export default function Page() {
                                                 <div className="text-3xl sm:text-4xl font-light tracking-tight w-full flex justify-between items-end">
                                                     <div>
                                                         {(Number(plan.monthlyPrice) || 0).toFixed(0)}{" "}
-                                                        <span className="text-sm font-normal text-neutral-400">EGP</span>
+                                                        <span className="text-sm font-normal text-muted-foreground">EGP</span>
                                                     </div>
-                                                    <span className="text-[11px] text-neutral-500 mt-1">
+                                                    <span className="mt-1 text-[11px] text-muted-foreground">
                                                         {t("perMonthShort")}
                                                     </span>
                                                 </div>
@@ -344,14 +344,14 @@ export default function Page() {
                                                     <li
                                                         key={idx}
                                                         className={`flex items-start gap-2.5 text-xs font-light leading-snug ${feature.included
-                                                            ? "text-neutral-500"
-                                                            : "text-neutral-800 line-through"
+                                                            ? "text-muted-foreground"
+                                                            : "text-muted-foreground/50 line-through"
                                                             }`}
                                                     >
                                                         {feature.included ? (
                                                             <Check className="w-3.5 h-3.5 text-white flex-shrink-0 mt-0.5 stroke-[2]" />
                                                         ) : (
-                                                            <X className="w-3.5 h-3.5 text-neutral-600 flex-shrink-0 mt-0.5 stroke-[2]" />
+                                                            <X className="mt-0.5 size-3.5 shrink-0 stroke-[2] text-muted-foreground/60" />
                                                         )}
                                                         <span>{feature.text}</span>
                                                     </li>
@@ -368,18 +368,18 @@ export default function Page() {
                 {/* Reseller Details */}
                 {selectedLicense === "RESELLER" && (
                     <div className="mb-8">
-                        <div className="relative rounded border border-white/10 dark:border-neutral-800 p-8 bg-white dark:bg-neutral-900 shadow transition-all overflow-hidden">
+                        <div className="relative overflow-hidden rounded-sm border border-border bg-card p-8 transition-all">
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                                 <div className="md:col-span-2 space-y-2">
-                                    <h3 className="text-2xl font-bold text-neutral-900 dark:text-white">
+                                    <h3 className="text-2xl font-bold text-foreground">
                                         {licenseLabel("RESELLER")}
                                     </h3>
-                                    <p className="text-sm text-neutral-500 dark:text-neutral-400 font-light leading-relaxed">
+                                    <p className="text-sm font-light leading-relaxed text-muted-foreground">
                                         {licenseShortDescription("RESELLER")}
                                     </p>
 
-                                    <ul className="pt-3 flex flex-col gap-2 text-xs text-neutral-600 dark:text-neutral-300">
+                                    <ul className="flex flex-col gap-2 pt-3 text-xs text-muted-foreground">
                                         <li className="flex items-center gap-2">
                                             <Check className="w-4 h-4 text-primary shrink-0" />
                                             <span>حقوق إعادة البيع الكاملة</span>
@@ -391,11 +391,11 @@ export default function Page() {
                                     </ul>
                                 </div>
 
-                                <div className="flex flex-col items-start md:items-end justify-center border-t md:border-t-0 md:border-s border-neutral-100 dark:border-neutral-800 pt-4 md:pt-0 md:ps-6">
-                                    <span className="text-xs text-neutral-400 font-medium">السعر الكلي</span>
-                                    <div className="text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white mt-1">
+                                <div className="flex flex-col items-start justify-center border-t border-border pt-4 md:items-end md:border-s md:border-t-0 md:ps-6 md:pt-0">
+                                    <span className="text-xs font-medium text-muted-foreground">السعر الكلي</span>
+                                    <div className="mt-1 text-3xl font-extrabold text-foreground sm:text-4xl">
                                         {(Number(system.reseller_price) || 0).toFixed(0)}{" "}
-                                        <span className="text-base font-normal text-neutral-400">EGP</span>
+                                        <span className="text-base font-normal text-muted-foreground">EGP</span>
                                     </div>
                                 </div>
                             </div>
@@ -406,17 +406,17 @@ export default function Page() {
                 {/* Exclusive Details */}
                 {selectedLicense === "EXCLUSIVE" && (
                     <div className="mb-8">
-                        <div className="relative rounded border border-white/10 dark:border-neutral-800 p-8 bg-white dark:bg-neutral-900 shadow transition-all overflow-hidden">
+                        <div className="relative overflow-hidden rounded-sm border border-border bg-card p-8 transition-all">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                                 <div className="md:col-span-2 space-y-2">
-                                    <h3 className="text-2xl font-bold text-neutral-900 dark:text-white">
+                                    <h3 className="text-2xl font-bold text-foreground">
                                         {licenseLabel("EXCLUSIVE")}
                                     </h3>
-                                    <p className="text-sm text-neutral-500 dark:text-neutral-400 font-light leading-relaxed">
+                                    <p className="text-sm font-light leading-relaxed text-muted-foreground">
                                         {licenseShortDescription("EXCLUSIVE")}
                                     </p>
 
-                                    <ul className="pt-3 flex flex-col gap-2 text-xs text-neutral-600 dark:text-neutral-300">
+                                    <ul className="flex flex-col gap-2 pt-3 text-xs text-muted-foreground">
                                         <li className="flex items-center gap-2">
                                             <Check className="w-4 h-4 text-primary shrink-0" />
                                             <span>ملكية حصرية بالكامل</span>
@@ -428,11 +428,11 @@ export default function Page() {
                                     </ul>
                                 </div>
 
-                                <div className="flex flex-col items-start md:items-end justify-center border-t md:border-t-0 md:border-s border-neutral-100 dark:border-neutral-800 pt-4 md:pt-0 md:ps-6">
-                                    <span className="text-xs text-neutral-400 font-medium">السعر الكلي</span>
-                                    <div className="text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white mt-1">
+                                <div className="flex flex-col items-start justify-center border-t border-border pt-4 md:items-end md:border-s md:border-t-0 md:ps-6 md:pt-0">
+                                    <span className="text-xs font-medium text-muted-foreground">السعر الكلي</span>
+                                    <div className="mt-1 text-3xl font-extrabold text-foreground sm:text-4xl">
                                         {(Number(system.exclusive_price) || 0).toFixed(0)}{" "}
-                                        <span className="text-base font-normal text-neutral-400">EGP</span>
+                                        <span className="text-base font-normal text-muted-foreground">EGP</span>
                                     </div>
                                 </div>
                             </div>
@@ -441,7 +441,7 @@ export default function Page() {
                 )}
 
                 <div className="mb-8">
-                    <label className="text-sm font-medium text-neutral-900 dark:text-white">
+                    <label className="text-sm font-medium text-foreground">
                         {t("coupon.label")}
                     </label>
 
@@ -450,13 +450,13 @@ export default function Page() {
                             value={couponCode}
                             onChange={(e) => handleCouponCodeChange(e.target.value)}
                             placeholder="SUMMER50"
-                            className="flex-1 rounded-lg border bg-white border-neutral-200 dark:border-neutral-800 bg-transparent px-3 py-2 text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white transition-all"
+                            className="flex-1 rounded-sm border border-input bg-background px-3 py-2 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                         />
 
                         <button
                             type="button"
                             disabled={!couponCode || isValidating}
-                            className="px-4 py-2 bg-neutral-200 hover:bg-neutral-300 text-neutral-950 rounded-lg text-sm font-medium transition-colors disabled:opacity-50"
+                            className="rounded-sm bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
                             onClick={async () => {
                                 const result = await validateCoupon({
                                     systemId,
@@ -494,7 +494,7 @@ export default function Page() {
                             <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                                 {t("summary.licenseMode")}
                             </p>
-                            <p className="font-medium text-neutral-900 dark:text-white mt-1">
+                            <p className="mt-1 font-medium text-foreground">
                                 {licenseLabel(selectedLicense)}
                             </p>
                             <p className="mt-1 text-xs text-neutral-500">
@@ -507,7 +507,7 @@ export default function Page() {
                                 <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                                     {t("summary.selectedTier")}
                                 </p>
-                                <p className="font-medium text-neutral-900 dark:text-white mt-1">
+                                <p className="mt-1 font-medium text-foreground">
                                     {activePlan.name}
                                 </p>
                                 <p className="text-xs text-neutral-500 mt-0.5">
@@ -518,14 +518,14 @@ export default function Page() {
 
                         {preview && preview.discountAmount > 0 && (
                             <>
-                                <div className="flex justify-between text-sm text-neutral-900 dark:text-white">
+                                <div className="flex justify-between text-sm text-foreground">
                                     <span>{t("summary.subtotal")}</span>
                                     <span>
                                         {(Number(preview.originalAmount) || 0).toFixed(2)} {system.currency}
                                     </span>
                                 </div>
 
-                                <div className="flex justify-between text-sm text-green-600 dark:text-green-500">
+                                <div className="flex justify-between text-sm text-primary">
                                     <span>{t("summary.discount", { percentage: preview.discountPercentage })}</span>
                                     <span>
                                         -{(Number(preview.discountAmount) || 0).toFixed(2)} {system.currency}
@@ -534,7 +534,7 @@ export default function Page() {
                             </>
                         )}
 
-                        <div className="border-t border-neutral-100 dark:border-neutral-800 pt-5 flex items-center justify-between">
+                        <div className="flex items-center justify-between border-t border-border pt-5">
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                                     {t("summary.totalAmount")}
@@ -547,7 +547,7 @@ export default function Page() {
                             </div>
 
                             <div className="text-end">
-                                <div className="text-3xl font-bold text-neutral-900 dark:text-white">
+                                <div className="text-3xl font-bold text-foreground">
                                     {displayPrice} {system.currency}
                                 </div>
                                 {selectedLicense === "SUBSCRIPTION" && (
@@ -568,7 +568,7 @@ export default function Page() {
                     <button
                         onClick={handleOrder}
                         disabled={isCreating}
-                        className="w-full sm:w-auto px-8 py-5 bg-primary text-white font-semibold text-xs rounded flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+                        className="flex w-full items-center justify-center gap-2 rounded-sm bg-primary px-8 py-5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 sm:w-auto"
                     >
                         {isCreating ? (
                             <>

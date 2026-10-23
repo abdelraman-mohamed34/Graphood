@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from "@/shared/lib/seo";
 import SmoothScroll from "@/shared/_components/smooth-scroll";
+import BottomBlur from "@/shared/_components/bottom-blur";
 
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
@@ -48,6 +49,8 @@ export default async function RootLayout({
 }) {
     const requestHeaders = await headers();
     const locale = requestHeaders.get("x-graphood-locale") === "ar" ? "ar" : "en";
+    const pathname = requestHeaders.get("x-graphood-pathname") ?? "";
+    const isHomeRoute = pathname === "/";
     return (
         <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} suppressHydrationWarning>
             <head>
@@ -58,6 +61,9 @@ export default async function RootLayout({
             <body className="antialiased font-sans">
                 <SmoothScroll />
                 {children}
+                {isHomeRoute && (
+                    <BottomBlur className="fixed inset-x-0 bottom-0 z-40 hidden h-[clamp(120px,22svh,220px)] lg:block" />
+                )}
             </body>
         </html>
     );

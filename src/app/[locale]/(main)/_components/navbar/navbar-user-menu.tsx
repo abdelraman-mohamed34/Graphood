@@ -1,6 +1,6 @@
 "use client";
 
-import { User, Settings, LogOut, Network, PanelsTopLeft, ShieldCheck } from "lucide-react";
+import { CircleUserRound, User, Settings, LogOut, Network, PanelsTopLeft, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { Link } from "@/i18n/navigation";
@@ -10,6 +10,7 @@ import { useLogin } from "@/shared/lib/supabase";
 import { useRef, useState } from "react";
 import { useClickOutside } from "./hooks/use-click-outside";
 import { useLocale, useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 import { useProfile } from "@/shared/lib/hooks/profile/use-profile";
 import { usePlatformStaff } from "@/shared/lib/hooks/admins/use-platform-staff";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -25,6 +26,7 @@ export default function UserMenu() {
     useClickOutside(ref, () => setOpen(false));
 
     const locale = useLocale();
+    const pathname = usePathname();
     const isRtl = locale === "ar";
 
     const { profile } = useProfile(locale);
@@ -37,12 +39,16 @@ export default function UserMenu() {
     }
 
     if (!user) {
+        const loginQuery = new URLSearchParams({ next: `/${locale}${pathname === "/" ? "" : pathname}` });
+
         return (
             <Link
-                href="/login"
-                className="px-2 font-medium text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
+                href={`/login?${loginQuery.toString()}`}
+                aria-label={t("auth.login")}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center px-0 font-medium text-neutral-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-w-0 sm:px-2"
             >
-                {t("auth.login")}
+                <CircleUserRound aria-hidden="true" className="size-5 sm:hidden" />
+                <span className="hidden sm:inline">{t("auth.login")}</span>
             </Link>
         );
     }
@@ -53,7 +59,7 @@ export default function UserMenu() {
                 onClick={() => setOpen((prev) => !prev)}
                 className="flex shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-transform active:scale-95 focus-visible:ring-1 focus-visible:ring-primary/20"
             >
-                <Avatar className="h-8 w-8 border border-gray-100 dark:border-zinc-800">
+                <Avatar className="h-8 w-8 border border-[#383838]">
                     <AvatarImage
                         src={
                             profile?.avatarUrl ??
@@ -78,9 +84,9 @@ export default function UserMenu() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={reduceMotion ? undefined : { opacity: 0, scale: 0.95, y: -6 }}
                         transition={reduceMotion ? { duration: 0 } : { duration: 0.15, ease: "easeOut" }}
-                        className={`absolute end-0 z-50 mt-2 w-56 overflow-hidden rounded-sm border border-border bg-white shadow-sm ${isRtl ? "origin-top-left" : "origin-top-right"}`}
+                        className={`absolute end-0 z-50 mt-2 w-56 overflow-hidden rounded-sm border border-[#383838] bg-[#191919] text-white shadow-sm ${isRtl ? "origin-top-left" : "origin-top-right"}`}
                     >
-                        <div className="border-b border-gray-100 px-4 py-3 dark:border-zinc-700">
+                        <div className="border-b border-[#383838] px-4 py-3">
                             <p className="truncate font-semibold text-sm mt-0.5">
                                 {user.first_name} {user.last_name}
                             </p>
@@ -121,7 +127,7 @@ export default function UserMenu() {
 
                         {isPlatformStaff && (
                             <>
-                                <div className="my-1 border-t border-gray-100 dark:border-zinc-700" />
+                                <div className="my-1 border-t border-[#383838]" />
 
                                 <div className="p-1">
                                     <Link
@@ -136,7 +142,7 @@ export default function UserMenu() {
                             </>
                         )}
 
-                        <div className="my-1 border-t border-gray-100 dark:border-zinc-700" />
+                        <div className="my-1 border-t border-[#383838]" />
 
                         <div className="p-1">
                             <button

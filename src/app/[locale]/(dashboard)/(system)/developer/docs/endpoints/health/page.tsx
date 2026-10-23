@@ -12,7 +12,7 @@ export default function HealthEndpointPage() {
             {/* Header */}
             <header className="space-y-3">
                 <div className="flex items-center gap-3">
-                    <span className="rounded-md bg-emerald-600/10 dark:bg-emerald-500/20 px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="rounded-sm border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
                         GET
                     </span>
 
@@ -111,7 +111,7 @@ export default function HealthEndpointPage() {
 
                         <tbody className="divide-y divide-border">
                             <tr className="transition-colors hover:bg-muted/30">
-                                <td className="whitespace-nowrap px-5 py-4 font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                                <td className="whitespace-nowrap px-5 py-4 font-mono font-medium text-primary">
                                     200 OK
                                 </td>
 

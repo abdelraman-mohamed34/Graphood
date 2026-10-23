@@ -1,0 +1,13 @@
+.link {
+  border-inline-start: 2px solid transparent;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--primary-light);
+}
+
+.link[aria-current="location"] {
+  border-inline-start-color: var(--primary);
+  color: var(--primary-light);
+}

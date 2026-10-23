@@ -1,42 +1,75 @@
-"use client";
+import { ArrowDown, Layers, ReceiptText, Users } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import AnimatedCta from "@/shared/_components/animated-cta";
+import ScrollReveal, { RevealWords } from "@/shared/_components/scroll-reveal";
+import HeroVideoBackground from "@/shared/_components/hero-video-background";
+import styles from "./about.module.css";
 
-import { motion } from "framer-motion";
-import { MoveDown } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useLightweightMotion } from "@/shared/lib/hooks/use-lightweight-motion";
+const layers = [
+    { id: "marketplace", icon: Layers },
+    { id: "orders", icon: ReceiptText },
+    { id: "workspaces", icon: Users },
+] as const;
 
-export default function AboutHero() {
-    const t = useTranslations("about.hero");
-    const reduceMotion = useLightweightMotion();
+export default async function AboutHero() {
+    const t = await getTranslations("about.hero");
+    const first = t("headline.first");
+    const second = t("headline.second");
+    const firstWords = first.split(/\s+/).length;
+    const totalWords = firstWords + second.split(/\s+/).length;
 
     return (
-        <section aria-labelledby="about-hero-title" className="relative min-h-[760px] border-b border-neutral-300 bg-white px-5 sm:px-8 lg:px-12">
-            <div className="mx-auto min-h-[760px] max-w-7xl">
-                <motion.div
-                    initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex min-h-[760px] flex-col justify-between py-24 lg:py-28"
-                >
-                    <div>
-                        <div className="mb-9 flex items-center gap-3 text-[11px] uppercase tracking-[0.28em] text-teal-700">
-                            <span className="size-2 bg-teal-700" aria-hidden="true" />
-                            <span>{t("eyebrow")}</span>
-                        </div>
-                        <h1 id="about-hero-title" className="max-w-5xl text-5xl leading-[0.98] tracking-[-0.04em] text-balance text-maroon sm:text-7xl lg:text-[6.4rem]">
-                            {t("title")}
+        <>
+            <section aria-labelledby="about-hero-title" className="relative isolate flex h-[50svh] min-h-80 flex-col justify-center overflow-hidden border-b border-border bg-[#191919] px-4 pt-4 pb-16 sm:px-8 lg:px-12">
+                <HeroVideoBackground src="/videos/graphood_multi_microdots_ved.mp4" poster="/images/covers/graphood-hero-poster.jpg" overlay="light" labels={{ fallback: t("videoFallback"), pause: t("pauseVideo"), play: t("playVideo") }} />
+                <div className="mx-auto w-full max-w-3xl shrink-0 text-center hidden">
+                    <ScrollReveal className={styles.heroCopy}><p className="mb-3 text-xs uppercase tracking-[0.12em] text-neutral-600 rtl:tracking-normal">{t("eyebrow")}</p></ScrollReveal>
+                    <ScrollReveal mode="words">
+                        <h1 id="about-hero-title" aria-label={`${first} ${second}`} className="text-[clamp(1.5rem,4.5vw,3rem)] font-bold leading-[1.12] tracking-[-0.045em] text-[#141414]  rtl:leading-[1.4] rtl:tracking-normal">
+                            <span aria-hidden="true" className="block"><RevealWords text={first} total={totalWords} /></span>
+                            <span aria-hidden="true" className="block text-neutral-700"><RevealWords text={second} offset={firstWords} total={totalWords} /></span>
                         </h1>
-                        <p className="mt-9 max-w-2xl text-base leading-8 text-neutral-600 sm:text-lg">
-                            {t("description")}
-                        </p>
-                    </div>
-
-                    <div className="mt-16 flex items-center gap-4 text-[10px] uppercase tracking-[0.24em] text-neutral-500">
-                        <MoveDown className="size-4" aria-hidden="true" />
-                        <span>{t("scroll")}</span>
-                    </div>
-                </motion.div>
-            </div>
-        </section>
+                    </ScrollReveal>
+                    <ScrollReveal delay={0.1}>
+                        <p className={`${styles.heroCopy} mx-auto mt-3 max-w-xl text-sm leading-6 text-neutral-700 [text-shadow:0_1px_8px_#fff]`}>{t("description")}</p>
+                        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                            <AnimatedCta href="/marketplace">{t("explore")}</AnimatedCta>
+                        </div>
+                    </ScrollReveal>
+                </div>
+                <ScrollReveal delay={0.16} className="absolute start-4 end-20 bottom-2 text-xs text-neutral-200 sm:start-8 sm:end-24 sm:bottom-3 lg:start-12 lg:end-28">
+                    <a href="#about-flow" className="inline-flex min-h-11 items-center gap-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                        {t("scroll")}<ArrowDown aria-hidden="true" className="size-4" />
+                    </a>
+                </ScrollReveal>
+            </section>
+            <section aria-labelledby="about-ecosystem-title" className="border-b border-border px-4 py-10 sm:px-8 sm:py-12 lg:px-12">
+                <div className="mx-auto max-w-[1440px]">
+                    <ScrollReveal>
+                        <div className="border border-border bg-[#191919] p-5 sm:p-8" role="group" aria-labelledby="about-ecosystem-title">
+                            <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+                                <span dir="ltr" className="text-2xl font-bold tracking-[-0.05em]">Graphood<span className="text-muted-foreground">.</span></span>
+                                <h2 id="about-ecosystem-title" className="text-sm font-normal text-muted-foreground">{t("ecosystem.title")}</h2>
+                            </div>
+                            <p className="mb-6 max-w-3xl text-base leading-8 text-muted-foreground">{t("ecosystem.description")}</p>
+                            <ol className="grid gap-4 md:grid-cols-3">
+                                {layers.map(({ id, icon: Icon }, index) => (
+                                    <li key={id} className="min-w-0">
+                                        <div className="flex h-full items-start gap-4 border border-border bg-background p-4 sm:p-5">
+                                            <Icon aria-hidden="true" strokeWidth={1.5} className="mt-1 size-5 shrink-0 text-muted-foreground" />
+                                            <div className="min-w-0 flex-1">
+                                                <h3 className="text-base font-medium">{t(`ecosystem.${id}.title`)}</h3>
+                                                <p className="mt-2 text-sm leading-6 text-muted-foreground">{t(`ecosystem.${id}.description`)}</p>
+                                            </div>
+                                            <span aria-hidden="true" className="pt-1 font-mono text-xs text-muted-foreground">0{index + 1}</span>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                    </ScrollReveal>
+                </div>
+            </section>
+        </>
     );
 }

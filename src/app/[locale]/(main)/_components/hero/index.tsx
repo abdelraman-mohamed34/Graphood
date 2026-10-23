@@ -12,24 +12,12 @@ export default function Hero() {
                 aria-label={t("visual.label")}
             >
                 <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
-                    <div className="absolute inset-0 z-10 flex items-center justify-center">
-                        <span className="text-white text-5xl md:text-7xl font-bold tracking-tight pointer-events-none">
-                            Graphood
-                        </span>
-                    </div>
-
-                    <video
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover"
-                    >
-                        <source src="https://videos.pexels.com/video-files/34798628/14753921_2560_1440_60fps.mp4" type="video/mp4" />
-                        Your browser does not support the video tag.
-                    </video>
-
-                    <div className="absolute inset-0 bg-black/40 z-0" />
+                    <iframe
+                        src="/hero-animation.html"
+                        className="pointer-events-none h-full w-full border-0"
+                        title="Graphood Hero Animation"
+                        aria-hidden="true"
+                    />
                 </div>
             </section>
         </div>

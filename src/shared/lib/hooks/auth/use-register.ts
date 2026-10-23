@@ -12,6 +12,7 @@ import { createClient } from "../../supabase/client";
 import { acceptInvitationAction } from "../../actions/invitations/accept-invitation.action";
 import { sendWelcomeEmailAction } from "../../actions/auth/send-welcome-email.action";
 import useOAuth from "./use-OAuth";
+import { removeLocalePrefix, sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 export function useRegister() {
     const router = useRouter();
@@ -22,12 +23,18 @@ export function useRegister() {
 
     const token = params.get("token");
     const tenant = params.get("tenant");
+    const next = sanitizeNextPath(params.get("next"), `/${locale}/workspaces`);
 
     const { signInWithProvider, isOAuthLoading } = useOAuth();
 
     const loginPath = () => {
-        const path = token && tenant ? `/login?token=${token}&tenant=${tenant}` : `/login`;
-        return `/${locale}${path}`;
+        const query = new URLSearchParams();
+        if (token && tenant) {
+            query.set("token", token);
+            query.set("tenant", tenant);
+        }
+        query.set("next", next);
+        return `/login?${query.toString()}`;
     };
 
     const signUpWithPassword = useMutation({
@@ -38,7 +45,11 @@ export function useRegister() {
                 email,
                 password,
                 options: {
-                    emailRedirectTo: `${window.location.origin}/${locale}/workspaces`,
+                    emailRedirectTo: (() => {
+                        const callbackUrl = new URL(`/${locale}/auth/callback`, window.location.origin);
+                        callbackUrl.searchParams.set("next", next);
+                        return callbackUrl.toString();
+                    })(),
                     data: {
                         first_name,
                         last_name,
@@ -91,7 +102,7 @@ export function useRegister() {
                 return;
             }
 
-            router.replace(`/workspaces`);
+            router.replace(removeLocalePrefix(next));
             router.refresh();
         },
 

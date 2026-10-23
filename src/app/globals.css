@@ -40,6 +40,8 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -64,8 +66,12 @@
   --card-foreground: oklch(0.24 0.025 20);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.24 0.025 20);
-  --primary: oklch(0.25 0.05 15);
-  --primary-foreground: oklch(0.985 0 0);
+  /* Brand actions: change the primary color here for every page. */
+  --primary: #10b981;
+  /* Emerald-500 */
+  --primary-hover: #059669;
+  --primary-light: #34d399;
+  --primary-foreground: #141414;
   --secondary: oklch(0.935 0.007 30);
   --secondary-foreground: oklch(0.25 0.05 15);
   --muted: oklch(93.1% 0.00011 271.152);
@@ -147,18 +153,130 @@
   font-family: "Cairo", system-ui, sans-serif;
 }
 
-/* Responsive documentation shell. Page-level spacing is centralized here so
-   every documentation route shares one viewport-safe content boundary. */
+/* Documentation uses the same dark surface, quiet borders, and green action
+   color as the public homepage. Keep these tokens scoped so other dashboard
+   surfaces can continue using their existing theme. */
+.docs-shell {
+  --background: #141414;
+  --foreground: #e6e6e6;
+  --card: #181818;
+  --card-foreground: #e6e6e6;
+  --popover: #181818;
+  --popover-foreground: #e6e6e6;
+  --muted: #242424;
+  --muted-foreground: #a3a3a3;
+  --accent: #242424;
+  --accent-foreground: #e6e6e6;
+  --border: #383838;
+  --input: #383838;
+  --sidebar: #141414;
+  --sidebar-foreground: #e6e6e6;
+  --sidebar-accent: #242424;
+  --sidebar-accent-foreground: #e6e6e6;
+  --sidebar-border: #383838;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  color: var(--foreground);
+}
+
+/* The public purchase flow uses the same dark product surface as the
+   marketplace while keeping the application's dashboard theme isolated. */
+.marketplace-purchase-surface {
+  --background: #141414;
+  --foreground: #e6e6e6;
+  --card: #191919;
+  --card-foreground: #e6e6e6;
+  --popover: #191919;
+  --popover-foreground: #e6e6e6;
+  --muted: #242424;
+  --muted-foreground: #a3a3a3;
+  --accent: #242424;
+  --accent-foreground: #e6e6e6;
+  --border: #383838;
+  --input: #383838;
+  color: var(--foreground);
+}
+
+.workspace-selection-surface {
+  --background: #141414;
+  --foreground: #e6e6e6;
+  --card: #191919;
+  --card-foreground: #e6e6e6;
+  --popover: #191919;
+  --popover-foreground: #e6e6e6;
+  --muted: #242424;
+  --muted-foreground: #a3a3a3;
+  --accent: #242424;
+  --accent-foreground: #e6e6e6;
+  --border: #383838;
+  --input: #383838;
+  color: var(--foreground);
+}
+
+.docs-shell aside a[aria-current="page"] {
+  border-inline-start: 2px solid var(--primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary);
+  padding-inline-start: calc(0.75rem - 2px);
+}
+
+.docs-shell aside a:not([aria-current="page"]):hover {
+  background: #242424;
+  color: #ffffff;
+}
+
+.docs-hero-surface {
+  background-color: #141414;
+  background-image: url("/images/covers/404_bg.png");
+  background-position: top left;
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+.homepage-about-surface {
+  background-color: #141414;
+  background-image: url("/images/covers/404_bg.png");
+  background-position: top left;
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+/* Page-level spacing is centralized here so every documentation route shares
+   one viewport-safe content boundary. Typography remains owned by each page's
+   responsive utility classes. */
 .docs-content>div {
   width: 100%;
-  max-width: none;
   min-width: 0;
+  margin-inline: auto;
+  padding: 0 1rem;
+}
+
+.docs-content>.docs-landing-page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
   padding: 0;
 }
 
-.docs-content h1 {
-  font-size: 1.5rem;
-  line-height: 2rem;
+@media (min-width: 40rem) {
+  .docs-content>div {
+    padding-inline: 1.5rem;
+  }
+
+  .docs-content>.docs-landing-page {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 48rem) {
+  .docs-content>div {
+    padding-inline: 2.5rem;
+  }
+
+  .docs-content>.docs-landing-page {
+    padding-inline: 0;
+  }
 }
 
 .docs-content div:has(> table) {
@@ -179,20 +297,8 @@
 }
 
 @media (min-width: 40rem) {
-  .docs-content h1 {
-    font-size: 1.875rem;
-    line-height: 2.25rem;
-  }
-
   .docs-content table :is(th, td) {
     padding: 1rem 1.25rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .docs-content h1 {
-    font-size: 2.25rem;
-    line-height: 2.5rem;
   }
 }
 
@@ -293,8 +399,6 @@
 /* Developer reference pages own their outer spacing in the docs layout. */
 .docs-content>div {
   min-width: 0;
-  max-width: 100%;
-  padding-inline: 0;
 }
 
 .docs-content section,
@@ -317,10 +421,59 @@
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
 }
 
 .docs-content table {
   min-width: 36rem;
+}
+
+.docs-code .token.comment,
+.docs-code .token.prolog,
+.docs-code .token.doctype,
+.docs-code .token.cdata {
+  color: #707070;
+}
+
+.docs-code .token.punctuation,
+.docs-code .token.operator {
+  color: #b3b3b3;
+}
+
+.docs-code .token.property,
+.docs-code .token.tag,
+.docs-code .token.boolean,
+.docs-code .token.number,
+.docs-code .token.constant,
+.docs-code .token.symbol,
+.docs-code .token.deleted {
+  color: #d6d6d6;
+}
+
+.docs-code .token.selector,
+.docs-code .token.attr-name,
+.docs-code .token.string,
+.docs-code .token.char,
+.docs-code .token.builtin,
+.docs-code .token.inserted {
+  color: var(--primary-light);
+}
+
+.docs-code .token.atrule,
+.docs-code .token.attr-value,
+.docs-code .token.keyword {
+  color: var(--primary);
+}
+
+.docs-code .token.function,
+.docs-code .token.class-name {
+  color: #f0f0f0;
+}
+
+.docs-code .token.regex,
+.docs-code .token.important,
+.docs-code .token.variable {
+  color: #d6d6d6;
 }
 
 @media (max-width: 639px) {

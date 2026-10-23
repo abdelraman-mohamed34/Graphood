@@ -11,6 +11,7 @@ import { useRouter } from "@/i18n/navigation";
 import { createClient } from "../../supabase/client";
 import { LoginInputType } from "../../schemas";
 import useOAuth from "./use-OAuth";
+import { removeLocalePrefix, sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 export function useLogin() {
     const router = useRouter();
@@ -24,11 +25,14 @@ export function useLogin() {
         const tenant = searchParams.get("tenant");
 
         if (token && tenant) {
-            router.push(
-                `/invitations/accept?token=${token}&tenant=${tenant}&welcome=true`
-            );
+            const invitationQuery = new URLSearchParams({ token, tenant, welcome: "true" });
+            router.replace(`/invitations/accept?${invitationQuery.toString()}`);
         } else {
-            router.push("/?welcome=true");
+            const next = sanitizeNextPath(
+                searchParams.get("next"),
+                "/marketplace?welcome=true",
+            );
+            router.replace(removeLocalePrefix(next));
         }
 
         router.refresh();

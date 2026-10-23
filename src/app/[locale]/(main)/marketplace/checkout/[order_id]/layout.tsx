@@ -13,6 +13,7 @@ import { fetchUser } from "@/shared/lib/supabase/services/auth/user/fetch-user.s
 import { getOrderById } from "@/shared/lib/supabase/services/billing";
 import { Dir } from "@/shared/_components/dir";
 import { createQueryClient, queryKeys } from "@/shared/lib/query";
+import { getLoginRedirectHref } from "@/shared/lib/auth/login-redirect";
 
 interface CheckoutLayoutProps {
     children: React.ReactNode;
@@ -38,7 +39,7 @@ export default async function CheckoutLayout({
     const user = await fetchUser(supabase);
 
     if (!user) {
-        redirect(`/${locale}/login`);
+        redirect(await getLoginRedirectHref(locale));
     }
 
     const order = await getOrderById({

@@ -7,7 +7,6 @@ import {
     Braces,
     FileJson,
     CircleAlert,
-    History,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -60,11 +59,6 @@ export default function DocsSidebar({ className }: DocsSidebarProps) {
                     href: "/developer/docs/errors",
                     icon: CircleAlert,
                 },
-                {
-                    label: t("items.changelog"),
-                    href: "/developer/docs/changelog",
-                    icon: History,
-                },
             ],
         },
     ];
@@ -73,7 +67,7 @@ export default function DocsSidebar({ className }: DocsSidebarProps) {
         <ReusableSidebar
             items={items}
             className={cn(
-                "sticky top-20 h-[calc(100vh-5rem)] self-start overflow-y-auto",
+                "sticky top-[7.25rem] h-[calc(100vh-7.25rem)] self-start overflow-y-auto",
                 className,
             )}
         />

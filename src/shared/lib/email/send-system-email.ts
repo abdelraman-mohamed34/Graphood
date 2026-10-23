@@ -43,11 +43,11 @@ function buildTemplate<T extends EmailEventType>(event: T, payload: EventPayload
     switch (event) {
         case "WELCOME_USER": {
             const p = payload as EventPayloadMap["WELCOME_USER"];
-            return { subject: ar ? "مرحبًا بك في جرافهود" : "Welcome to Graphood", title: ar ? "مرحبًا بك في جرافهود" : "Welcome to Graphood", body: `<p>${ar ? "مرحبًا" : "Hello"} ${escapeHtml(p.name || "there")},</p><p>${ar ? "يسعدنا انضمامك إلى جرافهود." : "We are glad to have you with us."}</p>`, cta: p.loginUrl ? { label: ar ? "تسجيل الدخول" : "Sign in", href: p.loginUrl } : undefined };
+            return { subject: ar ? "مرحبًا بك في graphood" : "Welcome to Graphood", title: ar ? "مرحبًا بك في graphood" : "Welcome to Graphood", body: `<p>${ar ? "مرحبًا" : "Hello"} ${escapeHtml(p.name || "there")},</p><p>${ar ? "يسعدنا انضمامك إلى graphood." : "We are glad to have you with us."}</p>`, cta: p.loginUrl ? { label: ar ? "تسجيل الدخول" : "Sign in", href: p.loginUrl } : undefined };
         }
         case "SYSTEM_PUBLISHED": {
             const p = payload as EventPayloadMap["SYSTEM_PUBLISHED"];
-            return { subject: ar ? "تم نشر نظامك" : "Your system was published", title: ar ? "تم نشر النظام بنجاح" : "System published successfully", body: `<p>${escapeHtml(p.systemName)}</p><p>${ar ? "نظامك متاح الآن على جرافهود." : "Your system is now available on Graphood."}</p>`, cta: p.dashboardUrl ? { label: ar ? "فتح لوحة التحكم" : "Open dashboard", href: p.dashboardUrl } : undefined };
+            return { subject: ar ? "تم نشر نظامك" : "Your system was published", title: ar ? "تم نشر النظام بنجاح" : "System published successfully", body: `<p>${escapeHtml(p.systemName)}</p><p>${ar ? "نظامك متاح الآن على graphood." : "Your system is now available on Graphood."}</p>`, cta: p.dashboardUrl ? { label: ar ? "فتح لوحة التحكم" : "Open dashboard", href: p.dashboardUrl } : undefined };
         }
         case "PURCHASE_SUCCESS": {
             const p = payload as EventPayloadMap["PURCHASE_SUCCESS"];

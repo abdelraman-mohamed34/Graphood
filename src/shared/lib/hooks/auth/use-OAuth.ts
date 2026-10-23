@@ -1,15 +1,18 @@
 'use client';
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 
 import { createClient } from "../../supabase/client";
 import { OAuthProvider } from "@/shared/types/auth.types";
+import { sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 export function useOAuth() {
     const locale = useLocale();
     const t = useTranslations("auth");
+    const searchParams = useSearchParams();
 
     const [isOAuthLoading, setIsOAuthLoading] = useState(false);
 
@@ -23,7 +26,13 @@ export function useOAuth() {
         try {
             const supabase = createClient();
 
-            const redirectTo = new URL(`/${locale}/auth/callback`, window.location.origin).toString();
+            const next = sanitizeNextPath(
+                searchParams.get("next"),
+                `/${locale}/marketplace`,
+            );
+            const callbackUrl = new URL(`/${locale}/auth/callback`, window.location.origin);
+            callbackUrl.searchParams.set("next", next);
+            const redirectTo = callbackUrl.toString();
 
             const { data, error } =
                 await supabase.auth.signInWithOAuth({

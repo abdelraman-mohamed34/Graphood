@@ -48,7 +48,8 @@ export default function AnimatedCta({
     variants: { rest: { color: "#ffffff" }, hovered: { color: "#141414" } },
     transition: { duration: reduceMotion ? 0 : 0.3 },
     className: cn(
-      "relative isolate inline-flex min-h-[50px] min-w-0 max-w-full items-center overflow-hidden ps-5 pe-14 py-3 text-start text-base font-medium leading-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:pointer-events-none disabled:opacity-60 md:text-[20px]",
+      "relative isolate inline-flex min-h-[50px] min-w-0 max-w-full items-center overflow-hidden ps-5 pe-14 py-3 text-start text-base font-medium leading-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-light disabled:pointer-events-none disabled:opacity-60 md:text-[20px]",
+      "text-white",
       outline ? "border border-white bg-[#141414]" : "bg-white",
       className,
     ),
@@ -58,7 +59,7 @@ export default function AnimatedCta({
     <>
       <motion.span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-0 ${outline ? "bg-white" : "bg-[#ff5a00]"}`}
+        className={`pointer-events-none absolute inset-0 z-0 ${outline ? "bg-white" : "bg-primary"}`}
         style={{ transformOrigin: (outline !== isRtl) ? "left center" : "right center" }}
         variants={{ rest: { scaleX: outline ? 0 : 1 }, hovered: { scaleX: outline ? 1 : 0 } }}
         transition={transition}

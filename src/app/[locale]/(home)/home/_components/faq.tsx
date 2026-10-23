@@ -42,13 +42,13 @@ function FAQ() {
                                         onClick={() => toggleFAQ(index)}
                                         aria-expanded={isOpen}
                                         aria-controls={`faq-answer-${item}`}
-                                        className="group flex w-full cursor-pointer select-none items-center justify-between pb-5 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-orange-500"
+                                        className="group flex w-full cursor-pointer select-none items-center justify-between pb-5 text-start focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-light"
                                     >
                                         <span className="text-base text-white sm:text-2xl">
                                             {t(`items.${item}.question`)}
                                         </span>
                                         <div
-                                            className={`ms-4 shrink-0 transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isOpen ? "rotate-180 text-orange-500" : "rotate-0 text-white"}`}
+                                            className={`ms-4 shrink-0 transition-[transform,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isOpen ? "rotate-180 text-primary-light" : "rotate-0 text-white"}`}
                                         >
                                             <ChevronDown className="size-4" aria-hidden="true" />
                                         </div>

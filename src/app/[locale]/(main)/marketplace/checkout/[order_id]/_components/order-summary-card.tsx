@@ -16,9 +16,9 @@ export function OrderSummaryCard({ order, system, formatMoney, translateValue }:
     const t = useTranslations("checkout");
 
     return (
-        <section className="rounded-sm border border-neutral-300 bg-white p-6">
+        <section className="rounded-sm border border-border bg-card p-6 text-foreground">
             <h2 className="mb-4 text-xl font-semibold">{t("checkoutSummary")}</h2>
-            <div className="space-y-2">
+            <div className="space-y-2 text-muted-foreground">
                 <p><strong>{t("system")}:</strong> {system?.name}</p>
                 <p><strong>{t("plan")}:</strong> {translateValue("plans", order.plan)}</p>
                 <p><strong>{t("license")}:</strong> {translateValue("licenses", order.license_type)}</p>

@@ -1,213 +1,57 @@
-"use client";
+import { ArrowUpRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import ContactForm from "./_components/contact-form";
+import { ContactHeading, ContactReveal } from "./_components/contact-reveal";
+import styles from "./_components/contact.module.css";
 
-import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Mail, MessageCircle, ChevronDown } from "lucide-react";
-import { IconBrandInstagram, IconBrandLinkedin } from "@tabler/icons-react";
-import { toast } from "sonner";
-import { submitContactAction } from "@/shared/lib/actions/contact/submit-contact.action";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+const linkClassName = "group inline-flex min-h-11 max-w-full items-center gap-3 text-lg leading-7 tracking-tight transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:text-xl";
+const arrowClassName = "size-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none rtl:-rotate-90 rtl:group-hover:-translate-x-0.5";
 
-const schema = z.object({
-    fullName: z.string().trim().min(2),
-    email: z.string().email(),
-    phone: z.string().trim().optional(),
-    category: z.enum(["sales", "techSupport", "partnerships", "general"]),
-    subject: z.string().trim().min(2),
-    message: z.string().trim().min(10),
-    website: z.string().max(0).optional(),
-});
-type FormValues = z.infer<typeof schema>;
-
-export default function ContactPage() {
-    const t = useTranslations("contactUs");
-    const locale = useLocale();
-    const [sending, setSending] = useState(false);
-    const {
-        register,
-        handleSubmit,
-        reset,
-        formState: { errors },
-    } = useForm<FormValues>({
-        resolver: zodResolver(schema),
-        defaultValues: { category: "general", website: "", phone: "" },
-    });
-
-    async function onSubmit(values: FormValues) {
-        setSending(true);
-        const result = await submitContactAction(values);
-        setSending(false);
-        if (result.success) {
-            toast.success(t("success"));
-            reset({ category: "general", website: "", phone: "" });
-        } else {
-            toast.error(t(result.code === "INVALID" ? "validation" : "error"));
-        }
-    }
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: "contactUs" });
 
     return (
-        <main
-            dir={locale === "ar" ? "rtl" : "ltr"}
-            className="mx-auto max-w-6xl px-4 py-12 text-start sm:py-16"
-        >
-            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-                <section className="rounded-xl bg-maroon p-6 text-white sm:p-8">
-                    <h1 className="text-3xl font-bold sm:text-4xl">{t("title")}</h1>
-                    <p className="mt-4 text-sm leading-6 text-white/70">
-                        {t("subtitle")}
-                    </p>
-                    <div className="mt-10 space-y-5">
-                        <a
-                            href="mailto:contact@graphood.com"
-                            className="flex items-center gap-3 text-sm"
-                        >
-                            <span className="rounded-md bg-white/10 p-2">
-                                <Mail className="size-4" />
-                            </span>
-                            <span>
-                                <span className="block text-xs text-white/60">
-                                    {t("email")}
-                                </span>
-                                <span className="font-medium">{t("emailBadge")}</span>
-                            </span>
-                        </a>
-                        <a
-                            href="https://wa.me/201021079171"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-center gap-3 text-sm"
-                        >
-                            <span className="rounded-md bg-white/10 p-2">
-                                <MessageCircle className="size-4" />
-                            </span>
-                            <span>
-                                <span className="block text-xs text-white/60">
-                                    {t("whatsapp")}
-                                </span>
-                                <span className="font-medium" dir="ltr">
-                                    +20 102 107 9171
-                                </span>
-                            </span>
-                        </a>
-                        <p className="border-t border-white/10 pt-5 text-sm text-white/70">
-                            {t("sla")}
-                        </p>
-                        <div className="flex gap-2 pt-2">
-                            <a
-                                href="https://instagram.com/graphoodhq"
-                                aria-label="Instagram"
-                                className="rounded-md border border-white/15 p-2 transition-colors hover:bg-white/10"
-                            >
-                                <IconBrandInstagram className="size-4" />
-                            </a>
-                            <a
-                                href="https://www.linkedin.com/company/graphood"
-                                aria-label="LinkedIn"
-                                className="rounded-md border border-white/15 p-2 transition-colors hover:bg-white/10"
-                            >
-                                <IconBrandLinkedin className="size-4" />
-                            </a>
+        <main className={`${styles.page} mx-auto w-full max-w-[1440px] min-w-0 bg-background px-4 py-10 text-start text-foreground sm:px-8 sm:py-14 lg:px-12 lg:py-16`}>
+            <header className="mb-8 border-b border-border pb-8 sm:mb-12 sm:pb-12">
+                <ContactReveal><p className="mb-5 text-xs uppercase tracking-[0.12em] text-muted-foreground rtl:tracking-normal">{t("title")}</p></ContactReveal>
+                <div className="grid items-end gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12">
+                    <ContactHeading first={t("headline.first")} second={t("headline.second")} />
+                    <ContactReveal delay={0.12}><p className="max-w-md text-base leading-8 text-muted-foreground lg:pb-1">{t("subtitle")}</p></ContactReveal>
+                </div>
+            </header>
+
+            <div className="grid min-w-0 items-start gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+                <ContactReveal delay={0.08}>
+                <section className="min-w-0 lg:pt-2" aria-labelledby="contact-direct-heading">
+                    <div className="mb-6">
+                        <div>
+                            <h2 id="contact-direct-heading" className="text-2xl font-medium leading-tight tracking-tight rtl:leading-relaxed rtl:tracking-normal sm:text-3xl">{t("directInfo")}</h2>
+                            <p className="mt-3 max-w-sm text-sm leading-7 text-muted-foreground">{t("directDescription")}</p>
                         </div>
                     </div>
+                    <div className="divide-y divide-border border-y border-border">
+                        <div className="py-5">
+                            <p className="mb-1 text-xs text-muted-foreground">{t("email")}</p>
+                            <a href="mailto:contact@graphood.com" className={`${linkClassName} break-all`}><bdi dir="ltr">{t("emailBadge")}</bdi><ArrowUpRight aria-hidden="true" strokeWidth={1.8} className={arrowClassName} /></a>
+                        </div>
+                        <div className="py-5">
+                            <p className="mb-1 text-xs text-muted-foreground">{t("whatsapp")}</p>
+                            <a href="https://wa.me/201021079171" target="_blank" rel="noopener noreferrer" className={linkClassName}><bdi dir="ltr">{t("whatsappNumber")}</bdi><ArrowUpRight aria-hidden="true" strokeWidth={1.8} className={arrowClassName} /></a>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap gap-x-7 gap-y-2 py-5">
+                        <a href="https://instagram.com/graphoodhq" target="_blank" rel="noopener noreferrer" className={linkClassName}><bdi dir="ltr">Instagram</bdi><ArrowUpRight aria-hidden="true" strokeWidth={1.8} className={arrowClassName} /></a>
+                        <a href="https://www.linkedin.com/company/graphood" target="_blank" rel="noopener noreferrer" className={linkClassName}><bdi dir="ltr">LinkedIn</bdi><ArrowUpRight aria-hidden="true" strokeWidth={1.8} className={arrowClassName} /></a>
+                    </div>
+                    <div className="mt-3 border-t border-border pt-6">
+                        <p className="mb-3 text-sm leading-7 text-muted-foreground">{t("faqDescription")}</p>
+                        <Link href="/faq" className={linkClassName}>{t("faqLink")}<ArrowUpRight aria-hidden="true" strokeWidth={1.8} className={arrowClassName} /></Link>
+                    </div>
                 </section>
-
-                <section className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-                    <h2 className="text-2xl font-bold text-foreground">
-                        {t("formTitle")}
-                    </h2>
-                    <form
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="mt-6 grid gap-5 sm:grid-cols-2"
-                    >
-                        <div className="space-y-2">
-                            <Label>{t("fullName")}</Label>
-                            <Input
-                                {...register("fullName")}
-                                placeholder={t("placeholderName")}
-                                aria-invalid={!!errors.fullName}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>{t("emailField")}</Label>
-                            <Input
-                                type="email"
-                                {...register("email")}
-                                placeholder={t("placeholderEmail")}
-                                aria-invalid={!!errors.email}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>{t("phoneField")}</Label>
-                            <Input
-                                type="tel"
-                                {...register("phone")}
-                                placeholder={t("placeholderPhone")}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>{t("category")}</Label>
-                            <div className="relative">
-                                <select
-                                    {...register("category")}
-                                    className="h-10 w-full appearance-none rounded-lg border border-input bg-background px-3 text-sm text-foreground outline-none transition-colors focus:border-ring focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    <option value="general" className="bg-popover text-popover-foreground">
-                                        {t("categories.general")}
-                                    </option>
-                                    <option value="sales" className="bg-popover text-popover-foreground">
-                                        {t("categories.sales")}
-                                    </option>
-                                    <option value="techSupport" className="bg-popover text-popover-foreground">
-                                        {t("categories.techSupport")}
-                                    </option>
-                                    <option value="partnerships" className="bg-popover text-popover-foreground">
-                                        {t("categories.partnerships")}
-                                    </option>
-                                </select>
-                                <ChevronDown className="pointer-events-none absolute top-1/2 size-4 -translate-y-1/2 opacity-50 ltr:right-3 rtl:left-3" />
-                            </div>
-                        </div>
-                        <div className="space-y-2 sm:col-span-2">
-                            <Label>{t("subject")}</Label>
-                            <Input
-                                {...register("subject")}
-                                placeholder={t("placeholderSubject")}
-                                aria-invalid={!!errors.subject}
-                            />
-                        </div>
-                        <div className="space-y-2 sm:col-span-2">
-                            <Label>{t("message")}</Label>
-                            <Textarea
-                                {...register("message")}
-                                placeholder={t("placeholderMessage")}
-                                className="min-h-36"
-                                aria-invalid={!!errors.message}
-                            />
-                        </div>
-                        <input
-                            {...register("website")}
-                            tabIndex={-1}
-                            autoComplete="off"
-                            aria-hidden="true"
-                            className="hidden"
-                        />
-                        <div className="sm:col-span-2">
-                            <Button
-                                type="submit"
-                                disabled={sending}
-                                className="w-full bg-maroon text-white hover:bg-teal"
-                            >
-                                {sending ? t("sending") : t("submit")}
-                            </Button>
-                        </div>
-                    </form>
-                </section>
+                </ContactReveal>
+                <ContactReveal delay={0.16}><ContactForm /></ContactReveal>
             </div>
         </main>
     );

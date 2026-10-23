@@ -12,7 +12,7 @@ export default function TenantEndpointPage() {
             {/* Header */}
             <header className="space-y-3">
                 <div className="flex items-center gap-3">
-                    <span className="rounded-md bg-emerald-600/10 dark:bg-emerald-500/20 px-2 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="rounded-sm border border-primary/30 bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">
                         GET
                     </span>
 
@@ -85,7 +85,7 @@ export default function TenantEndpointPage() {
                                 <td className="whitespace-nowrap px-5 py-4 font-mono text-muted-foreground">
                                     string
                                 </td>
-                                <td className="whitespace-nowrap px-5 py-4 text-emerald-600 dark:text-emerald-400 font-medium">
+                                <td className="whitespace-nowrap px-5 py-4 text-primary font-medium">
                                     {t("queryParams.list.tenantSlug.required")}
                                 </td>
                                 <td className="px-5 py-4 text-muted-foreground leading-relaxed">

@@ -1,0 +1,29 @@
+.page {
+  color-scheme: dark;
+  --background: #141414;
+  --foreground: #ffffff;
+  --muted: #252525;
+  --muted-foreground: #b3b3b3;
+  --border: #383838;
+  --ring: #d4d4d4;
+}
+
+/* Keep search and playback controls available within half of a short viewport. */
+@media (max-height: 700px) {
+  .heroCopy {
+    display: none;
+  }
+}
+
+@media (max-height: 480px) {
+  .heroTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

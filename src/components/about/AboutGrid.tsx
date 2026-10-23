@@ -1,58 +1,41 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Blocks, CodeXml, Gauge, Globe2 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useLightweightMotion } from "@/shared/lib/hooks/use-lightweight-motion";
+import { Blocks, CreditCard, ReceiptText, Users } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import ScrollReveal, { RevealWords } from "@/shared/_components/scroll-reveal";
 
 const principles = [
-    { id: "modular", icon: Blocks, span: "lg:col-span-2" },
-    { id: "speed", icon: Gauge, span: "lg:col-span-1" },
-    { id: "domains", icon: Globe2, span: "lg:col-span-1" },
-    { id: "sdk", icon: CodeXml, span: "lg:col-span-2" },
+    { id: "modular", icon: Blocks },
+    { id: "licensing", icon: ReceiptText },
+    { id: "workspaces", icon: Users },
+    { id: "billing", icon: CreditCard },
 ] as const;
 
-export default function AboutGrid() {
-    const t = useTranslations("about.principles");
-    const reduceMotion = useLightweightMotion();
+export default async function AboutGrid() {
+    const t = await getTranslations("about.principles");
+    const title = t("title");
 
     return (
-        <section aria-labelledby="about-principles-title" className="border-b border-neutral-300 bg-[#f4f3f1] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-            <div className="mx-auto max-w-7xl">
-                <div className="mb-14 grid gap-6 lg:grid-cols-2 lg:items-end">
+        <section id="about-principles" aria-labelledby="about-principles-title" className="scroll-mt-8 border-b border-border px-4 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+            <div className="mx-auto max-w-[1440px]">
+                <div className="mb-8 grid items-end gap-5 lg:mb-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-16">
                     <div>
-                        <p className="mb-5 text-[11px] uppercase tracking-[0.26em] text-maroon/70">{t("eyebrow")}</p>
-                        <h2 id="about-principles-title" className="text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">
-                            {t("title")}
-                        </h2>
+                        <ScrollReveal><p className="mb-5 text-xs uppercase tracking-[0.12em] text-muted-foreground rtl:tracking-normal">{t("eyebrow")}</p></ScrollReveal>
+                        <ScrollReveal mode="words"><h2 id="about-principles-title" aria-label={title} className="text-[clamp(2rem,4vw,3.5rem)] font-medium leading-[1.12] tracking-[-0.045em] rtl:leading-[1.4] rtl:tracking-normal"><span aria-hidden="true"><RevealWords text={title} /></span></h2></ScrollReveal>
                     </div>
-                    <p className="max-w-xl text-sm leading-7 text-neutral-600 lg:justify-self-end lg:text-base">{t("description")}</p>
+                    <ScrollReveal delay={0.08}><p className="max-w-lg text-base leading-8 text-muted-foreground">{t("description")}</p></ScrollReveal>
                 </div>
-
-                <div className="grid border-s border-t border-neutral-300 md:grid-cols-2 lg:grid-cols-3">
-                    {principles.map((principle, index) => {
-                        const Icon = principle.icon;
-
-                        return (
-                            <motion.article
-                                key={principle.id}
-                                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 0.25 }}
-                                transition={{ duration: 0.5, delay: index * 0.08 }}
-                                whileHover={reduceMotion ? undefined : { y: -4 }}
-                                className={`group relative min-h-72 overflow-hidden border-b border-e border-neutral-300 bg-white p-7 transition-colors hover:bg-[#ece9e7] sm:p-9 ${principle.span}`}
-                            >
-                                <div className="absolute end-0 top-0 size-24 border-b border-s border-neutral-200 bg-neutral-50 transition-colors group-hover:bg-[#e4ece9]" />
-                                <Icon className="relative z-10 size-7 text-teal-700" aria-hidden="true" />
-                                <div className="mt-20 max-w-xl">
-                                    <p className="mb-4 text-[10px] tracking-[0.22em] text-neutral-500">0{index + 1}</p>
-                                    <h3 className="text-2xl font-semibold tracking-tight text-maroon">{t(`items.${principle.id}.title`)}</h3>
-                                    <p className="mt-4 text-sm leading-7 text-neutral-600">{t(`items.${principle.id}.description`)}</p>
+                <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+                    {principles.map(({ id, icon: Icon }, index) => (
+                        <ScrollReveal key={id} delay={(index % 2) * 0.06} className="flex">
+                            <article className="w-full border border-border bg-[#191919] p-6 transition-colors duration-200 hover:border-neutral-500 motion-reduce:transition-none sm:p-8">
+                                <div className="mb-8 flex items-center justify-between">
+                                    <span aria-hidden="true" className="font-mono text-xs text-muted-foreground">0{index + 1}</span>
+                                    <Icon aria-hidden="true" strokeWidth={1.5} className="size-6 text-muted-foreground" />
                                 </div>
-                            </motion.article>
-                        );
-                    })}
+                                <h3 className="text-2xl font-medium leading-snug tracking-tight rtl:tracking-normal">{t(`items.${id}.title`)}</h3>
+                                <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground">{t(`items.${id}.description`)}</p>
+                            </article>
+                        </ScrollReveal>
+                    ))}
                 </div>
             </div>
         </section>
