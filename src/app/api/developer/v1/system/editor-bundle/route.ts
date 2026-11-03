@@ -108,7 +108,7 @@ export const POST = withSystemOwnerContext(async (context, request) => {
         return developerJson({ editorBundle: runtime });
     } catch (error) {
         const message = error instanceof Error ? error.message : "";
-        if (["invalidType", "invalidStylesheet", "tooLarge", "invalidBundlePath", "bundleNotFound", "stylesheetNotFound", "integrityMismatch"].includes(message)) {
+        if (["invalidType", "invalidStylesheet", "tooLarge", "invalidBundlePath", "bundleNotFound", "stylesheetNotFound", "integrityMismatch", "integrityRequired"].includes(message)) {
             return developerJsonError(DeveloperApiErrorCodes.INVALID_RESOURCE, `Invalid editor bundle: ${message}`, 400);
         }
         if (message.toLowerCase().includes("duplicate") || message.toLowerCase().includes("already exists")) {

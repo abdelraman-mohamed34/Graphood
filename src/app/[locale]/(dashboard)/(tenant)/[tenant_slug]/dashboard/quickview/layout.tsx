@@ -1,12 +1,10 @@
-import { ReactNode, cache } from "react";
+import { ReactNode } from "react";
 import {
   dehydrate,
   HydrationBoundary,
 } from "@tanstack/react-query";
 
 import { getSubscriptionByTenantID } from "@/shared/lib/supabase/services/subscriptions";
-import { requireSubscription } from "@/shared/lib/auth/requires/require-subscription";
-import { redirect } from "next/navigation";
 import { requireMembership } from "@/shared/lib/auth/requires/require-membership";
 import { requireUser } from "@/shared/lib/auth/requires/require-user";
 import { createQueryClient, queryKeys } from "@/shared/lib/query";
@@ -19,8 +17,6 @@ type QuickViewLayoutProps = {
   }>;
 };
 
-const getCachedMembership = cache(requireMembership);
-
 export default async function QuickViewLayout({
   children,
   params,
@@ -31,7 +27,7 @@ export default async function QuickViewLayout({
 
   const { user, supabase } = await requireUser(locale);
 
-  const membership = await getCachedMembership({
+  const membership = await requireMembership({
     tenantSlug: tenant_slug,
     userId: user.id,
     supabase,
@@ -47,10 +43,7 @@ export default async function QuickViewLayout({
       ),
   });
 
-  const subscription = await getSubscriptionByTenantID(supabase, membership.tenant_id);
-  if (!requireSubscription(subscription).isActive) {
-    redirect(`/${locale}/${tenant_slug}/dashboard/subscription?reason=expired`);
-  }
+  // Subscription check is now handled by parent tenant layout
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

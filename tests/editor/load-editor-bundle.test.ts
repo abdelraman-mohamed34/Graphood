@@ -23,6 +23,7 @@ function descriptor(name: string): EditorBundleDescriptor {
         apiVersion: 1,
         editorApiVersion: 1,
         puckVersion: "0.23.0",
+        integrity: "sha256-test-integrity",
     };
 }
 

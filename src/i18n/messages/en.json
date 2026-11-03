@@ -1259,6 +1259,10 @@
             "getHelp": "Get Help"
         },
         "subscription": {
+            "expired": {
+                "title": "Subscription Expired",
+                "description": "Your subscription has expired. Please renew your subscription to continue accessing your workspace features."
+            },
             "intervals": {
                 "monthly": "Monthly",
                 "yearly": "Yearly",

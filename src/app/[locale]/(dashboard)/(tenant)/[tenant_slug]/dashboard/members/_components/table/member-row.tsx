@@ -24,7 +24,7 @@ export default function MemberRow({
 }: Props) {
     const t = useTranslations("dashboard.members");
     return (
-        <tr className="transition-colors hover:bg-muted/30">
+        <tr className="transition-colors hover:bg-muted/30 text-card-foreground">
             <td className="px-6 py-4">
                 <div className="flex flex-col">
                     <span className="font-medium">

@@ -15,7 +15,9 @@ import SubscriptionStatusBadge from "./subscription-status-badge";
 interface SubscriptionSummary {
     status?: "ACTIVE" | "TRIAL" | "PAST_DUE" | "CANCELED" | "EXPIRED" | null;
     renewalDate?: string | null;
-    billingInterval?: string | null;
+    billing_interval?: string | null;
+    plan_name?: string | null;
+    license_type?: string | null;
 }
 
 type SubscriptionOverviewProps = {
@@ -27,10 +29,14 @@ export default function SubscriptionOverview({
 }: SubscriptionOverviewProps) {
     const t = useTranslations("dashboard.subscription");
     const {
-        plan,
-        licenseType,
+        plan: fallbackPlan,
+        licenseType: fallbackLicenseType,
         isLoading,
     } = useTenantUsage();
+
+    // Use subscription data if available, fallback to useTenantUsage
+    const plan = subscription?.plan_name ?? fallbackPlan ?? "";
+    const licenseType = subscription?.license_type ?? fallbackLicenseType ?? "";
 
     if (isLoading) {
         return (
@@ -118,8 +124,9 @@ export default function SubscriptionOverview({
                             </CardDescription>
 
                             <CardTitle>
-                                {subscription?.renewalDate ??
-                                    "-"}
+                                {subscription?.renewalDate
+                                    ? new Date(subscription.renewalDate).toLocaleDateString()
+                                    : "-"}
                             </CardTitle>
                         </CardHeader>
                     </Card>
@@ -131,10 +138,10 @@ export default function SubscriptionOverview({
                             </CardDescription>
 
                             <CardTitle>
-                                {subscription?.billingInterval
-                                    ? (t.has(`intervals.${subscription.billingInterval.toLowerCase()}`)
-                                        ? t(`intervals.${subscription.billingInterval.toLowerCase()}`)
-                                        : subscription.billingInterval)
+                                {subscription?.billing_interval
+                                    ? (t.has(`intervals.${subscription.billing_interval.toLowerCase()}`)
+                                        ? t(`intervals.${subscription.billing_interval.toLowerCase()}`)
+                                        : subscription.billing_interval)
                                     : "-"}
                             </CardTitle>
                         </CardHeader>

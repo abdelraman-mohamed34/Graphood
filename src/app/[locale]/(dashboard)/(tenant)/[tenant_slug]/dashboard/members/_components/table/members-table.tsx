@@ -44,7 +44,7 @@ export default function MembersTable() {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-black/70">
+                <h3 className="text-sm font-semibold text-foreground">
                     {t("title")}
                     <span className="ms-2 text-xs">
                         ({memberships.length})
@@ -62,23 +62,23 @@ export default function MembersTable() {
                 </Link>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border bg-white">
+            <div className="overflow-x-auto rounded-lg border border-border bg-card">
                 <table className="w-full border-collapse">
                     <thead>
-                        <tr className="bg-muted/50">
-                            <th className="px-6 py-4 text-start">
+                        <tr className="bg-muted/50 border-b border-border">
+                            <th className="px-6 py-4 text-start text-muted-foreground font-medium">
                                 {t("table.member")}
                             </th>
 
-                            <th className="px-6 py-4 text-start">
+                            <th className="px-6 py-4 text-start text-muted-foreground font-medium">
                                 {t("table.role")}
                             </th>
 
-                            <th className="px-6 py-4 text-start">
+                            <th className="px-6 py-4 text-start text-muted-foreground font-medium">
                                 {t("table.status")}
                             </th>
 
-                            <th className="px-6 py-4 text-start">
+                            <th className="px-6 py-4 text-start text-muted-foreground font-medium">
                                 {t("table.invitedBy")}
                             </th>
 
@@ -86,7 +86,7 @@ export default function MembersTable() {
                         </tr>
                     </thead>
 
-                    <tbody className="divide-y">
+                    <tbody className="divide-y divide-border">
                         {isLoading ? (
                             <MembersSkeleton />
                         ) : memberships.length === 0 ? (

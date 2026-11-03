@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { SubmitHandler } from "react-hook-form";
+import type { Resolver, SubmitHandler } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { X, Check, Search } from "lucide-react";
 import { toast } from "sonner";
@@ -52,7 +52,7 @@ export default function CreateSystemForm() {
     const [activeIndex, setActiveIndex] = useState(0);
 
     const form = useForm<CreateSystemInput>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(formSchema) as Resolver<CreateSystemInput>,
         defaultValues: {
             name: "",
             description: "",
@@ -67,8 +67,6 @@ export default function CreateSystemForm() {
             reseller_price: 0,
             exclusive_price: 0,
             currency: "EGP",
-            is_public: true,
-            status: "PENDING",
         },
     });
 

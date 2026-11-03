@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);
 
     const code = searchParams.get("code");
-    const next = searchParams.get("next") ?? "/en/reset-password";
+    const next = sanitizeNextPath(
+        searchParams.get("next"),
+        "/en/reset-password",
+    );
 
     if (!code) {
         return NextResponse.redirect(`${origin}/en/login?error=no-reset-code`);
@@ -14,7 +18,7 @@ export async function GET(request: Request) {
 
     const cookieStore = await cookies();
 
-    const response = NextResponse.redirect(`${origin}${next}`);
+    const response = NextResponse.redirect(new URL(next, origin));
 
     const supabase = createServerClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,

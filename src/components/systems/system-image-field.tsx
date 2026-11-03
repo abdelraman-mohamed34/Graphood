@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
-import { createClient } from "@/shared/lib/supabase/client";
-import { uploadSystemImage, type SystemImageUploadError } from "@/shared/lib/supabase/services/storage/upload-system-image.service";
+import { uploadSystemImageAction } from "@/shared/lib/actions/systems/upload-system-image.action";
+import type { SystemImageUploadError } from "@/shared/lib/supabase/services/storage/upload-system-image.service";
+import { useLocale } from "next-intl";
 
 export interface SystemImageLabels {
     label: string;
@@ -23,9 +24,11 @@ interface SystemImageFieldProps {
     onChange: (url: string) => void | Promise<void>;
     labels: SystemImageLabels;
     disabled?: boolean;
+    systemId?: string;
 }
 
-export function SystemImageField({ value, onChange, labels, disabled = false }: SystemImageFieldProps) {
+export function SystemImageField({ value, onChange, labels, disabled = false, systemId }: SystemImageFieldProps) {
+    const locale = useLocale();
     const inputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const [isImageLoading, setIsImageLoading] = useState(Boolean(value));
@@ -36,7 +39,7 @@ export function SystemImageField({ value, onChange, labels, disabled = false }: 
         setError(null);
         setIsUploading(true);
         try {
-            const url = await uploadSystemImage(createClient(), file);
+            const url = await uploadSystemImageAction(locale as "ar" | "en", file, systemId);
             setIsImageLoading(true);
             await onChange(url);
         } catch (uploadError) {

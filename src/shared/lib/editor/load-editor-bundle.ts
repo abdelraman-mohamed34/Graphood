@@ -244,7 +244,7 @@ export function loadEditorBundle(descriptor: EditorBundleDescriptor | null): Pro
     if (!url) return Promise.resolve(null);
 
     const integrity = descriptor.integrity ?? descriptor.integrityHash;
-    if (integrity && !/^(sha256|sha384|sha512)-[A-Za-z0-9+/=_-]+$/.test(integrity)) {
+    if (!integrity || !/^(sha256|sha384|sha512)-[A-Za-z0-9+/=_-]+$/.test(integrity)) {
         return Promise.resolve(null);
     }
 

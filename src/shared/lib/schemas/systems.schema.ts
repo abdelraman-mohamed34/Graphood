@@ -51,7 +51,19 @@ export const systemSchema = z.object({
         .min(1, "Select at least one tag/category"),
     icon_url: z.string().url().optional(),
     image_url: z.string().url().optional().or(z.literal("")),
-    base_launch_url: z.string().trim().url("System base URL must be a valid URL").or(z.literal("")).default(""),
+    base_launch_url: z
+        .string()
+        .trim()
+        .refine((value) => {
+            if (!value) return true;
+            try {
+                return new URL(value).protocol === "https:";
+            } catch {
+                return false;
+            }
+        }, "System base URL must use HTTPS")
+        .or(z.literal(""))
+        .default(""),
     launch_type: z.enum(["QUERY_PARAM", "SUBDOMAIN"]).default("QUERY_PARAM"),
     is_public: z.boolean().default(true),
 
@@ -71,7 +83,7 @@ export const systemInsertSchema = systemSchema.omit({
 export type SystemInsert = z.infer<typeof systemInsertSchema>;
 
 export const getCreateSystemSchema = (t?: (key: string) => string) =>
-    systemInsertSchema.omit({ owner_id: true }).extend({
+    systemInsertSchema.omit({ owner_id: true, status: true, is_public: true }).extend({
         name: z.string().min(3, t ? t("validation.nameMin") : "System name too short"),
         description: z
             .string()
@@ -81,6 +93,19 @@ export const getCreateSystemSchema = (t?: (key: string) => string) =>
         tags: z
             .array(z.string().uuid(t ? t("validation.invalidTag") : "Invalid Tag ID"))
             .min(1, t ? t("validation.tagsRequired") : "Select at least one tag/category"),
+        base_launch_url: z
+            .string()
+            .trim()
+            .refine((value) => {
+                if (!value) return true;
+                try {
+                    return new URL(value).protocol === "https:";
+                } catch {
+                    return false;
+                }
+            }, "System base URL must use HTTPS")
+            .or(z.literal(""))
+            .default(""),
     });
 
 export const createSystemSchema = getCreateSystemSchema();
@@ -90,7 +115,9 @@ export const createSystemSchema = getCreateSystemSchema();
  */
 export type CreateSystemInput = z.input<ReturnType<typeof getCreateSystemSchema>>;
 
-export const systemUpdateSchema = systemInsertSchema.partial();
+export const systemUpdateSchema = systemInsertSchema
+    .omit({ owner_id: true, status: true })
+    .partial();
 
 export type SystemUpdate = z.infer<typeof systemUpdateSchema>;
 

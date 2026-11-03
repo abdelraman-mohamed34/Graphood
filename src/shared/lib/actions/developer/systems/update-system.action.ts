@@ -17,7 +17,6 @@ export async function updateSystemAction(
     const systemId = z.string().uuid().parse(id);
     const payload = systemUpdateSchema.parse(data);
     // Publication status is controlled exclusively by platform staff.
-    delete payload.status;
     if (payload.readme !== undefined) payload.readme = sanitizeMarkdownSource(payload.readme);
     const supabase: SupabaseClient = await createSupabaseServerClient();
     const user = await fetchUser(supabase);

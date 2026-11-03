@@ -47,6 +47,13 @@ async function getTenantSlug(
 
     let bodyTenantSlug: unknown;
 
+    if (["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+        return queryTenantSlug || request.headers.get("X-Tenant-Slug")?.trim() || undefined;
+    }
+
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
+    if (contentLength > 64 * 1024) return undefined;
+
     try {
         const body = await request.clone().json();
         bodyTenantSlug = body?.tenantSlug;

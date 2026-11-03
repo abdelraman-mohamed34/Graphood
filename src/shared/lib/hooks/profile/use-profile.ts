@@ -18,19 +18,22 @@ import {
     getAvatarUrl,
 } from "../../supabase/services/profile";
 import { queryKeys } from "@/shared/lib/query";
+import { useUser } from "../auth";
 
 export function useProfile(locale: string) {
     const supabase = createClient();
     const queryClient = useQueryClient();
+    const { user } = useUser();
 
     const invalidateProfile = async () => {
         await queryClient.invalidateQueries({
-            queryKey: queryKeys.profiles.currentWithAvatar(),
+            queryKey: queryKeys.profiles.currentWithAvatar(user?.id),
         });
     };
 
     const profileQuery = useQuery({
-        queryKey: queryKeys.profiles.currentWithAvatar(),
+        queryKey: queryKeys.profiles.currentWithAvatar(user?.id),
+        enabled: Boolean(user?.id),
         queryFn: async () => {
             const {
                 data: { user },

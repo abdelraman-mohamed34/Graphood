@@ -2,6 +2,16 @@
 
 import { getAuditLogs, getAuditLogReadState } from "@/shared/lib/supabase/services/audit-logs";
 import { requireUser } from "../../auth/requires/require-user";
+import { checkPlatformRoleService } from "@/shared/lib/supabase/services/platform-staff";
+import { z } from "zod";
+
+const auditQuerySchema = z.object({
+    limit: z.number().int().min(1).max(100).default(20),
+    offset: z.number().int().min(0).max(100_000).default(0),
+    entityType: z.string().trim().max(50).optional(),
+    action: z.string().trim().max(100).optional(),
+    tenantId: z.string().uuid().nullable().optional(),
+}).strict();
 
 interface GetAuditLogsInput {
     limit?: number;
@@ -27,7 +37,11 @@ export async function getAuditLogsAction(
             };
         }
 
-        const { logs, total } = await getAuditLogs(supabase, params);
+        const role = await checkPlatformRoleService({ supabase, profileId: user.id });
+        if (!role) return { success: false, error: "Unauthorized access", logs: [], total: 0 };
+        const parsed = auditQuerySchema.safeParse(params);
+        if (!parsed.success) return { success: false, error: "Invalid audit log query", logs: [], total: 0 };
+        const { logs, total } = await getAuditLogs(supabase, parsed.data);
         const lastViewedAt = await getAuditLogReadState(supabase, user.id);
         const lastViewedTime = lastViewedAt ? new Date(lastViewedAt).getTime() : 0;
 

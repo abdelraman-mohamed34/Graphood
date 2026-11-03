@@ -21,7 +21,7 @@ export async function requireMembership({
         userId,
     });
 
-    if (!membership) {
+    if (!membership || membership.status !== "ACTIVE") {
         redirect(redirectTo);
     }
 

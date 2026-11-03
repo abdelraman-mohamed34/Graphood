@@ -59,7 +59,11 @@ export function NavMain({
         <SidebarMenu className="gap-1">
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <Link className="flex" href={`/${tenantSlug}/${item.url}`}>
+              <Link
+                className="flex"
+                href={`/${tenantSlug}/${item.url}`}
+                prefetch={false}
+              >
                 <SidebarMenuButton
                   className={`${item.url.split("/").pop()?.toLocaleLowerCase() === lastDir?.toLowerCase() && 'bg-primary text-white hover:bg-primary hover:text-white'}`}
                   tooltip={item.title}>

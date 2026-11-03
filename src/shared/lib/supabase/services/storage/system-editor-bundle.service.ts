@@ -79,6 +79,7 @@ export async function uploadSystemEditorBundle(
         kind: "esm",
         storagePath,
         cssPaths,
+        integrity: runtime.integrity ?? sha256Integrity(fileBytes),
     });
     assertIntegrity(fileBytes, bundleRuntime.integrity);
 
@@ -143,6 +144,7 @@ export async function registerSystemEditorBundle(
         apiVersion: 1,
         kind: "esm",
     });
+    if (!runtime.integrity) throw new Error("integrityRequired");
     assertSystemBundlePath(systemId, runtime.storagePath);
     assertStylesheetPaths(systemId, runtime.cssPaths);
 

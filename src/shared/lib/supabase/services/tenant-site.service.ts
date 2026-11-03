@@ -19,7 +19,7 @@ export async function getTenantSiteDraft(
     if (error) {
         if (error.code === "PGRST116") {
             // Page doesn't exist yet, return default structure
-            return { content: [], root: {} };
+            return { content: [], root: {} } as Data;
         }
         throw error;
     }
@@ -109,11 +109,12 @@ export async function getTenantSitePublishedPage(
     supabase: SupabaseClient,
     tenantSlug: string,
     path: string = "/",
-): Promise<Data | null> {
+): Promise<{ content: Data; publishedAt: string } | null> {
     const { data, error } = await supabase
         .from("tenant_site_pages")
-        .select("tenant_id, tenants!inner(slug), published_content, published_at")
+        .select("tenant_id, tenants!inner(slug, status), published_content, published_at")
         .eq("tenants.slug", tenantSlug)
+        .eq("tenants.status", "ACTIVE")
         .eq("path", path)
         .not("published_at", "is", null)
         .single();
@@ -125,7 +126,11 @@ export async function getTenantSitePublishedPage(
         throw error;
     }
 
-    return data?.published_content as Data;
+    if (!data?.published_content || !data.published_at) return null;
+    return {
+        content: data.published_content as Data,
+        publishedAt: data.published_at,
+    };
 }
 
 /**

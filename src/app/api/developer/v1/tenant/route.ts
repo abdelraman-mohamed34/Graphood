@@ -3,10 +3,6 @@ import { developerJson, developerJsonError } from "@/shared/lib/api/developer/re
 import { DeveloperApiErrorCodes } from "@/shared/lib/api/developer/errors";
 import { createAdminClient } from "@/shared/lib/supabase/admin";
 import { getTenantById } from "@/shared/lib/supabase/services/tenants/get-tenant-by-id.service";
-import {
-    getTenantSiteDraft,
-    getTenantSitePublishedById,
-} from "@/shared/lib/supabase/services/tenant-site.service";
 import { MOCK_TENANT } from "@/shared/lib/api/developer/sandbox";
 
 function toTenantPayload(tenant: {
@@ -118,23 +114,10 @@ export const GET = withDeveloperContext(
             );
         }
 
-        // Fetch tenant site data (draft + published)
-        const [draftContent, publishedContent] = await Promise.all([
-            getTenantSiteDraft(supabase, context.tenantId),
-            getTenantSitePublishedById(supabase, context.tenantId),
-        ]);
-
         const tenantPayload = toTenantPayload(tenant);
 
         return developerJson({
-            tenant: {
-                ...tenantPayload,
-                site: {
-                    draft: draftContent,
-                    published: publishedContent,
-                    hasPublishedSite: publishedContent !== null,
-                },
-            },
+            tenant: tenantPayload,
         });
     }
 );

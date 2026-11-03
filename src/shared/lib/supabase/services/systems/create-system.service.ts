@@ -27,7 +27,22 @@ export async function createSystem(
     } = await supabase
         .from("systems")
         .insert({
-            ...data,
+            name: data.name,
+            description: data.description,
+            readme: data.readme,
+            starter_price: data.starter_price,
+            pro_price: data.pro_price,
+            business_price: data.business_price,
+            reseller_price: data.reseller_price,
+            exclusive_price: data.exclusive_price,
+            currency: data.currency,
+            tags: data.tags,
+            icon_url: data.icon_url,
+            image_url: data.image_url,
+            base_launch_url: data.base_launch_url,
+            launch_type: data.launch_type,
+            status: "PENDING",
+            is_public: false,
             slug: internalSlug,
             owner_id: ownerId,
         })

@@ -24,7 +24,7 @@ export default async function SystemLayout({
     const queryClient = createQueryClient();
 
     await queryClient.fetchQuery({
-        queryKey: queryKeys.systems.owned(),
+        queryKey: queryKeys.systems.owned(user.id),
         queryFn: () => getCurrentSystems(user.id, supabase),
     });
     return (

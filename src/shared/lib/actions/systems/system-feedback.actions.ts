@@ -13,7 +13,17 @@ const reviewInput = z.object({ systemId, rating: z.number().int().min(1).max(5),
 export async function getSystemFeedbackAction(id: string) {
   const parsed = systemId.safeParse(id);
   if (!parsed.success) throw new Error("Invalid system id");
-  return getSystemFeedback(parsed.data, createAdminClient());
+  const admin = createAdminClient();
+  const { data: system, error } = await admin
+    .from("systems")
+    .select("id")
+    .eq("id", parsed.data)
+    .eq("status", "ACTIVE")
+    .eq("is_public", true)
+    .maybeSingle();
+  if (error) throw error;
+  if (!system) throw new Error("System not found");
+  return getSystemFeedback(parsed.data, admin);
 }
 
 export async function saveSystemReviewAction(input: unknown) {

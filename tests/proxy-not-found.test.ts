@@ -46,7 +46,7 @@ test.each([
     "/example/edit", "/example/edit/nested/page",
 ])("private page %s still redirects visitors to login", async (pathname) => {
     const response = await proxy(new NextRequest(`http://localhost:3000/ar${pathname}`));
-    expect(response.headers.get("location")).toBe("http://localhost:3000/ar/login");
+    expect(response.headers.get("location")).toBe(`http://localhost:3000/ar/login?next=${encodeURIComponent(`/ar${pathname}`)}`);
     expect(getUser).toHaveBeenCalledTimes(1);
 });
 

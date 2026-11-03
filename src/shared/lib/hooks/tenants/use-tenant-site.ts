@@ -2,31 +2,34 @@
 
 import type { Data } from "@puckeditor/core";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getTenantBySlug } from "@/shared/lib/supabase/services/tenants/get-tenant-by-slug.service";
-import { getTenantSiteDraft } from "@/shared/lib/supabase/services/tenant-site.service";
 import {
     updateSiteDraftAction,
     publishSiteAction,
     getSitePagesAction,
     getTenantEditorConfigAction,
+    getTenantSiteDraftAction,
 } from "@/shared/lib/actions/tenant-site.action";
-import { createClient } from "@/shared/lib/supabase/client";
+import { useUser } from "../auth";
+import { useLocale } from "next-intl";
 
 export function useTenantSiteDraft(tenantSlug: string, path: string = "/") {
-    const supabase = createClient();
+    const { user } = useUser();
+    const locale = useLocale();
 
     return useQuery({
-        queryKey: ["tenant-site-draft", tenantSlug, path],
+        queryKey: ["tenant-site-draft", user?.id, tenantSlug, path],
+        enabled: Boolean(user?.id && tenantSlug),
         queryFn: async () => {
-            const tenant = await getTenantBySlug(supabase, tenantSlug);
-            if (!tenant) return null;
-            return getTenantSiteDraft(supabase, tenant.id, path);
+            const result = await getTenantSiteDraftAction({ tenantSlug, locale, path });
+            if (!result.success) throw new Error(result.message);
+            return result.data;
         },
     });
 }
 
 export function useUpdateSiteDraft() {
     const queryClient = useQueryClient();
+    const { user } = useUser();
 
     return useMutation({
         mutationFn: async ({
@@ -46,7 +49,7 @@ export function useUpdateSiteDraft() {
         },
         onSuccess: (_, vars) => {
             queryClient.invalidateQueries({
-                queryKey: ["tenant-site-draft", vars.tenantSlug, vars.path],
+                queryKey: ["tenant-site-draft", user?.id, vars.tenantSlug, vars.path],
             });
         },
     });
@@ -54,6 +57,7 @@ export function useUpdateSiteDraft() {
 
 export function usePublishSite() {
     const queryClient = useQueryClient();
+    const { user } = useUser();
 
     return useMutation({
         mutationFn: async ({
@@ -71,7 +75,7 @@ export function usePublishSite() {
         },
         onSuccess: (_, vars) => {
             queryClient.invalidateQueries({
-                queryKey: ["tenant-site-draft", vars.tenantSlug, vars.path],
+                queryKey: ["tenant-site-draft", user?.id, vars.tenantSlug, vars.path],
             });
             queryClient.invalidateQueries({
                 queryKey: ["tenant-site-pages", vars.tenantSlug],

@@ -74,11 +74,8 @@ export function useRegister() {
 
             if (registeredUser.email) {
                 // Email delivery is best-effort and must not block onboarding.
-                void sendWelcomeEmailAction({
-                    to: registeredUser.email,
-                    name: [registeredUser.user_metadata?.first_name, registeredUser.user_metadata?.last_name].filter(Boolean).join(" "),
-                    locale: locale === "ar" ? "ar" : "en",
-                }).catch((error) => console.error("Welcome email dispatch failed:", error));
+                void sendWelcomeEmailAction(locale === "ar" ? "ar" : "en")
+                    .catch((error) => console.error("Welcome email dispatch failed:", error));
             }
 
             if (!authData.session) {

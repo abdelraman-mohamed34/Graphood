@@ -14,6 +14,8 @@ export async function createAuditLogAction(
     try {
         const { user, supabase } = await requireUser(locale);
         const validatedData = createClientAuditLogSchema.parse(input);
+        const role = await (await import("@/shared/lib/supabase/services/platform-staff")).checkPlatformRoleService({ supabase, profileId: user.id });
+        if (!role) return { success: false, error: "auditLogs.unauthorized" };
 
         const log = await createAuditLog(supabase, {
             ...validatedData,

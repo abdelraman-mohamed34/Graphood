@@ -5,6 +5,7 @@ import { getKashierWebhookOrder } from "@/shared/lib/supabase/services/billing/g
 import { verifyKashierWebhookSignature } from "@/shared/lib/kashier/verify-webhook-signature";
 import type { Json } from "@/shared/types/database.types";
 import { sendSystemEmail } from "@/shared/lib/email/send-system-email";
+import { getKashierWebhookEnv } from "@/shared/lib/env/server";
 
 export const runtime = "nodejs";
 
@@ -23,6 +24,34 @@ const paymentSchema = z.object({
     currency: z.string().regex(/^[A-Z]{3}$/),
     transactionResponseCode: z.string(),
 });
+const MAX_WEBHOOK_BODY_BYTES = 256 * 1024;
+
+async function readWebhookBody(request: Request): Promise<string> {
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
+    if (contentLength > MAX_WEBHOOK_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
+    if (!request.body) return "";
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > MAX_WEBHOOK_BODY_BYTES) throw new Error("BODY_TOO_LARGE");
+            chunks.push(value);
+        }
+    } finally {
+        reader.releaseLock();
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return new TextDecoder().decode(bytes);
+}
 
 function rejected(status: number, code: string) {
     console.error("Kashier webhook rejected", { stage: code });
@@ -134,8 +163,11 @@ async function sendPurchaseConfirmationEmail(orderId: string, tenantId: string, 
 export async function POST(request: Request) {
     let json: unknown;
     try {
-        json = await request.json();
-    } catch {
+        json = JSON.parse(await readWebhookBody(request));
+    } catch (error) {
+        if (error instanceof Error && error.message === "BODY_TOO_LARGE") {
+            return rejected(413, "BODY_TOO_LARGE");
+        }
         return rejected(400, "INVALID_JSON");
     }
 
@@ -146,13 +178,17 @@ export async function POST(request: Request) {
     // Refund/authorization events must never provision a new purchase.
     if (envelope.data.event !== "pay") return new Response("OK", { status: 200 });
 
-    const apiKey = process.env.KASHIER_API_KEY?.trim();
-    if (!apiKey) return rejected(503, "PAYMENT_API_KEY_MISSING");
+    let webhookSecret: string;
+    try {
+        webhookSecret = getKashierWebhookEnv().KASHIER_WEBHOOK_SECRET;
+    } catch {
+        return rejected(503, "WEBHOOK_SECRET_MISSING");
+    }
 
     if (!verifyKashierWebhookSignature(
         envelope.data.data,
         request.headers.get("x-kashier-signature"),
-        apiKey,
+        webhookSecret,
     )) return rejected(401, "INVALID_SIGNATURE");
 
     // Parse only after verification so coercion cannot change the signed bytes.

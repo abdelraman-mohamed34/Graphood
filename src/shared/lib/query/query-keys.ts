@@ -8,12 +8,12 @@ export const queryKeys = {
     profiles: {
         all: ["profiles"] as const,
         detail: (profileId?: string) => ["profiles", "detail", profileId] as const,
-        currentWithAvatar: () => ["profiles", "current-with-avatar"] as const,
+        currentWithAvatar: (profileId?: string) => ["profiles", "current-with-avatar", profileId] as const,
     },
     platformStaff: {
         all: () => ["platform-staff"] as const,
-        role: () => ["platform-staff", "role"] as const,
-        list: () => ["platform-staff", "list"] as const,
+        role: (profileId?: string) => ["platform-staff", "role", profileId] as const,
+        list: (profileId?: string) => ["platform-staff", "list", profileId] as const,
     },
     auditLogs: {
         all: () => ["audit-logs"] as const,
@@ -23,7 +23,7 @@ export const queryKeys = {
         all: () => ["systems"] as const,
         marketplace: () => ["systems", "marketplace"] as const,
         public: () => ["systems", "public"] as const,
-        owned: () => ["systems", "owned"] as const,
+        owned: (profileId?: string) => ["systems", "owned", profileId] as const,
         detail: (systemId?: string) => ["systems", "detail", systemId] as const,
         feedback: (systemId: string) => ["systems", systemId, "feedback"] as const,
         marketplaceAccess: (systemId: string, userId?: string) => ["marketplace", "access", systemId, userId] as const,

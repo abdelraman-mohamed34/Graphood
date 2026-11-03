@@ -17,7 +17,7 @@ export async function GET(
         const path = searchParams.get("path") || "/";
 
         // Validate path format
-        if (!path.match(/^\/[a-z0-9/_-]*$/)) {
+        if (path.length > 200 || !path.match(/^\/[a-z0-9/_-]*$/)) {
             return NextResponse.json(
                 { error: "Invalid path format" },
                 { status: 400 }
@@ -30,13 +30,13 @@ export async function GET(
         // like a missing page. The service-role client is safe here because
         // the service only selects the requested, already-published page.
         const supabase = createAdminClient();
-        const publishedContent = await getTenantSitePublishedPage(
+        const publishedPage = await getTenantSitePublishedPage(
             supabase,
             tenant_slug,
             path
         );
 
-        if (!publishedContent) {
+        if (!publishedPage) {
             return NextResponse.json(
                 {
                     tenant: tenant_slug,
@@ -50,8 +50,12 @@ export async function GET(
 
         return NextResponse.json({
             tenant: tenant_slug,
-            data: publishedContent,
-            publishedAt: new Date().toISOString(), // Could be enhanced to return actual published_at from DB
+            data: publishedPage.content,
+            publishedAt: publishedPage.publishedAt,
+        }, {
+            headers: {
+                "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+            },
         });
     } catch (error) {
         console.error("Get published site error:", error);

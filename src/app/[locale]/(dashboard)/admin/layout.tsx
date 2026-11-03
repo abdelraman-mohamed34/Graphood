@@ -39,13 +39,13 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     // 2. Query Prefetching
     const queryClient = createQueryClient();
     await queryClient.prefetchQuery({
-        queryKey: queryKeys.platformStaff.role(),
+        queryKey: queryKeys.platformStaff.role(user.id),
         queryFn: () => role,
     });
 
     if (role === "SUPER_ADMIN") {
         await queryClient.prefetchQuery({
-            queryKey: queryKeys.platformStaff.list(),
+            queryKey: queryKeys.platformStaff.list(user.id),
             queryFn: () => fetchPlatformStaffService({ supabase }),
         });
     }

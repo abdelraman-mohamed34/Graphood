@@ -44,9 +44,11 @@ export function developerJson<T>(
     data: T,
     init?: ResponseInit
 ) {
+    const headers = new Headers(init?.headers);
+    headers.set("Cache-Control", "no-store");
     return NextResponse.json(
         developerSuccess(data),
-        init
+        { ...init, headers }
     );
 }
 
@@ -55,8 +57,9 @@ export function developerJsonError(
     message: string,
     status = 400
 ) {
+    const headers = new Headers({ "Cache-Control": "no-store" });
     return NextResponse.json(
         developerError(code, message),
-        { status }
+        { status, headers }
     );
 }

@@ -10,6 +10,13 @@ export const auditActionStatus = [
     "STAFF_ROLE_UPDATED",
     "INVITATION_SENT",
     "INVITATION_ACCEPTED",
+    "SYSTEM_README_APPROVED",
+    "SYSTEM_PROFILE_UPDATE_SUBMITTED",
+    "SYSTEM_STATUS_ACTIVE",
+    "SYSTEM_STATUS_SUSPENDED",
+    "SYSTEM_STATUS_REJECTED",
+    "SYSTEM_STATUS_PENDING",
+    "STAFF_INVITED",
 ] as const;
 
 export const auditEntityTypes = [
@@ -18,6 +25,7 @@ export const auditEntityTypes = [
     "profile",
     "membership",
     "invitation",
+    "platform_staff",
     "tenant",
 ] as const;
 
@@ -25,16 +33,12 @@ export const auditLogSchema = z.object({
     id: z.string().uuid(),
     actor_id: z.string().uuid().nullable().optional(),
     tenant_id: z.string().uuid().nullable().optional(),
-    action: z.union([
-        z.enum(auditActionStatus),
-        z.string(),
-    ]),
-    entity_type: z.union([
-        z.enum(auditEntityTypes),
-        z.string(),
-    ]),
+    action: z.enum(auditActionStatus),
+    entity_type: z.enum(auditEntityTypes),
     entity_id: z.string().optional().nullable(),
-    metadata: z.record(z.string(), z.any()).default({}),
+    metadata: z.record(z.string(), z.unknown()).superRefine((value, ctx) => {
+        if (JSON.stringify(value).length > 16 * 1024) ctx.addIssue({ code: "custom", message: "Metadata is too large" });
+    }).default({}),
     ip_address: z.string().optional().nullable(),
     created_at: z.coerce.date(),
 });

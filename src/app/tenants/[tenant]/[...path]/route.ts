@@ -4,6 +4,8 @@ import { getTenantProxyTargetBySlug } from "@/shared/lib/supabase/services/tenan
 
 const SAFE_REQUEST_HEADERS = ["accept", "accept-encoding", "accept-language", "cache-control", "content-type", "user-agent"];
 const BODY_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const MAX_PROXY_BODY_BYTES = 2 * 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 10_000;
 
 function validateTargetUrl(value: string | null) {
   if (!value) return null;
@@ -18,10 +20,41 @@ function validateTargetUrl(value: string | null) {
 }
 
 function requestHostname(request: Request) {
-  const value = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
-    ?? request.headers.get("host");
+  const value = request.headers.get("host")
+    ?? (process.env.TRUST_PROXY_HEADERS === "true"
+      ? request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
+      : null);
 
   return value?.toLowerCase().replace(/\.$/, "") ?? null;
+}
+
+async function readLimitedBody(request: Request): Promise<ArrayBuffer | undefined> {
+  if (!BODY_METHODS.has(request.method) || !request.body) return undefined;
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > MAX_PROXY_BODY_BYTES) throw new Error("requestBodyTooLarge");
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_PROXY_BODY_BYTES) throw new Error("requestBodyTooLarge");
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body.buffer;
 }
 
 function upstreamHeaders(request: Request, tenantSlug: string) {
@@ -110,7 +143,15 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
   // Vercel may not preserve custom request headers between independent
   // deployments. This is a server-generated fallback, not client authority.
   target.searchParams.set("tenantSlug", record.slug);
-  const body = BODY_METHODS.has(request.method) ? await request.arrayBuffer() : undefined;
+  let body: ArrayBuffer | undefined;
+  try {
+    body = await readLimitedBody(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "requestBodyTooLarge") {
+      return new NextResponse("Request body too large", { status: 413 });
+    }
+    return new NextResponse("Invalid request body", { status: 400 });
+  }
   let upstream: Response;
   try {
     console.info("Tenant upstream request", {
@@ -119,7 +160,7 @@ async function proxyTenantRequest(request: Request, context: { params: Promise<{
       originalHost: requestHostname(request),
       upstreamHost: target.hostname,
     });
-    upstream = await fetch(target, { method: request.method, headers: upstreamHeaders(request, tenant), body, redirect: "manual", cache: "no-store" });
+    upstream = await fetch(target, { method: request.method, headers: upstreamHeaders(request, tenant), body, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
   } catch (error) {
     console.error("Tenant upstream request failed", { tenant, target: target.origin, error });
     return new NextResponse("Tenant website unavailable", { status: 502 });

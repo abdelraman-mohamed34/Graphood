@@ -47,7 +47,8 @@ export default async function TenantSiteRoute({ params }: TenantSiteRouteProps) 
   }
 
   // Get published content
-  const publishedContent = await getTenantSitePublishedPage(admin, tenant, "/").catch(() => null);
+  const publishedPage = await getTenantSitePublishedPage(admin, tenant, "/").catch(() => null);
+  const publishedContent = publishedPage?.content ?? null;
 
   if (!publishedContent) {
     return (

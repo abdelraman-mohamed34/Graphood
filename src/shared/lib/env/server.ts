@@ -29,7 +29,6 @@ export type KashierWebhookEnv = z.infer<typeof kashierWebhookEnvSchema>;
 
 let cachedSupabaseAdminEnv: SupabaseAdminEnv | null = null;
 let cachedKashierCheckoutEnv: KashierCheckoutEnv | null = null;
-let cachedKashierWebhookEnv: KashierWebhookEnv | null = null;
 
 export function getSupabaseAdminEnv() {
     if (!cachedSupabaseAdminEnv) {
@@ -48,9 +47,5 @@ export function getKashierCheckoutEnv() {
 }
 
 export function getKashierWebhookEnv() {
-    if (!cachedKashierWebhookEnv) {
-        cachedKashierWebhookEnv = kashierWebhookEnvSchema.parse(process.env);
-    }
-
-    return cachedKashierWebhookEnv;
+    return kashierWebhookEnvSchema.parse(process.env);
 }

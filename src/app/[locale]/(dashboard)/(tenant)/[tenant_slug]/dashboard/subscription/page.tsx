@@ -2,6 +2,8 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarInset } from "@/components/ui/sidebar";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 import { Dir } from "@/shared/_components/dir";
 import DashboardContainer from "@/shared/_components/dashboard-container";
@@ -19,6 +21,7 @@ import {
     useTenantUsage,
 } from "@/shared/lib/hooks";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 
 function SubscriptionSkeleton() {
     return (
@@ -82,8 +85,11 @@ function SubscriptionSkeleton() {
 
 export default function SubscriptionPage() {
     const t = useTranslations("dashboard.subscription");
+    const searchParams = useSearchParams();
+    const reason = searchParams.get("reason");
+
     const { tenantId } = useTenant();
-    const { subscription, isLoading: subscriptionLoading } = useSubscription(tenantId ?? undefined);
+    const { subscription, isLoading: subscriptionLoading, capabilities } = useSubscription(tenantId ?? undefined);
 
     const {
         isLoading: usageLoading,
@@ -91,6 +97,32 @@ export default function SubscriptionPage() {
 
     const isLoading =
         subscriptionLoading || usageLoading;
+
+    // Show expired subscription message immediately
+    if (reason === "expired" && !capabilities.isActive) {
+        return (
+            <SidebarInset>
+                <SiteHeader title={t("title")} />
+                <Dir />
+
+                <DashboardContainer className="space-y-5">
+                    <Alert variant="destructive">
+                        <AlertCircle className="h-4 w-4" />
+                        <AlertTitle>{t("expired.title")}</AlertTitle>
+                        <AlertDescription>
+                            {t("expired.description")}
+                        </AlertDescription>
+                    </Alert>
+
+                    {subscription && (
+                        <SubscriptionOverview
+                            subscription={subscription}
+                        />
+                    )}
+                </DashboardContainer>
+            </SidebarInset>
+        );
+    }
 
     if (isLoading) {
         return (

@@ -5,6 +5,7 @@ import {
     publishTenantSitePage,
     updateTenantSiteDraft,
     getTenantSitePages,
+    getTenantSiteDraft,
 } from "@/shared/lib/supabase/services/tenant-site.service";
 import { getSystemEditorConfig } from "@/shared/lib/supabase/services/systems/system-editor-config.service";
 import { getSystemEditorBundleSignedUrl } from "@/shared/lib/supabase/services/storage/system-editor-bundle.service";
@@ -15,19 +16,21 @@ import { hasPermission } from "../auth/requires/require-permission";
 import { requireUser } from "../auth/requires/require-user";
 
 import { z } from "zod";
+import type { Data } from "@puckeditor/core";
 
-// Puck Data schema: passthrough, validated at render time
+const MAX_SITE_DATA_BYTES = 512 * 1024;
+
 const puckDataSchema = z.object({
-    content: z.array(z.any()),
-    root: z.any().default({}),
-    zones: z.any().optional(),
+    content: z.array(z.unknown()).max(200),
+    root: z.unknown().default({}),
+    zones: z.unknown().optional(),
 });
 
 const siteContextSchema = z
     .object({
         tenantSlug: z.string().trim().toLowerCase().min(1).max(100),
         locale: z.enum(["ar", "en"]),
-        path: z.string().regex(/^\/[a-z0-9/_-]*$/).default("/"),
+        path: z.string().max(200).regex(/^\/[a-z0-9/_-]*$/).default("/"),
     })
     .strict();
 
@@ -53,6 +56,10 @@ export async function updateSiteDraftAction({
                 success: false,
                 message: "Invalid site data.",
             };
+        }
+
+        if (JSON.stringify(parsed.data).length > MAX_SITE_DATA_BYTES) {
+            return { success: false, message: "Site data is too large." };
         }
 
         const { user, supabase } = await requireUser(context.locale);
@@ -91,7 +98,7 @@ export async function updateSiteDraftAction({
             createAdminClient(),
             membership.tenant_id,
             context.path,
-            parsed.data,
+            parsed.data as Data,
             user.id,
         );
 
@@ -222,6 +229,41 @@ export async function getSitePagesAction({ tenantSlug, locale }: GetSitePagesPro
     }
 }
 
+type GetTenantSiteDraftProps = {
+    tenantSlug: string;
+    locale: string;
+    path?: string;
+};
+
+export async function getTenantSiteDraftAction({
+    tenantSlug,
+    locale,
+    path = "/",
+}: GetTenantSiteDraftProps) {
+    try {
+        const context = siteContextSchema.parse({ tenantSlug, locale, path });
+        const { user, supabase } = await requireUser(context.locale);
+        const tenant = await getTenantBySlug(supabase, context.tenantSlug);
+        if (!tenant) return { success: false as const, message: "Tenant not found.", data: null };
+
+        const membership = await requireMembership({
+            supabase,
+            tenantSlug: context.tenantSlug,
+            userId: user.id,
+            redirectTo: `/${context.locale}/workspaces`,
+        });
+        if (tenant.id !== membership.tenant_id || !hasPermission(membership, "dashboard.read")) {
+            return { success: false as const, message: "Unauthorized.", data: null };
+        }
+
+        const data = await getTenantSiteDraft(createAdminClient(), membership.tenant_id, context.path);
+        return { success: true as const, data };
+    } catch (error) {
+        console.error("Get site draft error:", error);
+        return { success: false as const, message: "Failed to fetch draft.", data: null };
+    }
+}
+
 type GetTenantEditorConfigProps = {
     tenantSlug: string;
     locale: string;
@@ -270,6 +312,16 @@ export async function getTenantEditorConfigAction({
         let previewUrl: string | null = null;
         if (system?.base_launch_url) {
             const target = new URL(system.base_launch_url);
+            const allowedHosts = (process.env.PREVIEW_ALLOWED_HOSTS ?? "vercel.app,graphood.com")
+                .split(",")
+                .map((host) => host.trim().toLowerCase())
+                .filter(Boolean);
+            const isAllowedHost = allowedHosts.some((host) =>
+                target.hostname === host || target.hostname.endsWith(`.${host}`),
+            );
+            if (target.protocol !== "https:" || !isAllowedHost) {
+                return { success: false, message: "Preview origin is not approved.", data: null };
+            }
             target.pathname = "/site-editor-test/preview";
             target.search = `?tenantSlug=${encodeURIComponent(context.tenantSlug)}`;
             previewUrl = target.toString();

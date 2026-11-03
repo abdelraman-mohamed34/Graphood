@@ -25,6 +25,7 @@ const data = {
 };
 const rpc = jest.fn();
 const oldApiKey = process.env.KASHIER_API_KEY;
+const oldWebhookSecret = process.env.KASHIER_WEBHOOK_SECRET;
 
 function request(overrides: Partial<typeof data> = {}, tamper = false) {
     const payload = { ...data, ...overrides };
@@ -40,6 +41,7 @@ function request(overrides: Partial<typeof data> = {}, tamper = false) {
 beforeEach(() => {
     jest.resetAllMocks();
     process.env.KASHIER_API_KEY = "test-payment-api-key";
+    process.env.KASHIER_WEBHOOK_SECRET = "test-payment-api-key";
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     jest.spyOn(console, "info").mockImplementation(() => undefined);
     jest.mocked(createAdminClient).mockReturnValue({
@@ -57,6 +59,8 @@ afterEach(() => jest.restoreAllMocks());
 afterAll(() => {
     if (oldApiKey === undefined) delete process.env.KASHIER_API_KEY;
     else process.env.KASHIER_API_KEY = oldApiKey;
+    if (oldWebhookSecret === undefined) delete process.env.KASHIER_WEBHOOK_SECRET;
+    else process.env.KASHIER_WEBHOOK_SECRET = oldWebhookSecret;
 });
 
 it("accepts a signed pay event with no sessionId, awaits provisioning, and stores only a payment receipt", async () => {
@@ -77,8 +81,8 @@ it("rejects a signed amount that does not match the merchant order", async () =>
     expect((await POST(request({ amount: 201 }))).status).toBe(422);
     expect(processKashierPayment).not.toHaveBeenCalled();
 });
-it("returns a configuration failure if the Payment API Key is absent", async () => {
-    delete process.env.KASHIER_API_KEY;
+it("returns a configuration failure if the webhook secret is absent", async () => {
+    delete process.env.KASHIER_WEBHOOK_SECRET;
     expect((await POST(request())).status).toBe(503);
     expect(getKashierWebhookOrder).not.toHaveBeenCalled();
 });

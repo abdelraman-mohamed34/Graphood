@@ -13,10 +13,12 @@ import {
 } from "@/shared/lib/actions/platform-staff";
 import { queryKeys } from "@/shared/lib/query";
 import type { CreatePlatformStaffInput } from "@/shared/lib/schemas/graphood-staff.schema";
+import { useUser } from "../auth";
 
 export function usePlatformStaff(enabled = true) {
     const queryClient = useQueryClient();
     const t = useTranslations("AdminStaff");
+    const { user } = useUser();
 
     const localizedError = (message: string | undefined) => {
         const key = message?.split(":", 1)[0] ?? "errors.unknown";
@@ -24,8 +26,8 @@ export function usePlatformStaff(enabled = true) {
     };
 
     const roleQuery = useQuery({
-        queryKey: queryKeys.platformStaff.role(),
-        enabled,
+        queryKey: queryKeys.platformStaff.role(user?.id),
+        enabled: enabled && Boolean(user?.id),
         queryFn: async () => {
             const result = await checkPlatformRoleAction();
             if (!result.success) throw new Error(result.error ?? "staff.roleLookupFailed");
@@ -34,8 +36,8 @@ export function usePlatformStaff(enabled = true) {
     });
 
     const staffQuery = useQuery({
-        queryKey: queryKeys.platformStaff.list(),
-        enabled: enabled && roleQuery.data === "SUPER_ADMIN",
+        queryKey: queryKeys.platformStaff.list(user?.id),
+        enabled: enabled && Boolean(user?.id) && roleQuery.data === "SUPER_ADMIN",
         queryFn: async () => {
             const result = await fetchPlatformStaffAction();
             if (!result.success) throw new Error(result.error ?? "staff.fetchFailed");

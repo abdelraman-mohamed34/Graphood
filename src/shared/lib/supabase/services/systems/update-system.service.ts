@@ -27,7 +27,6 @@ export async function updateSystem(
         base_launch_url: data.base_launch_url,
         launch_type: data.launch_type,
         is_public: data.is_public,
-        status: data.status,
 
         updated_at: new Date().toISOString(),
     };

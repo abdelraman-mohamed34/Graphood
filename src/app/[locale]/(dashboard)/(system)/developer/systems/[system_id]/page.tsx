@@ -131,6 +131,7 @@ export default function Page({ params }: PageProps) {
                     </div>
                 </Field>
                 <SystemImageField
+                    systemId={system.id}
                     value={system.image_url}
                     disabled={isUpdating}
                     onChange={async (imageUrl) => {
