@@ -24,7 +24,7 @@ export default function HomeHeader() {
                 <div className="absolute inset-x-0 bottom-0 flex h-[60svh] flex-col justify-between gap-8 p-4">
                     <div aria-hidden="true" className="h-[106px] shrink-0 md:h-10" />
                     <div className="flex w-full shrink-0 flex-col items-start justify-between gap-5 md:flex-row md:items-end md:gap-8">
-                        <h1 lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${styles.headingMask} min-w-0 text-[clamp(36px,5vw,80px)] font-medium text-white ${locale === "ar" ? "font-arabic leading-[1.5] tracking-normal" : "font-sans leading-[1.2] tracking-[-0.055em]"}`}>
+                        <h1 lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${styles.headingMask} w-full min-w-0 flex-1 whitespace-nowrap text-[clamp(36px,5vw,80px)] font-medium text-white ${locale === "ar" ? "font-arabic leading-[1.5] tracking-normal" : "font-sans leading-[1.2] tracking-[-0.055em]"}`}>
                             <span className={styles.heading}>{t("title")}</span>
                         </h1>
                         <p className={`${styles.scrollHint} shrink-0 text-sm font-bold leading-none text-primary uppercase md:text-[20px] ${locale === "ar" ? "font-arabic" : "font-mono tracking-[-0.06em]"}`}>

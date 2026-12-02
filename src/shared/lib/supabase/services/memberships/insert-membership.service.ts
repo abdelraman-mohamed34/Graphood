@@ -20,6 +20,11 @@ export async function insertMembership(supabase: SupabaseClient, data: InsertMem
             joined_at: new Date().toISOString()
         })
 
+    if (!error && (role === "ADMIN" || role === "OWNER")) {
+        scheduleClinicsAdminSync(tenantId);
+    }
+
     return { error }
 }
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { scheduleClinicsAdminSync } from "@/shared/lib/webhooks/clinics-admin-sync";

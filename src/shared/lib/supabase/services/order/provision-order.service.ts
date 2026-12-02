@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { createAdminClient } from "../../admin";
 import { copySystemPagesToTenant } from "../tenant-site/copy-system-pages.service";
+import { scheduleClinicsAdminSync } from "@/shared/lib/webhooks/clinics-admin-sync";
 
 const provisionOrderResultSchema = z.object({
     subscription_id: z.string().uuid(),
@@ -168,7 +169,13 @@ export async function refreshSubscriptionPeriodForOrder(orderId: string) {
     if (error) throw error;
 }
 
-export async function provisionOrder({
+export async function provisionOrder(input: { orderId: string; webhookEventId?: string | null }) {
+    const provisioned = await provisionPaidOrder(input);
+    scheduleClinicsAdminSync(provisioned.tenant.id);
+    return provisioned;
+}
+
+async function provisionPaidOrder({
     orderId,
     webhookEventId,
 }: {

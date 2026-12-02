@@ -1,5 +1,6 @@
 import { SupabaseClient } from "@supabase/supabase-js";
 import { hasPermission } from "@/shared/lib/auth/requires/require-permission";
+import { scheduleClinicsAdminSync } from "@/shared/lib/webhooks/clinics-admin-sync";
 
 type RemoveMemberFromTenantInput = {
     membershipId: string;
@@ -65,6 +66,10 @@ export async function removeMemberFromTenant(
         .eq("tenant_id", tenantId);
 
     if (error) throw error;
+
+    if (targetMembership.role === "ADMIN" || targetMembership.role === "OWNER") {
+        scheduleClinicsAdminSync(tenantId);
+    }
 
     return true;
 }

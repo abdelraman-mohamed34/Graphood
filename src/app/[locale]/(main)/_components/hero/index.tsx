@@ -12,10 +12,14 @@ export default function Hero() {
                 aria-label={t("visual.label")}
             >
                 <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
-                    <iframe
-                        src="/hero-animation.html"
-                        className="pointer-events-none h-full w-full border-0"
-                        title="Graphood Hero Animation"
+                    <video
+                        src="/videos/17096504_3840_2160_30fps.mp4"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                        className="pointer-events-none h-full w-full object-cover"
                         aria-hidden="true"
                     />
                 </div>

@@ -6,6 +6,7 @@ import { requireUser } from "@/shared/lib/auth/requires/require-user";
 
 import { transferOwnership } from "../../supabase/services/memberships/update-membership-role.service";
 import { getMembershipById } from "@/shared/lib/supabase/services/memberships";
+import { scheduleClinicsAdminSync } from "@/shared/lib/webhooks/clinics-admin-sync";
 import { z } from "zod";
 
 export async function transferOwnershipAction(
@@ -84,6 +85,7 @@ export async function transferOwnershipAction(
             currentOwnerMembershipId: currentMembership.id,
             newOwnerMembershipId: targetMembershipId,
         });
+        scheduleClinicsAdminSync(currentMembership.tenant_id);
 
         return {
             success: true,
