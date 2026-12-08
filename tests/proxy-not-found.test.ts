@@ -61,3 +61,9 @@ test("tenant storefront URLs keep their existing rewrite", async () => {
     expect(response.headers.get("x-middleware-rewrite")).toBe("http://example.localhost:3000/tenants/example/missing-page");
     expect(createServerClient).not.toHaveBeenCalled();
 });
+
+test("tenant root is internally rewritten to the tenant upstream proxy", async () => {
+    const response = await proxy(new NextRequest("http://example.localhost:3000/"));
+    expect(response.headers.get("x-middleware-rewrite")).toBe("http://example.localhost:3000/tenants/example/__graphood_root__");
+    expect(createServerClient).not.toHaveBeenCalled();
+});

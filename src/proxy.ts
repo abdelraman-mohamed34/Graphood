@@ -1,16 +1,20 @@
-import createMiddleware from "next-intl/middleware";
-import { routing } from "@/i18n/routing";
-import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
+import createMiddleware from "next-intl/middleware";
+
+import { routing } from "@/i18n/routing";
 import { sanitizeNextPath } from "@/shared/lib/auth/redirects";
 
+// Initialize the locale middleware once and reuse it for every request.
 const handleI18nRouting = createMiddleware(routing);
 
+// Define the CORS methods and headers supported by the developer API.
 const DEVELOPER_CORS_HEADERS = {
   "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Authorization, Content-Type, x-tenant-slug, X-tenant-slug",
 } as const;
 
+// List routes that can be accessed without authentication.
 const PUBLIC_ROUTES = [
   "/",
   "/home",
@@ -27,8 +31,7 @@ const PUBLIC_ROUTES = [
   "/auth/reset-password/callback",
 ];
 
-// Match existing private pages, so an unknown URL reaches Next.js's 404 handler.
-// Authentication and permission checks remain enforced by the route/action boundaries.
+// Match known private pages so unknown URLs reach Next.js's 404 handler.
 const PRIVATE_ROUTE_PATTERNS = [
   /^\/(?:workspaces|onboarding|reset-password|forgot_password)\/?$/,
   /^\/settings(?:\/[^/]+(?:\/_components\/profile)?)?\/?$/,
@@ -40,6 +43,7 @@ const PRIVATE_ROUTE_PATTERNS = [
   /^\/[^/]+\/edit(?:\/.*)?$/,
 ];
 
+// Identify platform hosts that do not represent tenant sites.
 const PLATFORM_HOSTS = new Set([
   "graphood.com",
   "www.graphood.com",
@@ -48,13 +52,16 @@ const PLATFORM_HOSTS = new Set([
   "127.0.0.1",
 ]);
 
+// Restrict tenant slugs to values safe for routing and headers.
 const TENANT_SLUG_PATTERN = /^[a-z0-9-]+$/;
 
+// Normalize a tenant slug and reject values that do not match the allowed format.
 function normalizeTenantSlug(value: string | null) {
   const slug = value?.trim().toLowerCase() ?? "";
   return slug && TENANT_SLUG_PATTERN.test(slug) ? slug : null;
 }
 
+// Resolve the request hostname, including forwarded host headers.
 function hostnameFromRequest(req: NextRequest) {
   const hostHeader = req.headers.get("host") || req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
   const host = hostHeader || req.nextUrl.hostname;
@@ -64,11 +71,13 @@ function hostnameFromRequest(req: NextRequest) {
     .replace(/\.$/, "");
 }
 
+// Check whether a pathname is a public route or a nested path below it.
 function matchesPublicRoute(pathname: string, route: string) {
   if (route === "/") return pathname === "/";
   return pathname === route || pathname.startsWith(`${route}/`);
 }
 
+// Remove a leading locale before matching internal application routes.
 function removeLeadingLocale(pathname: string) {
   const firstSegment = pathname.split("/")[1];
   if (routing.locales.includes(firstSegment as (typeof routing.locales)[number])) {
@@ -77,10 +86,11 @@ function removeLeadingLocale(pathname: string) {
   return pathname;
 }
 
+// Resolve the tenant from the subdomain, header, query string, or custom domain.
 function tenantSlugFromHost(req: NextRequest) {
   const host = hostnameFromRequest(req);
 
-  // The subdomain is authoritative for storefront and iframe requests.
+  // Use the subdomain as the authoritative tenant identifier for storefront and iframe requests.
   if (!host || PLATFORM_HOSTS.has(host)) return null;
 
   if (host.endsWith(".localhost") || host.endsWith(".graphood.com")) {
@@ -97,9 +107,10 @@ function tenantSlugFromHost(req: NextRequest) {
   const querySlug = normalizeTenantSlug(req.nextUrl.searchParams.get("tenantSlug"));
   if (querySlug) return querySlug;
 
-  // Fallback for custom domains.
+  // Fall back to the full hostname for custom domains.
   return normalizeTenantSlug(host);
 }
+// Allow only local development origins for developer API CORS.
 function isAllowedLocalhostOrigin(origin: string): boolean {
   try {
     const url = new URL(origin);
@@ -114,6 +125,7 @@ function isAllowedLocalhostOrigin(origin: string): boolean {
   }
 }
 
+// Add developer API CORS headers and vary cached responses by origin.
 function addDeveloperCorsHeaders(
   response: NextResponse,
   origin: string
@@ -130,14 +142,16 @@ function addDeveloperCorsHeaders(
   return response;
 }
 
+// Process requests in order: exceptions, tenant routing, APIs, locale routing, and auth.
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname;
 
-  // 1. Kashier Webhook Exception
+  // 1. Let the Kashier webhook reach its route handler without proxy mutations.
   if (pathname.replace(/\/+$/, "") === "/api/webhooks/kashier") {
     return NextResponse.next();
   }
 
+  // 2. Prepare forwarded headers and resolve the tenant for this request.
   const requestHeaders = new Headers(req.headers);
 
   const isPlatformEditorRoute =
@@ -150,19 +164,22 @@ export async function proxy(req: NextRequest) {
     requestHeaders.set("x-tenant-slug", tenantSlug);
   }
 
+  // 3. Rewrite tenant storefront pages to the internal tenant route.
   if (tenantSlug && !pathname.startsWith("/api/")) {
     const rewriteUrl = req.nextUrl.clone();
     const tenantPath = removeLeadingLocale(pathname);
-    rewriteUrl.pathname = `/tenants/${encodeURIComponent(tenantSlug)}${tenantPath === "/" ? "" : tenantPath}`;
+    const internalTenantPath = tenantPath === "/" ? "/__graphood_root__" : tenantPath;
+    rewriteUrl.pathname = `/tenants/${encodeURIComponent(tenantSlug)}${internalTenantPath}`;
 
     return NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
   }
 
+  // 4. Pass static assets through when no tenant rewrite is required.
   if (!tenantSlug && (pathname.startsWith("/_next/") || pathname.includes("."))) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // Developer APIs Handling
+  // 5. Handle CORS and preflight requests for the developer API.
   if (pathname.startsWith("/api/developer")) {
     const origin = req.headers.get("origin") ?? "";
 
@@ -179,11 +196,12 @@ export async function proxy(req: NextRequest) {
     );
   }
 
+  // 6. Pass other API requests without running page authentication logic.
   if (pathname.startsWith("/api/")) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  // 5. i18n & Authentication Pipeline
+  // 7. Resolve locale metadata and run the next-intl routing middleware.
   const locales = routing.locales;
   type Locale = (typeof locales)[number];
 
@@ -200,10 +218,12 @@ export async function proxy(req: NextRequest) {
 
   const response = handleI18nRouting(new NextRequest(req, { headers: requestHeaders }));
 
+  // 8. Redirect the legacy home URL to the canonical localized home URL.
   if (cleanPath === "/home") {
     return createRedirect(new URL(`/${locale}`, req.url), response, 308);
   }
 
+  // 9. Run session checks only for known public and private application routes.
   const isPublic = PUBLIC_ROUTES.some((route) => matchesPublicRoute(cleanPath, route));
   const isPrivate = PRIVATE_ROUTE_PATTERNS.some((pattern) => pattern.test(cleanPath));
 
@@ -211,6 +231,7 @@ export async function proxy(req: NextRequest) {
     return response;
   }
 
+  // 10. Create a cookie-aware Supabase client for the remaining route checks.
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -232,6 +253,7 @@ export async function proxy(req: NextRequest) {
     }
   );
 
+  // 11. Read the current user and treat auth failures as an anonymous request.
   let user = null;
 
   try {
@@ -244,6 +266,7 @@ export async function proxy(req: NextRequest) {
     user = null;
   }
 
+  // 12. Redirect unauthenticated users to login while preserving the destination.
   if (!isPublic && !user) {
     const loginUrl = new URL(`/${locale}/login`, req.url);
     loginUrl.searchParams.set("next", requestedPath);
@@ -254,6 +277,7 @@ export async function proxy(req: NextRequest) {
     );
   }
 
+  // 13. Keep authenticated users out of login and registration pages.
   if (
     user &&
     (cleanPath === "/login" || cleanPath === "/register")
@@ -269,6 +293,7 @@ export async function proxy(req: NextRequest) {
     );
   }
 
+  // 14. Redirect authenticated users to their preferred profile locale when needed.
   if (user) {
     try {
       const { data: profile } = await supabase
@@ -291,10 +316,11 @@ export async function proxy(req: NextRequest) {
         );
       }
     } catch {
-      // ignore profile errors
+      // Profile lookup is optional and must not block the requested page.
     }
   }
 
+  // 15. Redirect a system owner from the marketplace page to system management.
   const systemMatch = cleanPath.match(/^\/marketplace\/systems\/([^/]+)$/);
 
   if (systemMatch && user) {
@@ -317,13 +343,14 @@ export async function proxy(req: NextRequest) {
         );
       }
     } catch {
-      // ignore
+      // Ignore lookup errors and let the marketplace route handle the request.
     }
   }
 
   return response;
 }
 
+// Create a redirect while preserving cookies set by the locale/auth response.
 function createRedirect(
   url: URL,
   originalResponse: NextResponse,
@@ -338,6 +365,7 @@ function createRedirect(
   return redirectResponse;
 }
 
+// Apply the proxy to the root, localized pages, API routes, and non-Next paths.
 export const config = {
   matcher: [
     "/",

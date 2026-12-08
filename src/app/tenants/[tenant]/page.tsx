@@ -10,7 +10,8 @@ import { getTenantSitePublishedPage } from "@/shared/lib/supabase/services/tenan
  * `src/proxy.ts` rewrites `slug.graphood.com/*` (and `slug.localhost:3000/*`)
  * to `/tenants/{slug}/*`, and the sibling `[[...path]]/route.ts` proxies those
  * requests to the tenant's system deployment when one is configured
- * (`systems.base_launch_url`). This page is the fallback for the root path.
+ * (`systems.base_launch_url`). The proxy uses a reserved internal root segment
+ * so the tenant root is handled by that upstream proxy as well.
  */
 
 type TenantSiteRouteProps = {

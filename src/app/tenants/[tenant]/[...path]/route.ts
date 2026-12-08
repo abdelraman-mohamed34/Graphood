@@ -90,7 +90,11 @@ function rewriteLocation(value: string | null, target: URL, request: Request) {
 }
 
 async function proxyTenantRequest(request: Request, context: { params: Promise<{ tenant: string; path?: string[] }> }) {
-  const { tenant, path = [] } = await context.params;
+  const { tenant, path: routePath = [] } = await context.params;
+  // The proxy uses a reserved internal segment so the tenant root reaches this catch-all route.
+  const path = routePath.length === 1 && routePath[0] === "__graphood_root__"
+    ? []
+    : routePath;
   let record: Awaited<ReturnType<typeof getTenantProxyTargetBySlug>>;
 
   try {
